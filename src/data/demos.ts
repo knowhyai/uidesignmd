@@ -19,11 +19,20 @@ export const demos: Record<string, string> = {
 
   split: `<div class="dm-split"><div class="dm-split-l">文案区</div><div class="dm-split-r">图片区</div></div>`,
 
+  responsive: `<div class="dm-resp" data-demo="responsive">
+    <div class="dm-resp-bar"><button class="on" data-w="100%">桌面</button><button data-w="72%">平板</button><button data-w="44%">手机</button></div>
+    <div class="dm-resp-view"><div class="dm-resp-page"><div class="dm-resp-nav"></div><div class="dm-resp-cols"><i></i><i></i><i></i></div></div></div>
+  </div>`,
+
   breadcrumb: `<nav class="dm-crumb"><a>首页</a><span>›</span><a>产品</a><span>›</span><b>本产品</b></nav>`,
 
   tabs: `<div class="dm-tabs" data-demo="tabs">
     <div class="dm-tabbar"><button class="on" data-tab="0">基础</button><button data-tab="1">通知</button><button data-tab="2">安全</button></div>
-    <div class="dm-tabbody"><div data-pane="0">基础设置内容</div><div data-pane="1" hidden>通知设置内容</div><div data-pane="2" hidden>账号安全内容</div></div>
+    <div class="dm-tabbody">
+      <div data-pane="0"><div class="dm-fakerow"></div><div class="dm-fakerow" style="width:60%"></div></div>
+      <div data-pane="1" hidden><div class="dm-fakerow" style="width:80%"></div><div class="dm-fakerow" style="width:45%"></div></div>
+      <div data-pane="2" hidden><div class="dm-fakerow" style="width:70%"></div><div class="dm-fakerow" style="width:50%"></div></div>
+    </div>
   </div>`,
 
   pagination: `<div class="dm-page"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><span>…</span><button>9</button><button>›</button></div>`,
@@ -60,7 +69,11 @@ export const demos: Record<string, string> = {
   stepper: `<div class="dm-stepper" data-demo="stepper"><button data-s="-1">−</button><b>1</b><button data-s="1">＋</button></div>`,
 
   carousel: `<div class="dm-carousel" data-demo="carousel">
-    <div class="dm-track"><div class="dm-slide" style="background:#e85d2a">1</div><div class="dm-slide" style="background:#0b1f3a">2</div><div class="dm-slide" style="background:#2f9e6e">3</div></div>
+    <div class="dm-track">
+      <div class="dm-slide" style="background:linear-gradient(135deg,#e85d2a,#f5a623)"><span>春季上新</span></div>
+      <div class="dm-slide" style="background:linear-gradient(135deg,#0b1f3a,#3a5a8c)"><span>限时 5 折</span></div>
+      <div class="dm-slide" style="background:linear-gradient(135deg,#2f9e6e,#7ce3a8)"><span>会员专享</span></div>
+    </div>
     <button class="dm-prev" data-c="-1">‹</button><button class="dm-next" data-c="1">›</button>
     <div class="dm-dots"><i class="on"></i><i></i><i></i></div>
   </div>`,
@@ -76,6 +89,23 @@ export const demos: Record<string, string> = {
 
   badge: `<div class="dm-center"><span class="dm-bell">🔔<i class="dm-badge">3</i></span><span class="dm-bell">✉<i class="dm-badge dot"></i></span></div>`,
 
+  pricing: `<div class="dm-pricing"><div class="dm-tier"><b>免费</b><span>¥0</span></div><div class="dm-tier hot"><i>最受欢迎</i><b>专业</b><span>¥29/月</span></div><div class="dm-tier"><b>团队</b><span>¥99/月</span></div></div>`,
+
+  testimonial: `<div class="dm-testi"><div class="dm-testi-av2">林</div><div class="dm-stars">★★★★★</div><p>"用起来太顺了！"</p></div>`,
+
+  statcard: `<div class="dm-stats" data-demo="statcard"><div class="dm-stat"><b class="dm-count2" data-to="1286">1,286</b><span>今日新增</span><em class="up">▲12%</em></div><div class="dm-stat"><b class="dm-count2" data-to="8602">8,602</b><span>活跃用户</span><em class="up">▲5%</em></div><div class="dm-stat"><b>3.2%</b><span>转化率</span><em class="down">▼0.4%</em></div></div>`,
+
+  countdown: `<div class="dm-cd" data-demo="countdown"><div><b>02</b><span>天</span></div><div><b>11</b><span>时</span></div><div><b>23</b><span>分</span></div><div><b>45</b><span>秒</span></div></div>`,
+
+  confetti: `<div class="dm-stage" data-demo="confetti"><canvas></canvas><button class="dm-btn" data-action="confetti">撒花</button></div>`,
+
+  infscroll: `<div class="dm-scrollbox" data-demo="infscroll"><div class="dm-feed"></div><div class="dm-feed-loading"><span class="dm-spinner2"></span>加载中…</div></div>`,
+
+  darkmode: `<div class="dm-browser" data-demo="darkmode">
+    <div class="dm-browser-bar"><i></i><i></i><i></i><button class="dm-theme-toggle" data-action="theme">切换主题</button></div>
+    <div class="dm-browser-body"><div class="dm-fakeline" style="width:55%"></div><div class="dm-fakeline"></div><div class="dm-fakeline" style="width:80%"></div><div class="dm-browser-card">深色模式演示卡片</div></div>
+  </div>`,
+
   fadeup: `<div class="dm-scrollbox" data-demo="fadeup"><div class="dm-fu">区块 1</div><div class="dm-fu">区块 2</div><div class="dm-fu">区块 3</div></div>`,
 
   typewriter: `<div class="dm-center"><div class="dm-tw" data-demo="typewriter" data-text="你好，我是打字机效果。">|</div></div>`,
@@ -85,19 +115,6 @@ export const demos: Record<string, string> = {
   parallax: `<div class="dm-scrollbox dm-plx" data-demo="parallax"><div class="dm-plx-bg"></div><div class="dm-plx-fg">前景内容</div><div style="height:160px"></div></div>`,
 
   hoverlift: `<div class="dm-center"><div class="dm-lift">悬停我试试</div></div>`,
-
-  particles: `<div class="dm-stage" data-demo="particles"><canvas></canvas><span class="dm-hint">点击任意处</span></div>`,
-
-  screenshake: `<div class="dm-stage" data-demo="screenshake"><div class="dm-shakebox">🎮 游戏画面</div><button class="dm-btn" data-action="shake">受击！</button></div>`,
-
-  dmgnum: `<div class="dm-stage" data-demo="dmgnum"><div class="dm-enemy">👾</div><button class="dm-btn" data-action="hit">攻击</button></div>`,
-
-  healthbar: `<div class="dm-hpwrap" data-demo="healthbar">
-    <div class="dm-hpbar"><div class="dm-hpdelay"></div><div class="dm-hpfill"></div></div>
-    <div><button class="dm-btn dm-danger" data-action="dmg">受伤 -20</button> <button class="dm-btn" data-action="heal">治疗 +15</button></div>
-  </div>`,
-
-  starfield: `<div class="dm-stage" data-demo="starfield"><canvas></canvas></div>`,
 
   dialogue: `<div class="dm-dlg" data-demo="dialogue"><div class="dm-dlg-name">村长</div><div class="dm-dlg-text" data-text="勇者啊，村外的史莱姆越来越多了……拜托你了！"></div><div class="dm-dlg-next">▼</div></div>`,
 
@@ -113,7 +130,7 @@ export const demos: Record<string, string> = {
 
   shimmerbtn: `<div class="dm-center"><button class="dm-shimmer">立即抢购</button></div>`,
 
-  float: `<div class="dm-center"><div class="dm-float">🎈</div></div>`,
+  float: `<div class="dm-center"><div class="dm-orb-fx"></div></div>`,
 
   blob: `<div class="dm-center"><div class="dm-blob"></div></div>`,
 
@@ -129,15 +146,9 @@ export const demos: Record<string, string> = {
 
   popover: `<div class="dm-popwrap" data-demo="popover"><button class="dm-btn" data-action="pop">点击我</button><div class="dm-pop"><b>小卡片</b><p>比 Tooltip 能装，比 Modal 轻。</p></div></div>`,
 
-  pricing: `<div class="dm-pricing"><div class="dm-tier"><b>免费</b><span>¥0</span></div><div class="dm-tier hot"><i>最受欢迎</i><b>专业</b><span>¥29/月</span></div><div class="dm-tier"><b>团队</b><span>¥99/月</span></div></div>`,
+  particles: `<div class="dm-stage" data-demo="particles"><canvas></canvas><span class="dm-hint">点击任意处</span></div>`,
 
-  testimonial: `<div class="dm-testi"><div class="dm-testi-av">😊</div><div class="dm-stars">★★★★★</div><p>"用起来太顺了！"</p></div>`,
+  screenshake: `<div class="dm-stage" data-demo="screenshake"><div class="dm-scene"><div class="dm-hero-char"></div><div class="dm-ground"></div></div><button class="dm-btn" data-action="shake">受击！</button></div>`,
 
-  statcard: `<div class="dm-stats" data-demo="statcard"><div class="dm-stat"><b class="dm-count2" data-to="1286">0</b><span>今日新增</span><em class="up">▲12%</em></div><div class="dm-stat"><b class="dm-count2" data-to="8602">0</b><span>活跃用户</span><em class="up">▲5%</em></div><div class="dm-stat"><b>3.2%</b><span>转化率</span><em class="down">▼0.4%</em></div></div>`,
-
-  countdown: `<div class="dm-cd" data-demo="countdown"><div><b>--</b><span>天</span></div><div><b>--</b><span>时</span></div><div><b>--</b><span>分</span></div><div><b>--</b><span>秒</span></div></div>`,
-
-  confetti: `<div class="dm-stage" data-demo="confetti"><canvas></canvas><button class="dm-btn" data-action="confetti">🎉 撒花</button></div>`,
-
-  infscroll: `<div class="dm-scrollbox" data-demo="infscroll"><div class="dm-feed"></div><div class="dm-feed-loading"><span class="dm-spinner2"></span>加载中…</div></div>`,
+  starfield: `<div class="dm-stage" data-demo="starfield"><canvas></canvas></div>`,
 };
