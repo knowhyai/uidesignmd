@@ -52,6 +52,17 @@
     if (bs) {
       var t4 = TECHDATA[bs.getAttribute("data-copysay")];
       if (t4 && t4.say) copyText(t4.say, bs);
+      return;
+    }
+    var bf = e.target.closest("[data-fav]");
+    if (bf) {
+      toggleFav(bf);
+      return;
+    }
+    var fu = e.target.closest("[data-copyfu]");
+    if (fu) {
+      var fe = FOLLOWUPS[parseInt(fu.getAttribute("data-copyfu"), 10)];
+      if (fe) copyText(fe, fu);
     }
   });
 
@@ -71,7 +82,8 @@
     cards.forEach(function (card) {
       var okCat = activeCat === "all" || card.getAttribute("data-cat") === activeCat;
       var okKw = !kw || (card.getAttribute("data-search") || "").toLowerCase().indexOf(kw) !== -1;
-      var show = okCat && okKw;
+      var okFav = !favOnly || card.classList.contains("faved");
+      var show = okCat && okKw && okFav;
       card.style.display = show ? "" : "none";
       if (show) shown++;
     });
@@ -644,5 +656,65 @@
       });
     }, { threshold: 0.4 });
     sObs.observe(root);
+  });
+
+  // back-to-top demo
+  document.querySelectorAll('[data-demo="backtop"]').forEach(function (root) {
+    var box = root.querySelector(".dm-btbox");
+    var btn = root.querySelector(".dm-backtop");
+    if (!box || !btn) return;
+    box.addEventListener("scroll", function () {
+      btn.classList.toggle("show", box.scrollTop > 120);
+    });
+    btn.addEventListener("click", function () {
+      box.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // favorites (localStorage)
+  var FAVKEY = "knowhy-favs";
+  var favOnly = false;
+  var FOLLOWUPS = [];
+  function getFavs() {
+    try { return JSON.parse(localStorage.getItem(FAVKEY) || "[]"); } catch (e) { return []; }
+  }
+  function setFavs(a) { try { localStorage.setItem(FAVKEY, JSON.stringify(a)); } catch (e) {} }
+  function paintFav(btn, on) {
+    btn.classList.toggle("on", on);
+    btn.textContent = on ? "★" : "☆";
+    var card = btn.closest(".card");
+    if (card) card.classList.toggle("faved", on);
+  }
+  function toggleFav(btn) {
+    var id = btn.getAttribute("data-fav");
+    var favs = getFavs();
+    var i = favs.indexOf(id);
+    if (i >= 0) { favs.splice(i, 1); paintFav(btn, false); }
+    else { favs.push(id); paintFav(btn, true); }
+    setFavs(favs);
+    updateFavPill();
+    if (favOnly) applyFilter();
+  }
+  function updateFavPill() {
+    var pill = document.querySelector("[data-favfilter]");
+    var n = getFavs().length;
+    if (pill) pill.textContent = "★ 收藏" + (n ? " (" + n + ")" : "");
+  }
+  try { FOLLOWUPS = JSON.parse(document.getElementById("fudata").textContent || "[]"); } catch (e) {}
+  document.querySelectorAll("[data-fav]").forEach(function (btn) {
+    if (getFavs().indexOf(btn.getAttribute("data-fav")) >= 0) paintFav(btn, true);
+  });
+  updateFavPill();
+  var favPill = document.querySelector("[data-favfilter]");
+  if (favPill) favPill.addEventListener("click", function () {
+    favOnly = !favOnly;
+    favPill.classList.toggle("on", favOnly);
+    pills.forEach(function (x) { x.classList.remove("on"); });
+    if (!favOnly) {
+      var all = document.querySelector('[data-catfilter="all"]');
+      if (all) all.classList.add("on");
+      activeCat = "all";
+    }
+    applyFilter();
   });
 })();
