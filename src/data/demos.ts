@@ -151,4 +151,43 @@ export const demos: Record<string, string> = {
   screenshake: `<div class="dm-stage" data-demo="screenshake"><div class="dm-scene"><div class="dm-hero-char"></div><div class="dm-ground"></div></div><button class="dm-btn" data-action="shake">受击！</button></div>`,
 
   starfield: `<div class="dm-stage" data-demo="starfield"><canvas></canvas></div>`,
+
+  colorscheme: `<div class="dm-palettewrap">
+    <div class="dm-palette"><i style="flex:60;background:#232d42"></i><i style="flex:30;background:#e8ecf3"></i><i style="flex:10;background:#2563EB"></i></div>
+    <div class="dm-swatches"><span><i style="background:#232d42"></i>深灰 60%</span><span><i style="background:#e8ecf3"></i>浅灰 30%</span><span><i style="background:#2563EB"></i>主色 10%</span></div>
+  </div>`,
+
+  typography: `<div class="dm-type">
+    <div><b style="font-size:21px">标题 Heading</b><span>32px · 加粗</span></div>
+    <div><b style="font-size:16px">小标题 Sub</b><span>24px · 加粗</span></div>
+    <div><span style="font-size:14px">正文 Body · 中西文混排 Aa</span><span>16px</span></div>
+    <div><span style="font-size:12px;color:#8a94a6">注释 Caption · 辅助说明</span><span>13px</span></div>
+  </div>`,
+
+  iconstyle: `<div class="dm-icons">
+    <div class="dm-iconrow"><span class="dm-icline"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6h-4v6H5a1 1 0 01-1-1z"/></svg><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 004 0"/></svg></span><em>线性 · 1.5px</em></div>
+    <div class="dm-iconrow"><span class="dm-icsolid"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6h-4v6H5a1 1 0 01-1-1z"/></svg><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-width="2.5"/></svg><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 004 0"/></svg></span><em>面性</em></div>
+  </div>`,
+
+  illustration: `<div class="dm-illus">
+    <div><div class="dm-illus-flat"><i></i><u></u></div><span>扁平</span></div>
+    <div><div class="dm-illus-3d"></div><span>3D</span></div>
+    <div><div class="dm-illus-hand"></div><span>手绘</span></div>
+  </div>`,
+
+  imagetreat: `<div class="dm-imgtreat">
+    <div class="dm-img" style="filter:none"><span>原图</span></div>
+    <div class="dm-img" style="filter:saturate(.65) hue-rotate(12deg) brightness(.96)"><span>冷调</span></div>
+    <div class="dm-img" style="filter:sepia(.32) saturate(1.5) brightness(1.02)"><span>暖调</span></div>
+  </div>`,
+
+  grain: `<div class="dm-grainwrap">
+    <div class="dm-grain-flat"><span>纯色</span></div>
+    <div class="dm-grain-tex"><span>噪点 + 渐变</span></div>
+  </div>`,
+
+  brand: `<div class="dm-brand">
+    <div class="dm-logo-clear"><b>KNOWHY</b><span>留白 ≥ 1/2 字高</span></div>
+    <div class="dm-logo-dark"><b>KNOWHY</b><span>深色底反白</span></div>
+  </div>`,
 };
