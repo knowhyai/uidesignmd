@@ -7,6 +7,18 @@ const copyData = techniques.map((t) => ({ id: t.id, name: t.name, nameEn: t.name
 const byCat = (id: string) => techniques.filter((t) => t.cat === id);
 const searchText = (t: (typeof techniques)[number]) =>
   `${t.name} ${t.nameEn} ${t.plain.join(" ")} ${t.desc}`;
+const followups = [
+  { zh: "把间距调大一点", en: "Increase the spacing between sections; keep everything else unchanged." },
+  { zh: "换个配色，但保持结构", en: "Change the color scheme to a warm minimal style; keep the layout and structure exactly the same." },
+  { zh: "加个悬停动效", en: "Add a subtle hover animation to all cards: lift 4px with a soft shadow." },
+  { zh: "字号整体大一级", en: "Scale up all font sizes one level while keeping the type hierarchy." },
+  { zh: "移动端适配一下", en: "Make it fully responsive: stack multi-column layouts vertically on mobile." },
+  { zh: "图标换线性风格", en: "Switch all icons to line style with 1.5px stroke and round caps." },
+  { zh: "加个空状态", en: "Add an empty state with a flat illustration for when there is no data." },
+  { zh: "按钮再明显一点", en: "Make the primary call-to-action more prominent: larger size, bolder color, more whitespace around it." },
+  { zh: "加个加载状态", en: "Add skeleton loading screens for the main content areas." },
+  { zh: "对齐检查一遍", en: "Review alignment: ensure all text blocks and cards share consistent left alignment and spacing rhythm." },
+];
 ---
 
 <Layout
@@ -41,6 +53,7 @@ const searchText = (t: (typeof techniques)[number]) =>
       </div>
       <div class="pills" id="cats">
         <button data-catfilter="all" class="on">全部</button>
+        <button data-favfilter>★ 收藏</button>
         {categories.map((c) => (
           <button data-catfilter={c.id}>{c.name}</button>
         ))}
@@ -54,6 +67,8 @@ const searchText = (t: (typeof techniques)[number]) =>
       {categories.map((c) => (
         <a href={`#cat-${c.id}`}>{c.name}</a>
       ))}
+      <a href="#scenarios">场景包</a>
+      <a href="#followups">话术</a>
       <a href="/resources/">资源导航 ↗</a>
     </div>
   </nav>
@@ -70,16 +85,17 @@ const searchText = (t: (typeof techniques)[number]) =>
         </div>
         <div class="grid tech-grid">
           {byCat(c.id).map((t) => (
-            <article class="card tech" data-tech data-cat={t.cat} data-search={searchText(t)}>
+            <article class="card tech" id={`t-${t.id}`} data-tech data-cat={t.cat} data-search={searchText(t)}>
               <div class="tech-head">
                 <h3>{t.name}</h3>
                 <span class="tech-en">{t.nameEn}</span>
+                <button class="fav-btn" data-fav={t.id} title="收藏">☆</button>
               </div>
               <p class="tech-desc">{t.desc}</p>
               <div class="demo-box" set:html={demos[t.demo] ?? ""} />
-              <p class="tech-say"><span class="say-label">这样说</span>{t.say}<button class="btn-saycopy" data-copysay={t.id} title="复制这句话">复制</button></p>
+              <p class="tech-say"><span class="say-label">这样说</span>{t.say}<button class="btn-saycopy" data-copysay={t.id} title="复制中文说法">复制中文说法</button></p>
               <div class="tech-actions">
-                <button class="btn-copy" data-copyprompt={t.id}>复制 Prompt</button>
+                <button class="btn-copy" data-copyprompt={t.id}>Copy English Prompt</button>
                 <button class="btn-anim" data-copyanim={t.id}>复制动效版</button>
                 <button class="btn-term" data-copyterm={t.id}>术语</button>
               </div>
@@ -88,6 +104,52 @@ const searchText = (t: (typeof techniques)[number]) =>
         </div>
       </section>
     ))}
+
+    <section class="block" id="scenarios">
+      <div class="sec-head">
+        <h2><span class="dot">●</span> 场景包 <span class="en-sub">Scenarios</span></h2>
+        <p>不知道该用哪几个？按你要做的东西，直接抄组合。</p>
+      </div>
+      <div class="scn-grid">
+        <div class="scn-card">
+          <h3>落地页</h3>
+          <p>营销首屏 + 说服 + 转化，一套下来。</p>
+          <div class="scn-chips">
+            <a href="#t-navbar">顶栏导航</a><a href="#t-split">左右分屏</a><a href="#t-testimonial">用户评价</a><a href="#t-pricing">定价表</a><a href="#t-accordion">手风琴 FAQ</a><a href="#t-shimmerbtn">流光按钮</a><a href="#t-countdown">倒计时</a><a href="#t-footer">页脚</a>
+          </div>
+        </div>
+        <div class="scn-card">
+          <h3>后台管理</h3>
+          <p>信息密集 + 效率操作，稳字当头。</p>
+          <div class="scn-chips">
+            <a href="#t-navbar">顶栏导航</a><a href="#t-drawer">抽屉导航</a><a href="#t-statcard">数据卡片</a><a href="#t-searchbox">搜索框</a><a href="#t-tabs">标签页</a><a href="#t-pagination">分页</a><a href="#t-formvalid">表单验证</a><a href="#t-toast">轻提示</a>
+          </div>
+        </div>
+        <div class="scn-card">
+          <h3>博客 / 内容站</h3>
+          <p>阅读体验优先，排版即设计。</p>
+          <div class="scn-chips">
+            <a href="#t-breadcrumb">面包屑</a><a href="#t-card">卡片</a><a href="#t-typography">字体排印</a><a href="#t-pagination">分页</a><a href="#t-backtop">返回顶部</a><a href="#t-darkmode">深色模式</a><a href="#t-searchbox">搜索框</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="followups">
+      <div class="sec-head">
+        <h2><span class="dot">●</span> 第二轮话术 <span class="en-sub">Follow-ups</span></h2>
+        <p>Vibe coding 是多轮对话：第一版出来后，用这些话术追改。</p>
+      </div>
+      <div class="fu-list">
+        {followups.map((f, i) => (
+          <div class="fu-item">
+            <span class="zh">"{f.zh}"</span>
+            <span class="en">{f.en}</span>
+            <button data-copyfu={i}>复制英文</button>
+          </div>
+        ))}
+      </div>
+    </section>
   </main>
 
   <footer class="site">
@@ -98,5 +160,6 @@ const searchText = (t: (typeof techniques)[number]) =>
   </footer>
 
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
+  <script id="fudata" type="application/json" set:html={JSON.stringify(followups.map((f) => f.en))} />
   <script is:inline src="/demos.js?v=5" defer></script>
 </Layout>
