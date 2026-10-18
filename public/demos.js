@@ -82,6 +82,21 @@
       if (MODAL_TECH && MODAL_TECH[kind]) copyText(MODAL_TECH[kind], mc);
       return;
     }
+    if (e.target.closest("#m-copyspec")) {
+      if (MODAL_TECH) {
+        var base = MODAL_TECH.prompt || "";
+        var mods = [];
+        var ca = document.getElementById("sp-anim");
+        var cm = document.getElementById("sp-mobile");
+        var cd = document.getElementById("sp-dark");
+        if (ca && ca.checked) mods.push("Add smooth entrance animations and hover micro-interactions.");
+        if (cm && cm.checked) mods.push("Make it fully responsive: stack multi-column layouts vertically on mobile, ensure touch targets are at least 44px.");
+        if (cd && cd.checked) mods.push("Support dark mode with proper contrast for text, borders, and surfaces.");
+        var spec = base + (mods.length ? " " + mods.join(" ") : "");
+        copyText(spec, e.target.closest("#m-copyspec"));
+      }
+      return;
+    }
   });
 
 
@@ -779,6 +794,62 @@
     });
   });
 
+  // ---------- related techniques ----------
+  // Manual cross-category links for easily-confused pairs
+  var RELATED_MANUAL = {
+    "modal": ["drawer", "popover", "toast"],
+    "drawer": ["modal", "tabs"],
+    "toast": ["modal", "alert", "empty"],
+    "tooltip": ["popover"],
+    "popover": ["tooltip", "modal"],
+    "tabs": ["accordion", "drawer"],
+    "accordion": ["tabs"],
+    "pagination": ["infscroll"],
+    "infscroll": ["pagination"],
+    "breadcrumb": ["steps", "pagination"],
+    "steps": ["breadcrumb"],
+    "searchbox": ["cmdk"],
+    "cmdk": ["searchbox"],
+    "masonry": ["bento"],
+    "bento": ["masonry", "card"],
+    "card": ["bento"],
+    "carousel": ["marquee"],
+    "marquee": ["carousel"],
+    "skeleton": ["spinner", "progress"],
+    "spinner": ["skeleton", "progress"],
+    "progress": ["spinner", "skeleton"],
+    "empty": ["notfound", "toast"],
+    "notfound": ["empty"],
+    "login": ["otp", "formvalid"],
+    "otp": ["login"],
+    "formvalid": ["login", "steps"],
+    "darkmode": ["colorscheme"],
+    "colorscheme": ["darkmode"],
+    "screenshake": ["particles", "toast"],
+    "particles": ["confetti", "screenshake"],
+    "confetti": ["particles"],
+    "dialogue": ["typewriter"],
+    "typewriter": ["dialogue"]
+  };
+  function getRelated(id) {
+    var t = TECHDATA[id];
+    var out = [];
+    var seen = {};
+    seen[id] = 1;
+    // manual first
+    (RELATED_MANUAL[id] || []).forEach(function (rid) {
+      if (TECHDATA[rid] && !seen[rid]) { seen[rid] = 1; out.push(rid); }
+    });
+    // fill with same-category
+    if (t) {
+      Object.keys(TECHDATA).forEach(function (rid) {
+        if (out.length >= 4) return;
+        if (!seen[rid] && TECHDATA[rid].cat === t.cat) { seen[rid] = 1; out.push(rid); }
+      });
+    }
+    return out.slice(0, 4);
+  }
+
   // ---------- technique detail modal ----------
   var MODAL_TECH = null;
   var modal = document.getElementById("techmodal");
@@ -793,6 +864,25 @@
     document.getElementById("m-say").textContent = isEn ? t.prompt : t.say;
     document.getElementById("m-prompt").textContent = t.prompt;
     document.getElementById("m-promptAnim").textContent = t.promptAnim || "—";
+    var relBox = document.getElementById("m-related");
+    if (relBox) {
+      relBox.innerHTML = "";
+      var isEn2 = document.documentElement.dataset.lang === "en";
+      getRelated(id).forEach(function (rid) {
+        var rt = TECHDATA[rid];
+        if (!rt) return;
+        var a = document.createElement("a");
+        a.href = "#t-" + rid;
+        a.textContent = isEn2 ? rt.nameEn : rt.name;
+        a.addEventListener("click", function () { closeModal(); });
+        relBox.appendChild(a);
+      });
+    }
+    // reset spec toggles
+    ["sp-anim", "sp-mobile", "sp-dark"].forEach(function (cid) {
+      var cb = document.getElementById(cid);
+      if (cb) cb.checked = false;
+    });
     modal.hidden = false;
     document.body.style.overflow = "hidden";
   }
