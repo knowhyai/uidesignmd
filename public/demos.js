@@ -51,7 +51,8 @@
     var bs = e.target.closest("[data-copysay]");
     if (bs) {
       var t4 = TECHDATA[bs.getAttribute("data-copysay")];
-      if (t4 && t4.say) copyText(t4.say, bs);
+      var isEn = document.documentElement.dataset.lang === "en";
+      if (t4) copyText(isEn ? t4.prompt : t4.say, bs);
       return;
     }
     var bf = e.target.closest("[data-fav]");
@@ -63,6 +64,23 @@
     if (fu) {
       var fe = FOLLOWUPS[parseInt(fu.getAttribute("data-copyfu"), 10)];
       if (fe) copyText(fe, fu);
+      return;
+    }
+    var cb = e.target.closest("[data-copycombo]");
+    if (cb) {
+      copyCombo(cb.getAttribute("data-copycombo"), cb);
+      return;
+    }
+    var dt = e.target.closest("[data-detail]");
+    if (dt) {
+      openModal(dt.getAttribute("data-detail"));
+      return;
+    }
+    var mc = e.target.closest("[data-mcopy]");
+    if (mc) {
+      var kind = mc.getAttribute("data-mcopy");
+      if (MODAL_TECH && MODAL_TECH[kind]) copyText(MODAL_TECH[kind], mc);
+      return;
     }
   });
 
@@ -705,6 +723,102 @@
     if (getFavs().indexOf(btn.getAttribute("data-fav")) >= 0) paintFav(btn, true);
   });
   updateFavPill();
+
+  // ---------- language toggle ----------
+  var I18N = {
+    "nav.cats": ["技巧分类", "Categories"],
+    "nav.tutorials": ["教程 ↗", "Tutorials ↗"],
+    "nav.news": ["快讯 ↗", "News ↗"],
+    "nav.main": ["主站 ↗", "Main ↗"],
+    "nav.resources": ["资源导航", "Resources"],
+    "hero.kicker": ["DESIGN · 查询", "DESIGN · Lookup"],
+    "hero.title": ["设计技巧查询", "Design Technique Lookup"],
+    "hero.sub": ["用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。", "Describe what you want in plain words, find the exact term, watch the live demo, and copy the prompt for your AI coding assistant."],
+    "search.ph": ["比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…", "e.g. waterfall image grid / toast on save / dark mode…"],
+    "pills.all": ["全部", "All"],
+    "pills.fav": ["收藏", "Favorites"],
+    "catnav.search.ph": ["搜索技巧…", "Search techniques…"],
+    "catnav.scenarios": ["场景包", "Scenarios"],
+    "catnav.phrases": ["话术", "Phrases"],
+    "catnav.resources": ["资源导航 ↗", "Resources ↗"],
+    "noresult": ["没找到匹配的技巧，换个说法试试（比如\"弹窗\"\"加载\"\"菜单\"）。", "No matches. Try another phrasing (e.g. \"modal\", \"loading\", \"menu\")."],
+    "fu.copy": ["复制英文", "Copy English"]
+  };
+  function applyLang(lang) {
+    document.documentElement.dataset.lang = lang;
+    try { localStorage.setItem("knowhy-lang", lang); } catch (e) {}
+    var dict = I18N;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var v = dict[el.getAttribute("data-i18n")];
+      if (v) el.textContent = lang === "en" ? v[1] : v[0];
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+      var v = dict[el.getAttribute("data-i18n-ph")];
+      if (v) el.setAttribute("placeholder", lang === "en" ? v[1] : v[0]);
+    });
+    var tg = document.querySelector("[data-langtoggle]");
+    if (tg) tg.textContent = lang === "en" ? "中" : "EN";
+    document.querySelectorAll("[data-fav]").forEach(function (b) {
+      b.setAttribute("title", lang === "en" ? "Favorite" : "收藏");
+    });
+  }
+  var savedLang = "zh";
+  try { savedLang = localStorage.getItem("knowhy-lang") || "zh"; } catch (e) {}
+  if (savedLang !== "zh" && savedLang !== "en") savedLang = "zh";
+  applyLang(savedLang);
+  document.querySelectorAll("[data-langtoggle]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      applyLang(document.documentElement.dataset.lang === "en" ? "zh" : "en");
+    });
+  });
+
+  // ---------- technique detail modal ----------
+  var MODAL_TECH = null;
+  var modal = document.getElementById("techmodal");
+  function openModal(id) {
+    var t = TECHDATA[id];
+    if (!t || !modal) return;
+    MODAL_TECH = t;
+    var isEn = document.documentElement.dataset.lang === "en";
+    document.getElementById("m-title").textContent = isEn ? t.nameEn : t.name;
+    document.getElementById("m-sub").textContent = isEn ? t.name : t.nameEn;
+    document.getElementById("m-desc").textContent = isEn ? (t.descEn || t.desc) : t.desc;
+    document.getElementById("m-say").textContent = isEn ? t.prompt : t.say;
+    document.getElementById("m-prompt").textContent = t.prompt;
+    document.getElementById("m-promptAnim").textContent = t.promptAnim || "—";
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function closeModal() {
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    MODAL_TECH = null;
+  }
+  if (modal) {
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal || e.target.closest("#modalclose")) closeModal();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeModal();
+    });
+  }
+
+  // ---------- scenario combo copy ----------
+  var SCN = [];
+  try { SCN = JSON.parse(document.getElementById("scndata").textContent || "[]"); } catch (e) {}
+  function copyCombo(scnId, btn) {
+    var s = null;
+    SCN.forEach(function (x) { if (x.id === scnId) s = x; });
+    if (!s) return;
+    var parts = [];
+    s.steps.forEach(function (tid, i) {
+      var t = TECHDATA[tid];
+      if (t && t.prompt) parts.push((i + 1) + ". " + t.prompt);
+    });
+    if (parts.length) copyText(parts.join("\n\n"), btn);
+  }
+
   var favPill = document.querySelector("[data-favfilter]");
   if (favPill) favPill.addEventListener("click", function () {
     favOnly = !favOnly;
