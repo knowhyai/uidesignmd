@@ -2,6 +2,7 @@
 (function () {
   "use strict";
 
+
   // ---------- 通用：复制 ----------
   var TECHDATA = {};
   try {
@@ -39,17 +40,33 @@
     if (bt) {
       var t2 = TECHDATA[bt.getAttribute("data-copyterm")];
       if (t2) copyText(t2.name + " / " + t2.nameEn, bt);
+      return;
+    }
+    var ba = e.target.closest("[data-copyanim]");
+    if (ba) {
+      var t3 = TECHDATA[ba.getAttribute("data-copyanim")];
+      if (t3 && t3.promptAnim) copyText(t3.promptAnim, ba);
+      return;
+    }
+    var bs = e.target.closest("[data-copysay]");
+    if (bs) {
+      var t4 = TECHDATA[bs.getAttribute("data-copysay")];
+      if (t4 && t4.say) copyText(t4.say, bs);
     }
   });
 
+
   // ---------- 搜索 + 分类筛选 ----------
   var q = document.getElementById("q");
+  var q2 = document.getElementById("q2");
   var pills = document.querySelectorAll("[data-catfilter]");
   var cards = document.querySelectorAll("[data-tech]");
   var empty = document.getElementById("noresult");
   var activeCat = "all";
   function applyFilter() {
-    var kw = (q ? q.value : "").trim().toLowerCase();
+    var kw1 = (q ? q.value : "").trim().toLowerCase();
+    var kw2 = (q2 ? q2.value : "").trim().toLowerCase();
+    var kw = kw1 || kw2;
     var shown = 0;
     cards.forEach(function (card) {
       var okCat = activeCat === "all" || card.getAttribute("data-cat") === activeCat;
@@ -66,7 +83,8 @@
     });
     if (empty) empty.style.display = shown ? "none" : "";
   }
-  if (q) q.addEventListener("input", applyFilter);
+  if (q) q.addEventListener("input", function () { if (q2) q2.value = ""; applyFilter(); });
+  if (q2) q2.addEventListener("input", function () { if (q) q.value = ""; applyFilter(); });
   pills.forEach(function (p) {
     p.addEventListener("click", function () {
       pills.forEach(function (x) { x.classList.remove("on"); });
@@ -76,12 +94,14 @@
     });
   });
 
+
   // ---------- 演示交互 ----------
   document.addEventListener("click", function (e) {
     var el = e.target.closest("[data-action]");
     if (!el) return;
     var action = el.getAttribute("data-action");
     var scope = el.closest("[data-demo]") || document;
+
 
     if (action === "toast") {
       var t = document.createElement("div");
@@ -118,33 +138,18 @@
       if (c) countUp(c);
     }
     if (action === "shake") {
-      var box = scope.querySelector(".dm-shakebox");
+      var box = scope.querySelector(".dm-scene");
+      if (!box) return;
       box.classList.remove("shaking");
       void box.offsetWidth;
       box.classList.add("shaking");
     }
-    if (action === "hit") {
-      var stage = scope;
-      var s = document.createElement("span");
-      var crit = Math.random() < 0.15;
-      var dmg = crit ? Math.floor(200 + Math.random() * 150) : Math.floor(80 + Math.random() * 80);
-      s.className = "dmg" + (crit ? " crit" : "");
-      s.textContent = "-" + dmg;
-      s.style.left = 30 + Math.random() * 40 + "%";
-      stage.appendChild(s);
-      setTimeout(function () { s.remove(); }, 1000);
-    }
-    if (action === "dmg" || action === "heal") {
-      var bar = scope;
-      var hp = parseInt(bar.getAttribute("data-hp") || "100", 10);
-      hp = action === "dmg" ? Math.max(0, hp - 20) : Math.min(100, hp + 15);
-      bar.setAttribute("data-hp", hp);
-      bar.querySelector(".dm-hpfill").style.width = hp + "%";
-      bar.querySelector(".dm-hpfill").style.background =
-        hp > 50 ? "linear-gradient(90deg,#2f9e6e,#7ce3a8)" : hp > 25 ? "linear-gradient(90deg,#d9a021,#f5d67b)" : "linear-gradient(90deg,#c0392b,#f1948a)";
-      setTimeout(function () { bar.querySelector(".dm-hpdelay").style.width = hp + "%"; }, 700);
+    if (action === "theme") {
+      var browser = el.closest('[data-demo="darkmode"]');
+      if (browser) browser.classList.toggle("dark");
     }
   });
+
 
   // tabs
   document.querySelectorAll('[data-demo="tabs"]').forEach(function (root) {
@@ -211,7 +216,7 @@
   });
 
   // search suggest (demo data)
-  var SUGS = ["瀑布流 Masonry", "便当盒布局 Bento", "轻提示 Toast", "骨架屏 Skeleton", "模态弹窗 Modal", "标签页 Tabs"];
+  var SUGS = ["瀑布流 Masonry Layout", "便当盒布局 Bento Grid", "轻提示 Toast", "骨架屏 Skeleton Screen", "模态弹窗 Modal", "标签页 Tabs"];
   document.querySelectorAll('[data-demo="searchbox"]').forEach(function (root) {
     var input = root.querySelector("input");
     var box = root.querySelector(".dm-sugs");
@@ -483,36 +488,14 @@
     if (cmdBtn) cmdBtn.closest(".dm-cmd").classList.toggle("open");
   });
 
-  // damage numbers auto-spawn
-  document.querySelectorAll('[data-demo="dmgnum"]').forEach(function (stage) {
-    setInterval(function () {
-      if (document.hidden) return;
-      var s = document.createElement("span");
-      var crit = Math.random() < 0.15;
-      s.className = "dmg" + (crit ? " crit" : "");
-      s.textContent = "-" + (crit ? Math.floor(200 + Math.random() * 150) : Math.floor(80 + Math.random() * 80));
-      s.style.left = 30 + Math.random() * 40 + "%";
-      stage.appendChild(s);
-      setTimeout(function () { s.remove(); }, 1000);
-    }, 2400);
-  });
-
   // screenshake auto demo
-  document.querySelectorAll('[data-demo="screenshake"] .dm-shakebox').forEach(function (box) {
+  document.querySelectorAll('[data-demo="screenshake"] .dm-scene').forEach(function (box) {
     setInterval(function () {
       if (document.hidden) return;
       box.classList.remove("shaking");
       void box.offsetWidth;
       box.classList.add("shaking");
     }, 5000);
-  });
-
-  // healthbar one-time auto demo (shows the delayed white bar)
-  document.querySelectorAll('[data-demo="healthbar"]').forEach(function (bar) {
-    setTimeout(function () {
-      var btn = bar.querySelector('[data-action="dmg"]');
-      if (btn) { btn.click(); setTimeout(function () { btn.click(); }, 900); }
-    }, 1500);
   });
 
   // statcard countup
@@ -534,5 +517,132 @@
       label.textContent = v + "%";
       if (bar) bar.style.width = v + "%";
     }, 120);
+  });
+
+  // darkmode auto toggle
+  document.querySelectorAll('[data-demo="darkmode"]').forEach(function (root) {
+    setInterval(function () {
+      if (document.hidden) return;
+      var btn = root.querySelector('[data-action="theme"]');
+      if (btn && document.activeElement !== btn) root.classList.toggle("dark");
+    }, 5000);
+  });
+
+  // responsive width auto cycle
+  document.querySelectorAll('[data-demo="responsive"]').forEach(function (root) {
+    var page = root.querySelector(".dm-resp-page");
+    var btns = root.querySelectorAll("[data-w]");
+    var idx = 0;
+    function setW(i) {
+      idx = i;
+      if (page) page.style.width = btns[i].getAttribute("data-w");
+      btns.forEach(function (b, j) { b.classList.toggle("on", j === i); });
+    }
+    btns.forEach(function (b, i) {
+      b.addEventListener("click", function () { setW(i); });
+    });
+    setInterval(function () {
+      if (!document.hidden) setW((idx + 1) % btns.length);
+    }, 3200);
+  });
+
+  // otp auto-typing demo (pauses while the user is interacting)
+  document.querySelectorAll('[data-demo="otp"]').forEach(function (root) {
+    var inputs = root.querySelectorAll("input");
+    var digits = "482916";
+    var timers = [];
+    function clearTimers() { timers.forEach(function (t) { clearTimeout(t); }); timers = []; }
+    function busy() { return root.contains(document.activeElement); }
+    function play() {
+      clearTimers();
+      if (busy()) { timers.push(setTimeout(play, 2500)); return; }
+      inputs.forEach(function (inp) { inp.value = ""; });
+      inputs.forEach(function (inp, i) {
+        timers.push(setTimeout(function () {
+          if (busy()) return;
+          inp.value = digits[i];
+          inp.classList.add("pop");
+          setTimeout(function () { inp.classList.remove("pop"); }, 350);
+        }, 700 + i * 380));
+      });
+      timers.push(setTimeout(function () {
+        inputs.forEach(function (inp) { inp.value = ""; });
+        timers.push(setTimeout(play, 1600));
+      }, 700 + 6 * 380 + 1800));
+    }
+    var otpObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { play(); otpObs.disconnect(); }
+      });
+    }, { threshold: 0.4 });
+    otpObs.observe(root);
+  });
+
+  // rating auto demo (stops after the user clicks)
+  document.querySelectorAll('[data-demo="rating"]').forEach(function (root) {
+    var stars = root.querySelectorAll("span");
+    var v = 0, timer = null, userTookOver = false;
+    function paint(n) {
+      stars.forEach(function (x) {
+        x.classList.toggle("lit", parseInt(x.getAttribute("data-v"), 10) <= n);
+      });
+    }
+    timer = setInterval(function () {
+      if (document.hidden || userTookOver) return;
+      v = v % 5 + 1;
+      paint(v);
+    }, 1400);
+    stars.forEach(function (s) {
+      s.addEventListener("click", function () {
+        userTookOver = true;
+        if (timer) clearInterval(timer);
+      }, { once: true });
+    });
+  });
+
+  // stepper auto demo (stops after the user clicks)
+  document.querySelectorAll('[data-demo="stepper"]').forEach(function (root) {
+    var num = root.querySelector("b");
+    var v = 1, dir = 1, timer = null, userTookOver = false;
+    timer = setInterval(function () {
+      if (document.hidden || userTookOver || root.contains(document.activeElement)) return;
+      v += dir;
+      if (v >= 5) { v = 5; dir = -1; }
+      if (v <= 1) { v = 1; dir = 1; }
+      num.textContent = v;
+    }, 1600);
+    root.querySelectorAll("[data-s]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        userTookOver = true;
+        if (timer) clearInterval(timer);
+      }, { once: true });
+    });
+  });
+
+  // searchbox auto-typing demo (pauses while the user is typing)
+  document.querySelectorAll('[data-demo="searchbox"]').forEach(function (root) {
+    var input = root.querySelector("input");
+    var word = "瀑";
+    var timers = [];
+    function type(i) {
+      if (root.contains(document.activeElement)) { timers.push(setTimeout(function () { type(0); }, 3000)); return; }
+      if (i <= word.length) {
+        input.value = word.slice(0, i);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        timers.push(setTimeout(function () { type(i + 1); }, 450));
+      } else {
+        timers.push(setTimeout(function () {
+          input.value = "";
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          timers.push(setTimeout(function () { type(0); }, 2200));
+        }, 2400));
+      }
+    }
+    var sObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { type(0); sObs.disconnect(); }
+      });
+    }, { threshold: 0.4 });
+    sObs.observe(root);
   });
 })();
