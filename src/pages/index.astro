@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import { categories, techniques } from "../data/techniques";
 import { demos } from "../data/demos";
 
-const copyData = techniques.map((t) => ({ id: t.id, name: t.name, nameEn: t.nameEn, prompt: t.prompt, promptAnim: t.promptAnim, say: t.say, desc: t.desc, descEn: t.descEn }));
+const copyData = techniques.map((t) => ({ id: t.id, name: t.name, nameEn: t.nameEn, prompt: t.prompt, promptAnim: t.promptAnim, say: t.say, desc: t.desc, descEn: t.descEn, plain: t.plain, cat: t.cat }));
 const byCat = (id: string) => techniques.filter((t) => t.cat === id);
 const searchText = (t: (typeof techniques)[number]) =>
   `${t.name} ${t.nameEn} ${t.plain.join(" ")} ${t.desc}`;
@@ -117,6 +117,7 @@ const scenarios = [
                 <button class="fav-btn" data-fav={t.id} title="收藏">☆</button>
               </div>
               <p class="tech-desc"><span class="t-zh">{t.desc}</span><span class="t-en">{t.descEn}</span></p>
+              <p class="tech-plain"><span class="t-zh">当你想说：{t.plain.slice(0, 2).join(" / ")}</span><span class="t-en">Say: {t.plain.slice(0, 2).join(" / ")}</span></p>
               <div class="demo-box" set:html={demos[t.demo] ?? ""} />
               <p class="tech-say">
                 <span class="say-label"><span class="t-zh">这样说</span><span class="t-en">Prompt</span></span>
@@ -211,6 +212,19 @@ const scenarios = [
         <b><span class="t-zh">动效版</span><span class="t-en">Animated</span></b>
         <p id="m-promptAnim"></p>
         <button class="btn-anim" id="m-copyanim"><span class="t-zh">复制动效版</span><span class="t-en">Copy</span></button>
+      </div>
+      <div class="modal-row">
+        <b><span class="t-zh">定制 Prompt</span><span class="t-en">Customize</span></b>
+        <div class="spec-toggles">
+          <label><input type="checkbox" id="sp-anim" /> <span class="t-zh">带动效</span><span class="t-en">Animation</span></label>
+          <label><input type="checkbox" id="sp-mobile" /> <span class="t-zh">移动端适配</span><span class="t-en">Mobile</span></label>
+          <label><input type="checkbox" id="sp-dark" /> <span class="t-zh">深色模式</span><span class="t-en">Dark mode</span></label>
+        </div>
+        <button class="btn-copy" id="m-copyspec"><span class="t-zh">复制定制 Prompt</span><span class="t-en">Copy customized</span></button>
+      </div>
+      <div class="modal-row">
+        <b><span class="t-zh">相关技巧</span><span class="t-en">Related</span></b>
+        <div class="rel-chips" id="m-related"></div>
       </div>
     </div>
   </div>
