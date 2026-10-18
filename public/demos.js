@@ -101,7 +101,8 @@
       var okCat = activeCat === "all" || card.getAttribute("data-cat") === activeCat;
       var okKw = !kw || (card.getAttribute("data-search") || "").toLowerCase().indexOf(kw) !== -1;
       var okFav = !favOnly || card.classList.contains("faved");
-      var show = okCat && okKw && okFav;
+      var okGame = !gameOnly || GAME_IDS.indexOf(card.id.replace("t-", "")) !== -1;
+      var show = okCat && okKw && okFav && okGame;
       card.style.display = show ? "" : "none";
       if (show) shown++;
     });
@@ -692,6 +693,8 @@
   // favorites (localStorage)
   var FAVKEY = "knowhy-favs";
   var favOnly = false;
+  var gameOnly = false;
+  var GAME_IDS = ["particles", "starfield", "screenshake", "dialogue", "countdown", "confetti"];
   var FOLLOWUPS = [];
   function getFavs() {
     try { return JSON.parse(localStorage.getItem(FAVKEY) || "[]"); } catch (e) { return []; }
