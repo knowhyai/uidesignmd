@@ -716,7 +716,10 @@
   function updateFavPill() {
     var pill = document.querySelector("[data-favfilter]");
     var n = getFavs().length;
-    if (pill) pill.textContent = "★ 收藏" + (n ? " (" + n + ")" : "");
+    if (!pill) return;
+    var isEn = document.documentElement.dataset.lang === "en";
+    var label = isEn ? "Favorites" : "收藏";
+    pill.innerHTML = "★ <span data-i18n=\"pills.fav\">" + label + "</span>" + (n ? " (" + n + ")" : "");
   }
   try { FOLLOWUPS = JSON.parse(document.getElementById("fudata").textContent || "[]"); } catch (e) {}
   document.querySelectorAll("[data-fav]").forEach(function (btn) {
@@ -761,6 +764,7 @@
     document.querySelectorAll("[data-fav]").forEach(function (b) {
       b.setAttribute("title", lang === "en" ? "Favorite" : "收藏");
     });
+    updateFavPill();
   }
   var savedLang = "zh";
   try { savedLang = localStorage.getItem("knowhy-lang") || "zh"; } catch (e) {}
