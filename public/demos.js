@@ -523,14 +523,16 @@
   }, { threshold: 0.4 });
   document.querySelectorAll(".dm-count2").forEach(function (elm) { c2Obs.observe(elm); });
 
-  // progress label follows the bar
+  // progress bar + label driven by one timer so they stay in sync
   document.querySelectorAll('[data-demo="prog"]').forEach(function (root) {
     var label = root.querySelector("b");
+    var bar = root.querySelector(".dm-prog i");
     var t0 = Date.now();
     setInterval(function () {
       var p = ((Date.now() - t0) % 4000) / 4000;
-      var v = p < 0.7 ? Math.round(p / 0.7 * 92) : Math.round(92 - (p - 0.7) / 0.3 * 87);
-      label.textContent = Math.max(0, v) + "%";
+      var v = p < 0.7 ? Math.round(p / 0.7 * 92) : Math.round(92 - (p - 0.7) / 0.3 * 92);
+      label.textContent = v + "%";
+      if (bar) bar.style.width = v + "%";
     }, 120);
   });
 })();
