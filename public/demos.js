@@ -826,6 +826,7 @@
   var favPill = document.querySelector("[data-favfilter]");
   if (favPill) favPill.addEventListener("click", function () {
     favOnly = !favOnly;
+    if (favOnly && gamePill) { gameOnly = false; gamePill.classList.remove("on"); }
     favPill.classList.toggle("on", favOnly);
     pills.forEach(function (x) { x.classList.remove("on"); });
     if (!favOnly) {
