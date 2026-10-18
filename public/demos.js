@@ -372,4 +372,165 @@
       requestAnimationFrame(loop);
     })(0);
   });
+
+  // carousel autoplay (pause on hover)
+  document.querySelectorAll('[data-demo="carousel"]').forEach(function (root) {
+    var timer = setInterval(function () {
+      var next = root.querySelector(".dm-next");
+      if (next && !root.matches(":hover")) next.click();
+    }, 3000);
+    root.addEventListener("pointerdown", function () { clearInterval(timer); }, { once: true });
+  });
+
+  // switch auto-flip demo
+  document.querySelectorAll('[data-demo] .dm-switch input').forEach(function (inp, i) {
+    setInterval(function () { inp.checked = !inp.checked; }, 4000 + i * 700);
+  });
+
+  // countdown (live)
+  document.querySelectorAll('[data-demo="countdown"]').forEach(function (root) {
+    var cells = root.querySelectorAll("b");
+    var target = Date.now() + ((2 * 24 + 11) * 3600 + 23 * 60 + 45) * 1000;
+    function tick() {
+      var s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+      var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+      var vals = [d, h, m, ss].map(function (v) { return String(v).padStart(2, "0"); });
+      cells.forEach(function (c, i) { c.textContent = vals[i]; });
+    }
+    tick();
+    setInterval(tick, 1000);
+  });
+
+  // confetti burst
+  document.querySelectorAll('[data-demo="confetti"]').forEach(function (stage) {
+    var cv = stage.querySelector("canvas");
+    var ctx = cv.getContext("2d");
+    function size() { cv.width = stage.clientWidth; cv.height = stage.clientHeight; }
+    size();
+    var parts = [];
+    var running = false;
+    function boom() {
+      for (var k = 0; k < 120; k++) {
+        parts.push({
+          x: Math.random() * cv.width, y: -10 - Math.random() * 40,
+          vx: (Math.random() - 0.5) * 2, vy: 1.5 + Math.random() * 2.5,
+          w: 4 + Math.random() * 5, h: 3 + Math.random() * 4,
+          r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+          c: "hsl(" + Math.floor(Math.random() * 360) + ",85%,60%)",
+          life: 1
+        });
+      }
+      if (!running) { running = true; requestAnimationFrame(loop); }
+    }
+    function loop() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      parts.forEach(function (p) {
+        p.x += p.vx + Math.sin(p.y / 20) * 0.8; p.y += p.vy; p.r += p.vr; p.life -= 0.004;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2));
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      parts = parts.filter(function (p) { return p.y < cv.height + 20 && p.life > 0; });
+      if (parts.length) { requestAnimationFrame(loop); }
+      else { running = false; ctx.clearRect(0, 0, cv.width, cv.height); }
+    }
+    stage.querySelector('[data-action="confetti"]').addEventListener("click", boom);
+    setTimeout(boom, 1200);
+  });
+
+  // infinite scroll feed
+  document.querySelectorAll('[data-demo="infscroll"]').forEach(function (box) {
+    var feed = box.querySelector(".dm-feed");
+    var loading = box.querySelector(".dm-feed-loading");
+    var n = 0, max = 24;
+    var titles = ["新品上架：无线耳机", "限时秒杀：咖啡券", "推荐：设计工具包", "热卖：机械键盘", "新到：香薰蜡烛", "精选：笔记本套装"];
+    function add(k) {
+      for (var i = 0; i < k && n < max; i++, n++) {
+        var d = document.createElement("div");
+        d.className = "dm-feed-item";
+        d.textContent = (n + 1) + ". " + titles[n % titles.length];
+        feed.appendChild(d);
+      }
+      if (n >= max) loading.innerHTML = "— 没有更多了 —";
+    }
+    add(6);
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && n < max) setTimeout(function () { add(4); }, 500);
+      });
+    }, { root: box, threshold: 0.5 });
+    obs.observe(loading);
+  });
+
+  // dropdown / popover / command toggles, close on outside click
+  document.addEventListener("click", function (e) {
+    var ddBtn = e.target.closest('[data-action="dd"]');
+    var popBtn = e.target.closest('[data-action="pop"]');
+    var cmdBtn = e.target.closest('[data-action="cmd"]');
+    document.querySelectorAll(".dm-dd.open, .dm-popwrap.open, .dm-cmd.open").forEach(function (elm) {
+      var scope = elm.closest("[data-demo]");
+      var clickedInside = (ddBtn && scope && scope.contains(ddBtn)) ||
+        (popBtn && scope && scope.contains(popBtn)) ||
+        (cmdBtn && scope && scope.contains(cmdBtn));
+      if (!clickedInside) elm.classList.remove("open");
+    });
+    if (ddBtn) ddBtn.closest(".dm-dd").classList.toggle("open");
+    if (popBtn) popBtn.closest(".dm-popwrap").classList.toggle("open");
+    if (cmdBtn) cmdBtn.closest(".dm-cmd").classList.toggle("open");
+  });
+
+  // damage numbers auto-spawn
+  document.querySelectorAll('[data-demo="dmgnum"]').forEach(function (stage) {
+    setInterval(function () {
+      if (document.hidden) return;
+      var s = document.createElement("span");
+      var crit = Math.random() < 0.15;
+      s.className = "dmg" + (crit ? " crit" : "");
+      s.textContent = "-" + (crit ? Math.floor(200 + Math.random() * 150) : Math.floor(80 + Math.random() * 80));
+      s.style.left = 30 + Math.random() * 40 + "%";
+      stage.appendChild(s);
+      setTimeout(function () { s.remove(); }, 1000);
+    }, 2400);
+  });
+
+  // screenshake auto demo
+  document.querySelectorAll('[data-demo="screenshake"] .dm-shakebox').forEach(function (box) {
+    setInterval(function () {
+      if (document.hidden) return;
+      box.classList.remove("shaking");
+      void box.offsetWidth;
+      box.classList.add("shaking");
+    }, 5000);
+  });
+
+  // healthbar one-time auto demo (shows the delayed white bar)
+  document.querySelectorAll('[data-demo="healthbar"]').forEach(function (bar) {
+    setTimeout(function () {
+      var btn = bar.querySelector('[data-action="dmg"]');
+      if (btn) { btn.click(); setTimeout(function () { btn.click(); }, 900); }
+    }, 1500);
+  });
+
+  // statcard countup
+  var c2Obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { countUp(en.target); c2Obs.unobserve(en.target); }
+    });
+  }, { threshold: 0.4 });
+  document.querySelectorAll(".dm-count2").forEach(function (elm) { c2Obs.observe(elm); });
+
+  // progress label follows the bar
+  document.querySelectorAll('[data-demo="prog"]').forEach(function (root) {
+    var label = root.querySelector("b");
+    var t0 = Date.now();
+    setInterval(function () {
+      var p = ((Date.now() - t0) % 4000) / 4000;
+      var v = p < 0.7 ? Math.round(p / 0.7 * 92) : Math.round(92 - (p - 0.7) / 0.3 * 87);
+      label.textContent = Math.max(0, v) + "%";
+    }, 120);
+  });
 })();
