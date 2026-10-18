@@ -351,8 +351,8 @@ const { title, description, lang, path } = Astro.props;
       @keyframes dmslidein { from { transform: translateY(-12px); opacity: 0; } }
       .dm-progwrap { width: 100%; padding: 0 20px; text-align: center; }
       .dm-prog { height: 14px; background: #e4e7ec; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
-      .dm-prog i { display: block; height: 100%; width: 0; border-radius: 999px; background: repeating-linear-gradient(-55deg,#e85d2a 0 10px,#f07f52 10px 20px); animation: dmprog 4s ease-in-out infinite; }
-      @keyframes dmprog { 0% { width: 5%; } 70% { width: 92%; } 100% { width: 5%; } }
+      .dm-prog i { display: block; height: 100%; width: 0; border-radius: 999px; background: repeating-linear-gradient(-55deg,#e85d2a 0 10px,#f07f52 10px 20px); animation: dmstripes 0.8s linear infinite; }
+      @keyframes dmstripes { to { background-position: 24.4px 0; } }
       .dm-progwrap b { font-size: 13px; color: var(--muted); }
       .dm-spin { width: 34px; height: 34px; border: 4px solid #e4e7ec; border-top-color: var(--orange); border-radius: 50%; animation: dmspin .8s linear infinite; }
       .dm-dotsload { display: flex; gap: 6px; }
