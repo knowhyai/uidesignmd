@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import { categories, techniques } from "../data/techniques";
 import { demos } from "../data/demos";
 
-const copyData = techniques.map((t) => ({ id: t.id, name: t.name, nameEn: t.nameEn, prompt: t.prompt, promptAnim: t.promptAnim, say: t.say }));
+const copyData = techniques.map((t) => ({ id: t.id, name: t.name, nameEn: t.nameEn, prompt: t.prompt, promptAnim: t.promptAnim, say: t.say, desc: t.desc, descEn: t.descEn }));
 const byCat = (id: string) => techniques.filter((t) => t.cat === id);
 const searchText = (t: (typeof techniques)[number]) =>
   `${t.name} ${t.nameEn} ${t.plain.join(" ")} ${t.desc}`;
@@ -18,6 +18,29 @@ const followups = [
   { zh: "按钮再明显一点", en: "Make the primary call-to-action more prominent: larger size, bolder color, more whitespace around it." },
   { zh: "加个加载状态", en: "Add skeleton loading screens for the main content areas." },
   { zh: "对齐检查一遍", en: "Review alignment: ensure all text blocks and cards share consistent left alignment and spacing rhythm." },
+];
+const scenarios = [
+  {
+    id: "landing", name: "落地页", en: "Landing Page",
+    desc: "营销首屏 + 说服 + 转化，一套下来。", descEn: "Marketing hero + persuasion + conversion, end to end.",
+    steps: [["navbar","顶栏：Logo + 导航 + CTA"],["split","首屏：左右分屏讲价值"],["testimonial","信任：用户评价"],["pricing","转化：定价表"],["accordion","答疑：手风琴 FAQ"],["shimmerbtn","行动：流光按钮"],["countdown","紧迫：倒计时"],["footer","收尾：页脚"]],
+  },
+  {
+    id: "admin", name: "后台管理", en: "Admin Dashboard",
+    desc: "信息密集 + 效率操作，稳字当头。", descEn: "Dense information, efficient operations.",
+    steps: [["navbar","顶栏导航"],["drawer","侧边抽屉导航"],["statcard","数据卡片看指标"],["searchbox","搜索框筛数据"],["tabs","标签页切模块"],["pagination","分页翻长列表"],["formvalid","表单验证防错"],["toast","轻提示给反馈"]],
+  },
+  {
+    id: "blog", name: "博客 / 内容站", en: "Blog / Content",
+    desc: "阅读体验优先，排版即设计。", descEn: "Reading experience first; typography is the design.",
+    steps: [["breadcrumb","面包屑定位置"],["card","卡片装文章"],["typography","字体排印定调子"],["pagination","分页翻文章"],["backtop","返回顶部"],["darkmode","深色模式护眼"],["searchbox","搜索框找文章"]],
+  },
+  {
+    id: "game", name: "游戏 / 特效", en: "Game / Effects",
+    desc: "游戏感拉满的动效与反馈，按顺序叠。",
+    descEn: "Game-feel motion and feedback, layered in order.",
+    steps: [["starfield","星空背景定氛围"],["particles","粒子爆发做反馈"],["screenshake","屏幕震动给打击感"],["dialogue","对话框推剧情"],["countdown","倒计时造紧张"],["confetti","撒花庆祝胜利"],["modal","弹窗做确认"],["toast","轻提示不打断"]],
+  },
 ];
 ---
 
@@ -34,28 +57,29 @@ const followups = [
         <span class="cn">新知无尽</span>
       </a>
       <nav class="top">
-        <a href="#cats">技巧分类</a>
-        <a href="https://lab.knowhy.net/" target="_blank" rel="noopener">教程 ↗</a>
-        <a href="https://news.knowhy.net/" target="_blank" rel="noopener">快讯 ↗</a>
-        <a href="https://knowhy.net/" target="_blank" rel="noopener">主站 ↗</a>
-        <a href="/resources/">资源导航</a>
+        <a href="#cats" data-i18n="nav.cats">技巧分类</a>
+        <a href="https://lab.knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.tutorials">教程 ↗</a>
+        <a href="https://news.knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.news">快讯 ↗</a>
+        <a href="https://knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.main">主站 ↗</a>
+        <a href="/resources/" data-i18n="nav.resources">资源导航</a>
+        <button class="lang-toggle" data-langtoggle title="Switch language">EN</button>
       </nav>
     </div>
   </header>
 
   <div class="hero hero-search">
     <div class="wrap">
-      <span class="kicker">DESIGN · 查询</span>
-      <h1>设计技巧查询</h1>
-      <p class="sub">用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。</p>
+      <span class="kicker" data-i18n="hero.kicker">DESIGN · 查询</span>
+      <h1 data-i18n="hero.title">设计技巧查询</h1>
+      <p class="sub" data-i18n="hero.sub">用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。</p>
       <div class="searchbox">
-        <input id="q" type="search" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…" autocomplete="off" />
+        <input id="q" type="search" data-i18n-ph="search.ph" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…" autocomplete="off" />
       </div>
       <div class="pills" id="cats">
-        <button data-catfilter="all" class="on">全部</button>
-        <button data-favfilter>★ 收藏</button>
+        <button data-catfilter="all" class="on" data-i18n="pills.all">全部</button>
+        <button data-favfilter>★ <span data-i18n="pills.fav">收藏</span></button>
         {categories.map((c) => (
-          <button data-catfilter={c.id}>{c.name}</button>
+          <button data-catfilter={c.id}><span class="t-zh">{c.name}</span><span class="t-en">{c.en}</span></button>
         ))}
       </div>
     </div>
@@ -63,41 +87,45 @@ const followups = [
 
   <nav class="catnav" aria-label="分类导航">
     <div class="wrap">
-      <input id="q2" class="catnav-search" type="search" placeholder="搜索技巧…" autocomplete="off" aria-label="搜索技巧" />
+      <input id="q2" class="catnav-search" type="search" data-i18n-ph="catnav.search.ph" placeholder="搜索技巧…" autocomplete="off" aria-label="搜索技巧" />
       {categories.map((c) => (
-        <a href={`#cat-${c.id}`}>{c.name}</a>
+        <a href={`#cat-${c.id}`}><span class="t-zh">{c.name}</span><span class="t-en">{c.en}</span></a>
       ))}
-      <a href="#scenarios">场景包</a>
-      <a href="#followups">话术</a>
-      <a href="/resources/">资源导航 ↗</a>
+      <a href="#scenarios" data-i18n="catnav.scenarios">场景包</a>
+      <a href="#followups" data-i18n="catnav.phrases">话术</a>
+      <a href="/resources/" data-i18n="catnav.resources">资源导航 ↗</a>
     </div>
   </nav>
 
   <main class="wrap">
-    <div id="noresult" class="noresult" hidden>
+    <div id="noresult" class="noresult" hidden data-i18n="noresult">
       没找到匹配的技巧，换个说法试试（比如"弹窗""加载""菜单"）。
     </div>
     {categories.map((c) => (
       <section class="block" id={`cat-${c.id}`} data-catsection>
         <div class="sec-head">
-          <h2><span class="dot">●</span> {c.name} <span class="en-sub">{c.en}</span></h2>
-          <p>{c.blurb} · {byCat(c.id).length} 个技巧</p>
+          <h2><span class="dot">●</span> <span class="t-zh">{c.name} <span class="en-sub">{c.en}</span></span><span class="t-en">{c.en}</span></h2>
+          <p><span class="t-zh">{c.blurb} · {byCat(c.id).length} 个技巧</span><span class="t-en">{c.en} · {byCat(c.id).length} techniques</span></p>
         </div>
         <div class="grid tech-grid">
           {byCat(c.id).map((t) => (
             <article class="card tech" id={`t-${t.id}`} data-tech data-cat={t.cat} data-search={searchText(t)}>
               <div class="tech-head">
-                <h3>{t.name}</h3>
-                <span class="tech-en">{t.nameEn}</span>
+                <h3 class="tech-title" data-detail={t.id}><span class="t-zh">{t.name}</span><span class="t-en">{t.nameEn}</span></h3>
+                <span class="tech-en"><span class="t-zh">{t.nameEn}</span><span class="t-en">{t.name}</span></span>
                 <button class="fav-btn" data-fav={t.id} title="收藏">☆</button>
               </div>
-              <p class="tech-desc">{t.desc}</p>
+              <p class="tech-desc"><span class="t-zh">{t.desc}</span><span class="t-en">{t.descEn}</span></p>
               <div class="demo-box" set:html={demos[t.demo] ?? ""} />
-              <p class="tech-say"><span class="say-label">这样说</span>{t.say}<button class="btn-saycopy" data-copysay={t.id} title="复制中文说法">复制中文说法</button></p>
+              <p class="tech-say">
+                <span class="say-label"><span class="t-zh">这样说</span><span class="t-en">Prompt</span></span>
+                <span class="t-zh">{t.say}</span><span class="t-en">{t.prompt}</span>
+                <button class="btn-saycopy" data-copysay={t.id}><span class="t-zh">复制中文说法</span><span class="t-en">Copy</span></button>
+              </p>
               <div class="tech-actions">
-                <button class="btn-copy" data-copyprompt={t.id}>Copy English Prompt</button>
-                <button class="btn-anim" data-copyanim={t.id}>复制动效版</button>
-                <button class="btn-term" data-copyterm={t.id}>术语</button>
+                <button class="btn-copy t-zh-only" data-copyprompt={t.id}>Copy English Prompt</button>
+                <button class="btn-anim" data-copyanim={t.id}><span class="t-zh">复制动效版</span><span class="t-en">Copy animated</span></button>
+                <button class="btn-term" data-copyterm={t.id}><span class="t-zh">术语</span><span class="t-en">Term</span></button>
               </div>
             </article>
           ))}
@@ -107,45 +135,39 @@ const followups = [
 
     <section class="block" id="scenarios">
       <div class="sec-head">
-        <h2><span class="dot">●</span> 场景包 <span class="en-sub">Scenarios</span></h2>
-        <p>不知道该用哪几个？按你要做的东西，直接抄组合。</p>
+        <h2><span class="dot">●</span> <span class="t-zh">场景包 <span class="en-sub">Scenarios</span></span><span class="t-en">Scenarios</span></h2>
+        <p><span class="t-zh">按顺序搭：每一步用什么技巧、为什么，整套 prompt 一键复制。</span><span class="t-en">Build in order: which technique at each step and why. Copy the full prompt set with one click.</span></p>
       </div>
       <div class="scn-grid">
-        <div class="scn-card">
-          <h3>落地页</h3>
-          <p>营销首屏 + 说服 + 转化，一套下来。</p>
-          <div class="scn-chips">
-            <a href="#t-navbar">顶栏导航</a><a href="#t-split">左右分屏</a><a href="#t-testimonial">用户评价</a><a href="#t-pricing">定价表</a><a href="#t-accordion">手风琴 FAQ</a><a href="#t-shimmerbtn">流光按钮</a><a href="#t-countdown">倒计时</a><a href="#t-footer">页脚</a>
+        {scenarios.map((s) => (
+          <div class="scn-card" id={`scn-${s.id}`}>
+            <h3><span class="t-zh">{s.name}</span><span class="t-en">{s.en}</span></h3>
+            <p><span class="t-zh">{s.desc}</span><span class="t-en">{s.descEn}</span></p>
+            <ol class="scn-steps">
+              {s.steps.map(([tid, note], i) => {
+                const tt = techniques.find((x) => x.id === tid);
+                return (
+                  <li><a href={`#t-${tid}`}><span class="t-zh">{tt ? tt.name : tid}</span><span class="t-en">{tt ? tt.nameEn : tid}</span></a><span class="scn-note"> — {note}</span></li>
+                );
+              })}
+            </ol>
+            <button class="btn-copy scn-copy" data-copycombo={s.id}><span class="t-zh">复制整套 Prompt</span><span class="t-en">Copy full prompt set</span></button>
           </div>
-        </div>
-        <div class="scn-card">
-          <h3>后台管理</h3>
-          <p>信息密集 + 效率操作，稳字当头。</p>
-          <div class="scn-chips">
-            <a href="#t-navbar">顶栏导航</a><a href="#t-drawer">抽屉导航</a><a href="#t-statcard">数据卡片</a><a href="#t-searchbox">搜索框</a><a href="#t-tabs">标签页</a><a href="#t-pagination">分页</a><a href="#t-formvalid">表单验证</a><a href="#t-toast">轻提示</a>
-          </div>
-        </div>
-        <div class="scn-card">
-          <h3>博客 / 内容站</h3>
-          <p>阅读体验优先，排版即设计。</p>
-          <div class="scn-chips">
-            <a href="#t-breadcrumb">面包屑</a><a href="#t-card">卡片</a><a href="#t-typography">字体排印</a><a href="#t-pagination">分页</a><a href="#t-backtop">返回顶部</a><a href="#t-darkmode">深色模式</a><a href="#t-searchbox">搜索框</a>
-          </div>
-        </div>
+        ))}
       </div>
     </section>
 
     <section class="block" id="followups">
       <div class="sec-head">
-        <h2><span class="dot">●</span> 第二轮话术 <span class="en-sub">Follow-ups</span></h2>
-        <p>Vibe coding 是多轮对话：第一版出来后，用这些话术追改。</p>
+        <h2><span class="dot">●</span> <span class="t-zh">第二轮话术 <span class="en-sub">Follow-ups</span></span><span class="t-en">Follow-up Phrases</span></h2>
+        <p><span class="t-zh">Vibe coding 是多轮对话：第一版出来后，用这些话术追改。</span><span class="t-en">Vibe coding is multi-turn: use these phrases to iterate after the first draft.</span></p>
       </div>
       <div class="fu-list">
         {followups.map((f, i) => (
           <div class="fu-item">
             <span class="zh">"{f.zh}"</span>
             <span class="en">{f.en}</span>
-            <button data-copyfu={i}>复制英文</button>
+            <button data-copyfu={i} data-i18n="fu.copy">复制英文</button>
           </div>
         ))}
       </div>
@@ -153,13 +175,47 @@ const followups = [
   </main>
 
   <footer class="site">
-    <div class="wrap">
-      <span>KNOWHY · 新知无尽</span>
-      <span>knowhy.net 旗下站点 · design.knowhy.net</span>
+    <div class="wrap footer-grid">
+      <div>
+        <span class="footer-brand">KNOWHY · 新知无尽</span>
+        <span class="footer-sub">knowhy.net 旗下站点 · design.knowhy.net</span>
+      </div>
+      <nav class="footer-links">
+        <a href="https://lab.knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.tutorials">教程 ↗</a>
+        <a href="https://news.knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.news">快讯 ↗</a>
+        <a href="https://knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.main">主站 ↗</a>
+        <a href="/resources/" data-i18n="nav.resources">资源导航</a>
+        <a href="#scenarios" data-i18n="catnav.scenarios">场景包</a>
+      </nav>
     </div>
   </footer>
 
+  <div class="modal-backdrop" id="techmodal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalclose">×</button>
+      <h3 id="m-title"></h3>
+      <p class="modal-sub" id="m-sub"></p>
+      <p class="modal-desc" id="m-desc"></p>
+      <div class="modal-row">
+        <b><span class="t-zh">这样说</span><span class="t-en">Say it</span></b>
+        <p id="m-say"></p>
+        <button class="btn-saycopy" id="m-copysay"><span class="t-zh">复制中文说法</span><span class="t-en">Copy</span></button>
+      </div>
+      <div class="modal-row">
+        <b>Prompt</b>
+        <p id="m-prompt"></p>
+        <button class="btn-copy" id="m-copyprompt">Copy</button>
+      </div>
+      <div class="modal-row">
+        <b><span class="t-zh">动效版</span><span class="t-en">Animated</span></b>
+        <p id="m-promptAnim"></p>
+        <button class="btn-anim" id="m-copyanim"><span class="t-zh">复制动效版</span><span class="t-en">Copy</span></button>
+      </div>
+    </div>
+  </div>
+
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
   <script id="fudata" type="application/json" set:html={JSON.stringify(followups.map((f) => f.en))} />
-  <script is:inline src="/demos.js?v=5" defer></script>
+  <script id="scndata" type="application/json" set:html={JSON.stringify(scenarios.map((s) => ({ id: s.id, steps: s.steps.map(([tid]) => tid) })))} />
+  <script is:inline src="/demos.js?v=6" defer></script>
 </Layout>
