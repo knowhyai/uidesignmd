@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import { categories, techniques } from "../data/techniques";
 import { demos } from "../data/demos";
 
-const copyData = techniques.map((t) => ({ id: t.id, name: t.name, nameEn: t.nameEn, prompt: t.prompt }));
+const copyData = techniques.map((t) => ({ id: t.id, name: t.name, nameEn: t.nameEn, prompt: t.prompt, promptAnim: t.promptAnim, say: t.say }));
 const byCat = (id: string) => techniques.filter((t) => t.cat === id);
 const searchText = (t: (typeof techniques)[number]) =>
   `${t.name} ${t.nameEn} ${t.plain.join(" ")} ${t.desc}`;
@@ -23,6 +23,9 @@ const searchText = (t: (typeof techniques)[number]) =>
       </a>
       <nav class="top">
         <a href="#cats">技巧分类</a>
+        <a href="https://lab.knowhy.net/" target="_blank" rel="noopener">教程 ↗</a>
+        <a href="https://news.knowhy.net/" target="_blank" rel="noopener">快讯 ↗</a>
+        <a href="https://knowhy.net/" target="_blank" rel="noopener">主站 ↗</a>
         <a href="/resources/">资源导航</a>
       </nav>
     </div>
@@ -34,7 +37,7 @@ const searchText = (t: (typeof techniques)[number]) =>
       <h1>设计技巧查询</h1>
       <p class="sub">用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。</p>
       <div class="searchbox">
-        <input id="q" type="search" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 被打时屏幕抖一下…" autocomplete="off" />
+        <input id="q" type="search" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…" autocomplete="off" />
       </div>
       <div class="pills" id="cats">
         <button data-catfilter="all" class="on">全部</button>
@@ -47,6 +50,7 @@ const searchText = (t: (typeof techniques)[number]) =>
 
   <nav class="catnav" aria-label="分类导航">
     <div class="wrap">
+      <input id="q2" class="catnav-search" type="search" placeholder="搜索技巧…" autocomplete="off" aria-label="搜索技巧" />
       {categories.map((c) => (
         <a href={`#cat-${c.id}`}>{c.name}</a>
       ))}
@@ -73,9 +77,10 @@ const searchText = (t: (typeof techniques)[number]) =>
               </div>
               <p class="tech-desc">{t.desc}</p>
               <div class="demo-box" set:html={demos[t.demo] ?? ""} />
-              <p class="tech-say"><span class="say-label">这样说</span>{t.say}</p>
+              <p class="tech-say"><span class="say-label">这样说</span>{t.say}<button class="btn-saycopy" data-copysay={t.id} title="复制这句话">复制</button></p>
               <div class="tech-actions">
                 <button class="btn-copy" data-copyprompt={t.id}>复制 Prompt</button>
+                <button class="btn-anim" data-copyanim={t.id}>复制动效版</button>
                 <button class="btn-term" data-copyterm={t.id}>术语</button>
               </div>
             </article>
@@ -93,5 +98,5 @@ const searchText = (t: (typeof techniques)[number]) =>
   </footer>
 
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
-  <script is:inline src="/demos.js" defer></script>
+  <script is:inline src="/demos.js?v=5" defer></script>
 </Layout>
