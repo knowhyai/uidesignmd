@@ -28,6 +28,7 @@ export const categories: Category[] = [
   { id: "forms", name: "表单输入", en: "Forms", blurb: "让人填得下去" },
   { id: "display", name: "内容展示", en: "Display", blurb: "信息摆得好看" },
   { id: "motion", name: "动效", en: "Motion", blurb: "动起来更生动" },
+  { id: "effects", name: "视觉特效", en: "Effects", blurb: "一眼惊艳的视觉魔法" },
   { id: "gamefx", name: "游戏特效", en: "Game FX", blurb: "游戏感拉满" },
 ];
 
@@ -130,6 +131,42 @@ export const techniques: Technique[] = [
       "请实现抽屉（Drawer）导航：\n- 点汉堡按钮从左侧滑出，宽度 280px，带半透明遮罩\n- 滑出/收起带 0.3s 缓动，点遮罩或 X 关闭\n- 打开时锁定背景滚动\n- 用 HTML + CSS + 少量 JS 实现",
     demo: "drawer",
   },
+  {
+    id: "command",
+    name: "命令面板",
+    nameEn: "Command Palette",
+    cat: "navigation",
+    plain: ["Ctrl K 搜索", "命令面板", "快速启动器"],
+    desc: "按 ⌘K / Ctrl+K 唤起的全局命令面板：搜功能、跳页面，效率工具的标配。",
+    say: "加命令面板：按 Ctrl+K 唤起，输入过滤命令列表，上下键选、回车执行。",
+    prompt:
+      "请实现命令面板（Command Palette）：\n- Ctrl/⌘+K 唤起，ESC 关闭，居中浮层 + 遮罩\n- 输入框实时过滤命令列表，上下键导航、回车执行\n- 命令分组显示（页面/操作），带快捷键提示\n- 用 HTML + CSS + 少量 JS 实现",
+    demo: "command",
+  },
+  {
+    id: "dropdown",
+    name: "下拉菜单",
+    nameEn: "Dropdown Menu",
+    cat: "navigation",
+    plain: ["点按钮弹出菜单", "更多操作菜单", "右上角菜单"],
+    desc: "点按钮在下方弹出操作菜单：头像菜单、“更多”按钮都用它。",
+    say: "右上角头像点出下拉菜单：个人中心 / 设置 / 退出登录。",
+    prompt:
+      "请实现下拉菜单（Dropdown）：\n- 点按钮在下方弹出，带淡入 + 下滑动画\n- 点外部或 ESC 关闭，菜单项悬停高亮\n- 危险项（如退出）标红\n- 用 HTML + CSS + 少量 JS 实现",
+    demo: "dropdown",
+  },
+  {
+    id: "popover",
+    name: "弹出层",
+    nameEn: "Popover",
+    cat: "navigation",
+    plain: ["点一下旁边弹出小卡", "气泡卡片", "点出详情"],
+    desc: "点元素在旁边弹出小卡片：放详情、操作，比 Tooltip 能装、比 Modal 轻。",
+    say: "头像点出弹出层：小卡片显示简介 + 关注按钮，点外部关闭。",
+    prompt:
+      "请实现弹出层（Popover）：\n- 点触发元素在旁边弹出小卡片，带小箭头指向\n- 点外部或 ESC 关闭，位置自动避让视口边缘\n- 用 HTML + CSS + 少量 JS 实现",
+    demo: "popover",
+  },
   // ---------- 反馈提示 ----------
   {
     id: "toast",
@@ -149,7 +186,7 @@ export const techniques: Technique[] = [
     nameEn: "Skeleton Screen",
     cat: "feedback",
     plain: ["加载时先摆个样子", "灰色块占位", "别一片白"],
-    desc: "数据回来前用灰色块模拟内容轮廓，比白屏转圈更有盼头， perceived 性能更好。",
+    desc: "数据回来前用灰色块模拟内容轮廓，比白屏转圈更有盼头。",
     say: "列表首屏用骨架屏占位，数据回来后原位替换，不要整页闪白。",
     prompt:
       "请实现骨架屏（Skeleton）：\n- 用灰色圆角块模拟标题、文字行、图片的轮廓\n- 加 shimmer 扫光动画（渐变条从左到右扫过）\n- 数据加载完成后原位替换为真实内容，不要闪白\n- 用纯 CSS 实现动画",
@@ -202,6 +239,42 @@ export const techniques: Technique[] = [
     prompt:
       "请实现加载按钮（Loading Button）：\n- 点击后按钮禁用，左侧出现转圈动画，文字变「提交中…」\n- 请求结束（成功/失败）后恢复原样，失败时按钮抖一下\n- 用 HTML + CSS + 少量 JS 实现",
     demo: "loadingbtn",
+  },
+  {
+    id: "alert",
+    name: "警告条",
+    nameEn: "Alert",
+    cat: "feedback",
+    plain: ["顶部警告横幅", "成功失败提示条", "表单报错条"],
+    desc: "页面顶部或表单上方的状态横幅：成功绿、警告黄、错误红，带关闭按钮。",
+    say: "表单顶部加警告条：提交失败显示红色错误条，可关闭。",
+    prompt:
+      "请实现警告条（Alert）：\n- 成功/警告/错误/信息四种配色，左侧图标 + 文字 + 右侧关闭按钮\n- 出现时从上方滑入，关闭时淡出\n- 用 HTML + CSS + 少量 JS 实现",
+    demo: "alert",
+  },
+  {
+    id: "progress",
+    name: "进度条",
+    nameEn: "Progress Bar",
+    cat: "feedback",
+    plain: ["百分比进度", "上传进度条", "任务进度"],
+    desc: "横条显示任务进度，带百分比和条纹动画，上传、加载、多步骤流程用它。",
+    say: "上传加进度条：横条 + 百分比，条纹滚动动画。",
+    prompt:
+      "请实现进度条：\n- 横条 + 百分比文字，宽度 transition 平滑变化\n- 未完成部分加斜条纹滚动动画\n- 进度由 JS 设置 width 百分比\n- 用 HTML + CSS + 少量 JS 实现",
+    demo: "progress",
+  },
+  {
+    id: "spinner",
+    name: "加载转圈",
+    nameEn: "Spinner",
+    cat: "feedback",
+    plain: ["转圈加载", "loading 菊花", "等待动画"],
+    desc: "最经典的等待指示：转圈、圆点跳，数据加载时用。",
+    say: "列表加载用转圈：居中 spinner，加载完替换内容。",
+    prompt:
+      "请实现加载转圈（Spinner）：\n- border 圆环 + border-top 高亮色，rotate 无限旋转\n- 提供大/中/小三档尺寸\n- 纯 CSS 实现",
+    demo: "spinner",
   },
   // ---------- 表单输入 ----------
   {
@@ -325,6 +398,78 @@ export const techniques: Technique[] = [
       "请实现徽章（Badge）：\n- 贴在父元素右上角的小红点 / 数字徽标\n- 数字超过 99 显示「99+」，0 条时隐藏\n- 新消息时徽章弹跳一下\n- 用纯 CSS 实现",
     demo: "badge",
   },
+  {
+    id: "pricing",
+    name: "定价表",
+    nameEn: "Pricing Table",
+    cat: "display",
+    plain: ["价格套餐对比", "三档定价", "免费版专业版"],
+    desc: "三档价格对比表：中间主推档高亮放大，SaaS 落地页的标配。",
+    say: "定价页三档对比：中间主推档放大 + 阴影 +「最受欢迎」徽标。",
+    prompt:
+      "请实现定价表（Pricing）：\n- 三档横排，中间主推档放大 1.05 倍 + 阴影 + 徽标\n- 每档：价格、按年/按月切换、功能清单（✓/✗）、CTA 按钮\n- 手机端纵向堆叠\n- 用 HTML + CSS + 少量 JS（计费切换）实现",
+    demo: "pricing",
+  },
+  {
+    id: "testimonial",
+    name: "用户评价",
+    nameEn: "Testimonial",
+    cat: "display",
+    plain: ["客户评价卡", "用户证言", "好评展示"],
+    desc: "用户头像 + 星级 + 评价语的卡片，落地页建立信任用。",
+    say: "落地页加用户评价：三张卡片，头像 + 五星 + 一句话好评。",
+    prompt:
+      "请实现用户评价（Testimonial）卡片：\n- 头像 + 名字/职位 + 五星 + 评价语\n- 三张横排，悬停上浮\n- 用 HTML + CSS 实现",
+    demo: "testimonial",
+  },
+  {
+    id: "statcard",
+    name: "数据卡片",
+    nameEn: "Stat Card",
+    cat: "display",
+    plain: ["数据概览卡", "KPI 卡片", "今日新增"],
+    desc: "数字 + 涨跌箭头的 KPI 卡片，dashboard 首页一行排开。",
+    say: "后台首页数据卡：今日新增 / 活跃用户 / 转化率，带涨跌箭头。",
+    prompt:
+      "请实现数据卡片（Stat Card）：\n- 大数字 + 标题 + 环比涨跌（绿涨红跌箭头）\n- 数字用滚动增长动画\n- 三张横排\n- 用 HTML + CSS + 少量 JS 实现",
+    demo: "statcard",
+  },
+  {
+    id: "countdown",
+    name: "倒计时",
+    nameEn: "Countdown",
+    cat: "display",
+    plain: ["距结束还剩", "限时秒杀倒计时", "天时分秒"],
+    desc: "天/时/分/秒翻牌倒计时，秒杀、活动、发售页面的紧迫感制造机。",
+    say: "秒杀页加倒计时：天 时 分 秒四格，结束显示「已结束」。",
+    prompt:
+      "请实现倒计时：\n- 天/时/分/秒四格数字，每秒更新\n- 数字变化时淡入动画\n- 到 0 显示「活动已结束」\n- 用 JS setInterval 实现",
+    demo: "countdown",
+  },
+  {
+    id: "confetti",
+    name: "五彩纸屑",
+    nameEn: "Confetti",
+    cat: "display",
+    plain: ["庆祝撒花", "成功撒花", "完成撒彩带"],
+    desc: "成功时刻从天而降的五彩纸屑：注册成功、通关、抽奖都用它庆祝。",
+    say: "支付成功后撒花：全屏五彩纸屑 3 秒。",
+    prompt:
+      "请实现五彩纸屑（Confetti）：\n- Canvas 全屏，生成 150 片彩色矩形纸屑\n- 带重力、旋转、摆动下落，3 秒后停止并清理\n- 用 Canvas + requestAnimationFrame 实现",
+    demo: "confetti",
+  },
+  {
+    id: "infscroll",
+    name: "无限滚动",
+    nameEn: "Infinite Scroll",
+    cat: "display",
+    plain: ["到底自动加载更多", "刷视频那种加载", "不用翻页"],
+    desc: "滚到底自动追加内容，信息流、商品列表的标配，替代分页的另一种选择。",
+    say: "商品列表用无限滚动：滚到底自动追加 10 条，带加载中提示。",
+    prompt:
+      "请实现无限滚动：\n- 用 IntersectionObserver 监听哨兵元素，到底自动加载下一页\n- 加载时底部显示 spinner，失败显示重试按钮\n- 用 JS 实现",
+    demo: "infscroll",
+  },
   // ---------- 动效 ----------
   {
     id: "fadeup",
@@ -386,6 +531,103 @@ export const techniques: Technique[] = [
       "请实现卡片悬停抬升：\n- 悬停时 translateY(-4px)，阴影加深\n- 0.2s ease 过渡，移开平滑复原\n- 纯 CSS 实现",
     demo: "hoverlift",
   },
+  // ---------- 视觉特效 ----------
+  {
+    id: "glass",
+    name: "毛玻璃",
+    nameEn: "Glassmorphism",
+    cat: "effects",
+    plain: ["毛玻璃效果", "半透明模糊卡片", "iOS 那种模糊"],
+    desc: "半透明面板 + 背景模糊，iOS 控制中心同款，适合弹层、导航、卡片。",
+    say: "登录框用毛玻璃：半透明 + 背景模糊 20px，描边 1px 半透明白。",
+    prompt:
+      "请实现毛玻璃（Glassmorphism）卡片：\n- 背景 rgba(255,255,255,.15) + backdrop-filter: blur(20px)\n- 1px 半透明白色描边，圆角 20px\n- 放在渐变/图片背景上才能看出效果\n- 注意 Safari 加 -webkit- 前缀",
+    demo: "glass",
+  },
+  {
+    id: "gradient-text",
+    name: "渐变文字",
+    nameEn: "Gradient Text",
+    cat: "effects",
+    plain: ["彩色渐变字", "标题渐变色", "流光字"],
+    desc: "文字本身是渐变色，还能缓慢流动，标题、数字、Logo 的点睛技。",
+    say: "主标题用渐变文字：橙到粉渐变，还能缓慢流动。",
+    prompt:
+      "请实现渐变文字：\n- background: linear-gradient(...) + background-clip: text + color: transparent\n- 加 background-size: 200% + 动画让渐变缓慢流动\n- 纯 CSS 实现",
+    demo: "gtext",
+  },
+  {
+    id: "neon",
+    name: "霓虹发光",
+    nameEn: "Neon Glow",
+    cat: "effects",
+    plain: ["霓虹灯效果", "发光文字", "夜店风标题"],
+    desc: "多层文字阴影堆出霓虹灯管感，配呼吸闪烁，暗色背景绝配。",
+    say: "标题加霓虹发光：粉色辉光 + 轻微闪烁，放在深色背景上。",
+    prompt:
+      "请实现霓虹发光文字：\n- 多层 text-shadow 堆叠（如 0 0 5px、0 0 20px、0 0 40px 同色系）\n- 加呼吸动画（辉光强度 2s 循环）+ 偶发闪烁\n- 放在深色背景上，纯 CSS 实现",
+    demo: "neon",
+  },
+  {
+    id: "glitch",
+    name: "故障艺术",
+    nameEn: "Glitch",
+    cat: "effects",
+    plain: ["故障风文字", "赛博朋克抖动", "RGB 分离"],
+    desc: "RGB 分离 + 错位抖动的赛博故障风，游戏、潮牌标题常用。",
+    say: "标题用故障艺术：红蓝重影 + 随机错位抖动。",
+    prompt:
+      "请实现故障艺术（Glitch）文字：\n- ::before/::after 复制文字，分别染红/蓝，clip-path 切片\n- 随机 translate 错位抖动动画，无限循环\n- 纯 CSS 实现",
+    demo: "glitch",
+  },
+  {
+    id: "marquee",
+    name: "跑马灯",
+    nameEn: "Marquee",
+    cat: "effects",
+    plain: ["横向滚动字幕", "无缝滚动", "品牌墙滚动"],
+    desc: "内容无缝横向滚动，品牌墙、公告、技能标签都用它。",
+    say: "品牌墙用跑马灯：Logo 横向无缝滚动，悬停暂停。",
+    prompt:
+      "请实现跑马灯（Marquee）：\n- 内容复制两份，translateX(-50%) 无限循环实现无缝\n- 悬停暂停，速度可调\n- 纯 CSS 实现",
+    demo: "marquee",
+  },
+  {
+    id: "shimmer-btn",
+    name: "流光按钮",
+    nameEn: "Shimmer Button",
+    cat: "effects",
+    plain: ["按钮流光扫过", "高光划过", "CTA 闪光"],
+    desc: "一道高光定期扫过按钮，CTA 按钮的点击诱惑术。",
+    say: "主按钮加流光：每 3 秒一道高光从左扫过。",
+    prompt:
+      "请实现流光按钮：\n- ::after 做斜向白色渐变条，translateX 从 -150% 扫到 150%\n- 3s 循环一次，按钮 overflow: hidden\n- 纯 CSS 实现",
+    demo: "shimmerbtn",
+  },
+  {
+    id: "float",
+    name: "悬浮",
+    nameEn: "Floating",
+    cat: "effects",
+    plain: ["上下漂浮", "悬浮动画", "元素浮起来"],
+    desc: "元素上下轻轻漂浮，空状态插画、装饰物体的生命力来源。",
+    say: "插画加悬浮：上下 10px 慢速漂浮，3s 循环。",
+    prompt:
+      "请实现悬浮动画：\n- translateY(0 → -10px → 0)，3s ease-in-out 无限循环\n- 纯 CSS 实现",
+    demo: "float",
+  },
+  {
+    id: "blob",
+    name: "流体",
+    nameEn: "Blob",
+    cat: "effects",
+    plain: ["液态变形", "有机 blob 形状", "流动背景"],
+    desc: "border-radius 不断变形的有机形状，做背景装饰自带生命感。",
+    say: "背景加流体装饰：有机形状缓慢变形 + 渐变。",
+    prompt:
+      "请实现流体（Blob）背景装饰：\n- border-radius 用多值（如 60% 40% 30% 70%）+ 动画不断变形\n- 配渐变背景 + blur(40px)，放内容底层\n- 纯 CSS 实现",
+    demo: "blob",
+  },
   // ---------- 游戏特效 ----------
   {
     id: "particles",
@@ -393,7 +635,7 @@ export const techniques: Technique[] = [
     nameEn: "Particle Burst",
     cat: "gamefx",
     plain: ["点一下炸开粒子", "爆炸特效", "点击烟花"],
-    desc: "点击处炸开一团粒子并消散：按钮反馈、击杀特效、 celebratory 时刻都用它。",
+    desc: "点击处炸开一团粒子并消散：按钮反馈、击杀特效、庆祝时刻都用它。",
     say: "按钮点击加粒子爆发：从点击处炸开 30 颗粒子，1 秒消散。",
     prompt:
       "请实现粒子爆发特效：\n- 点击任意处，从点击点炸开约 30 颗彩色粒子\n- 粒子带重力下落 + 透明度衰减，约 1 秒消散\n- 用 Canvas + requestAnimationFrame 实现，性能友好",
