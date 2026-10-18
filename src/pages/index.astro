@@ -1,11 +1,17 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { site, categories, learningPath, footer } from "../data/zh";
+import { categories, techniques } from "../data/techniques";
+import { demos } from "../data/demos";
+
+const copyData = techniques.map((t) => ({ id: t.id, name: t.name, nameEn: t.nameEn, prompt: t.prompt }));
+const byCat = (id: string) => techniques.filter((t) => t.cat === id);
+const searchText = (t: (typeof techniques)[number]) =>
+  `${t.name} ${t.nameEn} ${t.plain.join(" ")} ${t.desc}`;
 ---
 
 <Layout
-  title={`${site.title} · KNOWHY`}
-  description={`${site.subtitle}。${site.meta}`}
+  title="设计技巧查询 · KNOWHY"
+  description="按分类浏览 UI 设计技巧与特效，每个都带实时演示和可直接复制的 AI prompt。查术语、找灵感、做开发。"
   lang="zh-CN"
   path="/"
 >
@@ -16,72 +22,67 @@ import { site, categories, learningPath, footer } from "../data/zh";
         <span class="cn">新知无尽</span>
       </a>
       <nav class="top">
-        {
-          site.nav.map((label, i) => (
-            <a href={i < 5 ? `#${categories[i].id}` : "#path"}>{label}</a>
-          ))
-        }
-        <a class="lang-switch" href="/en/">EN</a>
+        <a href="#cats">技巧分类</a>
+        <a href="/resources/">资源导航</a>
       </nav>
     </div>
   </header>
 
-  <div class="hero">
+  <div class="hero hero-search">
     <div class="wrap">
-      <span class="kicker">DESIGN · KNOWHY</span>
-      <h1>{site.title}</h1>
-      <p class="sub">{site.subtitle}</p>
-      <p class="meta">{site.meta}</p>
+      <span class="kicker">DESIGN · 查询</span>
+      <h1>设计技巧查询</h1>
+      <p class="sub">用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。</p>
+      <div class="searchbox">
+        <input id="q" type="search" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 被打时屏幕抖一下…" autocomplete="off" />
+      </div>
+      <div class="pills" id="cats">
+        <button data-catfilter="all" class="on">全部</button>
+        {categories.map((c) => (
+          <button data-catfilter={c.id}>{c.name}</button>
+        ))}
+      </div>
     </div>
   </div>
 
   <main class="wrap">
-    {
-      categories.map((cat) => (
-        <section class="block" id={cat.id}>
-          <div class="sec-head">
-            <h2>
-              <span class="dot">●</span> {cat.title}
-            </h2>
-            <p>{cat.subtitle}</p>
-          </div>
-          <div class="grid">
-            {cat.resources.map((r) => (
-              <article class="card">
-                <h3>
-                  <a href={r.url} target="_blank" rel="noopener noreferrer">
-                    {r.name}
-                  </a>
-                </h3>
-                <p>{r.desc}</p>
-                <div class="tags">
-                  {r.tags.map((t) => (
-                    <span class="tag">{t}</span>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      ))
-    }
-
-    <section class="block" id="path">
-      <div class="path">
-        <h2>{learningPath.title}</h2>
-        <ol>
-          {learningPath.steps.map((s) => (
-            <li>{s.text}</li>
+    <div id="noresult" class="noresult" hidden>
+      没找到匹配的技巧，换个说法试试（比如“弹窗”“加载”“菜单”）。
+    </div>
+    {categories.map((c) => (
+      <section class="block" id={`cat-${c.id}`} data-catsection>
+        <div class="sec-head">
+          <h2><span class="dot">●</span> {c.name} <span class="en-sub">{c.en}</span></h2>
+          <p>{c.blurb} · {byCat(c.id).length} 个技巧</p>
+        </div>
+        <div class="grid tech-grid">
+          {byCat(c.id).map((t) => (
+            <article class="card tech" data-tech data-cat={t.cat} data-search={searchText(t)}>
+              <div class="tech-head">
+                <h3>{t.name}</h3>
+                <span class="tech-en">{t.nameEn}</span>
+              </div>
+              <p class="tech-desc">{t.desc}</p>
+              <div class="demo-box" set:html={demos[t.demo] ?? ""} />
+              <p class="tech-say"><span class="say-label">这样说</span>{t.say}</p>
+              <div class="tech-actions">
+                <button class="btn-copy" data-copyprompt={t.id}>复制 Prompt</button>
+                <button class="btn-term" data-copyterm={t.id}>术语</button>
+              </div>
+            </article>
           ))}
-        </ol>
-      </div>
-    </section>
+        </div>
+      </section>
+    ))}
   </main>
 
   <footer class="site">
     <div class="wrap">
-      <span>{footer.brand}</span>
-      <span>{footer.note}</span>
+      <span>KNOWHY · 新知无尽</span>
+      <span>knowhy.net 旗下站点 · design.knowhy.net</span>
     </div>
   </footer>
+
+  <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
+  <script is:inline src="/demos.js" defer></script>
 </Layout>
