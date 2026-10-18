@@ -100,4 +100,44 @@ export const demos: Record<string, string> = {
   starfield: `<div class="dm-stage" data-demo="starfield"><canvas></canvas></div>`,
 
   dialogue: `<div class="dm-dlg" data-demo="dialogue"><div class="dm-dlg-name">村长</div><div class="dm-dlg-text" data-text="勇者啊，村外的史莱姆越来越多了……拜托你了！"></div><div class="dm-dlg-next">▼</div></div>`,
+
+  glass: `<div class="dm-fxbg"><div class="dm-orb o1"></div><div class="dm-orb o2"></div><div class="dm-glass">毛玻璃卡片</div></div>`,
+
+  gtext: `<div class="dm-gtext">渐变流动</div>`,
+
+  neon: `<div class="dm-neonbox"><div class="dm-neon">NEON</div></div>`,
+
+  glitch: `<div class="dm-glitch" data-text="GLITCH">GLITCH</div>`,
+
+  marquee: `<div class="dm-marq"><div class="dm-marq-in"><span>无缝滚动 ✦ 跑马灯 ✦ 无缝滚动 ✦ 跑马灯 ✦&nbsp;</span><span>无缝滚动 ✦ 跑马灯 ✦ 无缝滚动 ✦ 跑马灯 ✦&nbsp;</span></div></div>`,
+
+  shimmerbtn: `<div class="dm-center"><button class="dm-shimmer">立即抢购</button></div>`,
+
+  float: `<div class="dm-center"><div class="dm-float">🎈</div></div>`,
+
+  blob: `<div class="dm-center"><div class="dm-blob"></div></div>`,
+
+  alert: `<div class="dm-alerts"><div class="dm-alert ok">✓ 保存成功</div><div class="dm-alert warn">⚠ 余额不足，请充值</div><div class="dm-alert err">✕ 提交失败，请重试</div></div>`,
+
+  progress: `<div class="dm-progwrap" data-demo="prog"><div class="dm-prog"><i></i></div><b>0%</b></div>`,
+
+  spinner: `<div class="dm-center"><div class="dm-spin"></div><div class="dm-dotsload"><i></i><i></i><i></i></div></div>`,
+
+  command: `<div class="dm-cmd" data-demo="cmd"><button class="dm-cmd-bar" data-action="cmd">⌘K&nbsp;&nbsp;输入命令…</button><div class="dm-cmd-list"><div><span>→ 跳转到首页</span><kbd>⌘1</kbd></div><div><span>→ 新建项目</span><kbd>⌘N</kbd></div><div><span>→ 切换主题</span><kbd>⌘T</kbd></div></div></div>`,
+
+  dropdown: `<div class="dm-dd" data-demo="dropdown"><button class="dm-btn" data-action="dd">☰ 菜单</button><div class="dm-ddmenu"><a>个人中心</a><a>设置</a><a class="danger">退出登录</a></div></div>`,
+
+  popover: `<div class="dm-popwrap" data-demo="popover"><button class="dm-btn" data-action="pop">点击我</button><div class="dm-pop"><b>小卡片</b><p>比 Tooltip 能装，比 Modal 轻。</p></div></div>`,
+
+  pricing: `<div class="dm-pricing"><div class="dm-tier"><b>免费</b><span>¥0</span></div><div class="dm-tier hot"><i>最受欢迎</i><b>专业</b><span>¥29/月</span></div><div class="dm-tier"><b>团队</b><span>¥99/月</span></div></div>`,
+
+  testimonial: `<div class="dm-testi"><div class="dm-testi-av">😊</div><div class="dm-stars">★★★★★</div><p>"用起来太顺了！"</p></div>`,
+
+  statcard: `<div class="dm-stats" data-demo="statcard"><div class="dm-stat"><b class="dm-count2" data-to="1286">0</b><span>今日新增</span><em class="up">▲12%</em></div><div class="dm-stat"><b class="dm-count2" data-to="8602">0</b><span>活跃用户</span><em class="up">▲5%</em></div><div class="dm-stat"><b>3.2%</b><span>转化率</span><em class="down">▼0.4%</em></div></div>`,
+
+  countdown: `<div class="dm-cd" data-demo="countdown"><div><b>--</b><span>天</span></div><div><b>--</b><span>时</span></div><div><b>--</b><span>分</span></div><div><b>--</b><span>秒</span></div></div>`,
+
+  confetti: `<div class="dm-stage" data-demo="confetti"><canvas></canvas><button class="dm-btn" data-action="confetti">🎉 撒花</button></div>`,
+
+  infscroll: `<div class="dm-scrollbox" data-demo="infscroll"><div class="dm-feed"></div><div class="dm-feed-loading"><span class="dm-spinner2"></span>加载中…</div></div>`,
 };
