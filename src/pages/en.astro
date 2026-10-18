@@ -1,0 +1,87 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { site, categories, learningPath, footer } from "../data/en";
+---
+
+<Layout
+  title={`${site.title} · KNOWHY`}
+  description={`${site.subtitle}. ${site.meta}`}
+  lang="en"
+  path="/en/"
+>
+  <header class="site">
+    <div class="wrap bar">
+      <a class="brand" href="/en/">
+        <span class="wordmark"><b>KNOW</b><span>HY</span></span>
+        <span class="cn">新知无尽</span>
+      </a>
+      <nav class="top">
+        {
+          site.nav.map((label, i) => (
+            <a href={i < 5 ? `#${categories[i].id}` : "#path"}>{label}</a>
+          ))
+        }
+        <a class="lang-switch" href="/">中文</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="wrap">
+      <span class="kicker">DESIGN · KNOWHY</span>
+      <h1>{site.title}</h1>
+      <p class="sub">{site.subtitle}</p>
+      <p class="meta">{site.meta}</p>
+    </div>
+  </div>
+
+  <main class="wrap">
+    {
+      categories.map((cat) => (
+        <section class="block" id={cat.id}>
+          <div class="sec-head">
+            <h2>
+              <span class="dot">●</span> {cat.title}
+            </h2>
+            <p>{cat.subtitle}</p>
+          </div>
+          <div class="grid">
+            {cat.resources.map((r) => (
+              <article class="card">
+                <h3>
+                  <a href={r.url} target="_blank" rel="noopener noreferrer">
+                    {r.name}
+                  </a>
+                </h3>
+                <p>{r.desc}</p>
+                <div class="tags">
+                  {r.tags.map((t) => (
+                    <span class="tag">{t}</span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    <section class="block" id="path">
+      <div class="path">
+        <h2>{learningPath.title}</h2>
+        <ol>
+          {learningPath.steps.map((s) => (
+            <li>{s.text}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>{footer.brand}</span>
+      <span>{footer.note}</span>
+    </div>
+  </footer>
+</Layout>
