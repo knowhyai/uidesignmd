@@ -582,6 +582,35 @@ const { title, description, lang, path } = Astro.props;
       .fav-btn { margin-left: auto; background: none; border: none; font-size: 18px; cursor: pointer; color: #c3cfdf; padding: 2px 6px; line-height: 1; }
       .fav-btn.on { color: #f5a623; }
       .card.faved { outline: 2px solid #f5d67b; outline-offset: -2px; }
+      .t-en { display: none; }
+      [data-lang="en"] .t-en { display: inline; }
+      [data-lang="en"] .t-zh { display: none; }
+      [data-lang="en"] .t-zh-only { display: none; }
+      .lang-toggle { margin-left: 4px; font-size: 12px; border: 1px solid var(--line); background: var(--wash); color: var(--muted); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+      .lang-toggle:hover { border-color: var(--orange); color: var(--orange); }
+      .tech-title { cursor: pointer; }
+      .tech-title:hover { color: var(--orange); }
+      .scn-steps { margin: 0 0 14px; padding-left: 22px; font-size: 13.5px; color: var(--ink); display: flex; flex-direction: column; gap: 6px; }
+      .scn-steps a { color: var(--ink); text-decoration: none; font-weight: 600; }
+      .scn-steps a:hover { color: var(--orange); }
+      .scn-note { color: var(--muted); font-weight: 400; }
+      .scn-copy { width: 100%; margin-top: 4px; }
+      .modal-backdrop { position: fixed; inset: 0; background: rgba(11,31,58,.55); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+      .modal-backdrop[hidden] { display: none; }
+      .modal-card { background: #fff; border-radius: 16px; max-width: 560px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 28px; position: relative; }
+      .modal-close { position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--muted); }
+      .modal-card h3 { margin: 0 0 4px; font-size: 22px; }
+      .modal-sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+      .modal-desc { font-size: 14.5px; line-height: 1.7; margin: 0 0 16px; }
+      .modal-row { border-top: 1px solid var(--line); padding: 12px 0; }
+      .modal-row b { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+      .modal-row p { font-size: 13.5px; line-height: 1.7; margin: 0 0 8px; background: var(--wash); border-radius: 8px; padding: 10px 12px; }
+      .footer-grid { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+      .footer-brand { font-weight: 700; }
+      .footer-sub { color: var(--muted); font-size: 12.5px; margin-left: 8px; }
+      .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+      .footer-links a { font-size: 13px; color: var(--muted); text-decoration: none; }
+      .footer-links a:hover { color: var(--orange); }
     </style>
   </head>
   <body>
