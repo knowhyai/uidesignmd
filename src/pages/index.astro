@@ -45,9 +45,18 @@ const searchText = (t: (typeof techniques)[number]) =>
     </div>
   </div>
 
+  <nav class="catnav" aria-label="分类导航">
+    <div class="wrap">
+      {categories.map((c) => (
+        <a href={`#cat-${c.id}`}>{c.name}</a>
+      ))}
+      <a href="/resources/">资源导航 ↗</a>
+    </div>
+  </nav>
+
   <main class="wrap">
     <div id="noresult" class="noresult" hidden>
-      没找到匹配的技巧，换个说法试试（比如“弹窗”“加载”“菜单”）。
+      没找到匹配的技巧，换个说法试试（比如"弹窗""加载""菜单"）。
     </div>
     {categories.map((c) => (
       <section class="block" id={`cat-${c.id}`} data-catsection>
