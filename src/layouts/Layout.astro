@@ -173,7 +173,11 @@ const { title, description, lang, path } = Astro.props;
       .tech-actions { display: flex; gap: 8px; }
       .btn-copy { background: #0b1f3a; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
       .btn-copy:hover { background: #16305a; }
+      .btn-anim { background: #fdf1ea; color: var(--orange); border: 1px solid #f0b58c; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+      .btn-anim:hover { background: #fbe4d3; }
       .btn-term { background: var(--wash); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+      .btn-saycopy { margin-left: 8px; font-size: 11px; background: #fff; border: 1px solid var(--orange); color: var(--orange); border-radius: 999px; padding: 1px 10px; cursor: pointer; vertical-align: 1px; }
+      .btn-saycopy:hover { background: var(--orange); color: #fff; }
       .noresult { text-align: center; padding: 48px 20px; color: var(--faint); font-size: 15px; }
       /* ===== 演示组件 ===== */
       .dm-btn { background: #0b1f3a; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13.5px; cursor: pointer; }
@@ -298,17 +302,12 @@ const { title, description, lang, path } = Astro.props;
       .dm-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
       .dm-hint { position: relative; color: rgba(255,255,255,.5); font-size: 12px; z-index: 2; pointer-events: none; }
       .dm-stage .dm-btn { position: relative; z-index: 2; }
-      .dm-shakebox { background: linear-gradient(135deg,#1c2b4a,#0b1f3a); color: #fff; border-radius: 10px; padding: 16px 30px; font-size: 14px; position: relative; z-index: 2; }
-      .dm-shakebox.shaking { animation: dmshk .4s; }
+      .dm-scene { position: relative; width: 200px; height: 104px; background: linear-gradient(180deg,#1c2b4a,#0b1f3a); border-radius: 10px; overflow: hidden; z-index: 2; }
+      .dm-scene.shaking { animation: dmshk .4s; }
       @keyframes dmshk { 20% { transform: translate(-7px,4px); } 40% { transform: translate(6px,-5px); } 60% { transform: translate(-5px,-3px); } 80% { transform: translate(4px,4px); } }
-      .dm-enemy { font-size: 40px; position: relative; z-index: 2; }
-      .dmg { position: absolute; top: 18%; color: #ff5a5a; font-weight: 800; font-size: 20px; animation: dmdmgup 1s ease forwards; z-index: 3; pointer-events: none; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
-      .dmg.crit { color: #ffd34d; font-size: 30px; }
-      @keyframes dmdmgup { to { transform: translateY(-60px); opacity: 0; } }
-      .dm-hpwrap { display: flex; flex-direction: column; gap: 12px; align-items: center; }
-      .dm-hpbar { position: relative; width: 230px; height: 20px; background: #2a2f3a; border-radius: 999px; overflow: hidden; border: 1px solid #000; }
-      .dm-hpdelay { position: absolute; top: 2px; bottom: 2px; left: 2px; right: 2px; background: rgba(255,255,255,.75); border-radius: 999px; transition: width .8s ease .1s; width: calc(100% - 4px); }
-      .dm-hpfill { position: absolute; top: 2px; bottom: 2px; left: 2px; background: linear-gradient(90deg,#2f9e6e,#7ce3a8); border-radius: 999px; transition: width .3s ease, background .3s; width: calc(100% - 4px); }
+      .dm-hero-char { position: absolute; bottom: 22px; left: 50%; width: 34px; height: 44px; margin-left: -17px; background: linear-gradient(180deg,#f5b08c,#e85d2a); border-radius: 12px 12px 8px 8px; }
+      .dm-hero-char::before { content: ""; position: absolute; top: 10px; left: 7px; width: 7px; height: 9px; background: #101828; border-radius: 50%; box-shadow: 13px 0 0 #101828; }
+      .dm-ground { position: absolute; bottom: 0; left: 0; right: 0; height: 22px; background: #274b73; }
       .dm-dlg { position: relative; width: 92%; background: rgba(10,16,30,.92); border: 2px solid #e85d2a; border-radius: 10px; padding: 26px 14px 14px; min-height: 96px; cursor: pointer; }
       .dm-dlg-name { position: absolute; top: -13px; left: 12px; background: #e85d2a; color: #fff; font-size: 12px; padding: 2px 12px; border-radius: 6px; }
       .dm-dlg-text { color: #fff; font-size: 13.5px; line-height: 1.7; min-height: 44px; }
@@ -341,6 +340,31 @@ const { title, description, lang, path } = Astro.props;
       @keyframes dmshimmerbtn { 0% { left: -60%; } 55%,100% { left: 130%; } }
       .dm-float { font-size: 46px; animation: dmfloaty 3s ease-in-out infinite; }
       @keyframes dmfloaty { 50% { transform: translateY(-12px); } }
+      .dm-orb-fx { width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #ffd9c2, #e85d2a 58%, #b23c12); box-shadow: 0 12px 30px rgba(232,93,42,.35), inset -6px -8px 16px rgba(0,0,0,.18); animation: dmfloaty 3s ease-in-out infinite; }
+      .dm-testi-av2 { width: 44px; height: 44px; margin: 0 auto; border-radius: 50%; background: linear-gradient(135deg,#3a5a8c,#0b1f3a); color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+      .dm-fakerow { height: 12px; background: #e4e7ec; border-radius: 6px; margin-bottom: 8px; }
+      .dm-slide span { font-size: 16px; font-weight: 700; letter-spacing: .1em; }
+      .dm-browser { width: 100%; height: 100%; background: #fff; color: #101828; display: flex; flex-direction: column; transition: background .4s, color .4s; }
+      .dm-browser.dark { background: #0e1626; color: #e6ebf2; }
+      .dm-browser-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid rgba(128,128,128,.25); }
+      .dm-browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: #d5dbe5; }
+      .dm-theme-toggle { margin-left: auto; font-size: 12px; border: 1px solid currentColor; background: none; color: inherit; border-radius: 999px; padding: 2px 12px; cursor: pointer; }
+      .dm-browser-body { padding: 12px 16px; }
+      .dm-fakeline { height: 10px; border-radius: 5px; background: currentColor; opacity: .12; margin-bottom: 8px; }
+      .dm-browser-card { border: 1px solid rgba(128,128,128,.35); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; margin-top: 10px; }
+      .dm-resp { width: 100%; height: 100%; display: flex; flex-direction: column; }
+      .dm-resp-bar { display: flex; gap: 6px; justify-content: center; padding: 8px; }
+      .dm-resp-bar button { font-size: 12px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 12px; cursor: pointer; color: var(--muted); }
+      .dm-resp-bar button.on { background: #0b1f3a; color: #fff; border-color: #0b1f3a; }
+      .dm-resp-view { flex: 1; display: flex; justify-content: center; padding: 4px 12px 12px; overflow: hidden; }
+      .dm-resp-page { width: 100%; max-width: 100%; transition: width .5s ease; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+      .dm-resp-nav { height: 12px; background: #0b1f3a; border-radius: 4px; margin-bottom: 6px; }
+      .dm-resp-cols { display: flex; gap: 6px; flex-wrap: wrap; }
+      .dm-resp-cols i { flex: 1 1 52px; height: 44px; background: linear-gradient(135deg,#e85d2a,#f5a623); border-radius: 6px; }
+      .dm-resp-cols i:nth-child(2) { background: linear-gradient(135deg,#3a5a8c,#0b1f3a); }
+      .dm-resp-cols i:nth-child(3) { background: linear-gradient(135deg,#2f9e6e,#7ce3a8); }
+      .dm-otp input.pop { animation: dmboxpop .3s ease; }
+      @keyframes dmboxpop { 40% { transform: scale(1.18); border-color: var(--orange); } }
       .dm-blob { width: 110px; height: 110px; background: linear-gradient(135deg,#e85d2a,#f5a623); filter: blur(1px); animation: dmblob 6s ease-in-out infinite; }
       @keyframes dmblob { 0%,100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; } 50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; transform: rotate(24deg) scale(1.06); } }
       .dm-alerts { width: 100%; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
@@ -434,7 +458,9 @@ const { title, description, lang, path } = Astro.props;
       .dm-lift { animation: dmfloaty 5s ease-in-out infinite; }
       /* ===== 吸顶分类导航（方便找寻） ===== */
       .catnav { position: sticky; top: 60px; z-index: 9; background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-      .catnav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; }
+      .catnav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; align-items: center; }
+      .catnav-search { flex: 0 0 auto; width: 150px; margin-right: 6px; padding: 6px 12px; font-size: 13px; border: 1px solid var(--line); border-radius: 999px; outline: none; background: var(--wash); }
+      .catnav-search:focus { border-color: var(--orange); background: #fff; width: 190px; transition: width .2s; }
       .catnav a { white-space: nowrap; font-size: 13.5px; color: var(--muted); text-decoration: none; padding: 6px 14px; border-radius: 999px; }
       .catnav a:hover { background: var(--wash); color: var(--ink); }
       section.block { scroll-margin-top: 120px; }
