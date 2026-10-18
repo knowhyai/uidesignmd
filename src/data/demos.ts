@@ -190,4 +190,20 @@ export const demos: Record<string, string> = {
     <div class="dm-logo-clear"><b>KNOWHY</b><span>留白 ≥ 1/2 字高</span></div>
     <div class="dm-logo-dark"><b>KNOWHY</b><span>深色底反白</span></div>
   </div>`,
+
+  navbar: `<div class="dm-navbar"><b>LOGO</b><nav><a>首页</a><a>产品</a><a>价格</a></nav><button>免费试用</button></div>`,
+
+  card: `<div class="dm-carddemo"><div class="dm-card-img"></div><b>卡片标题</b><p>一句话介绍写在这里。</p><button>查看详情</button></div>`,
+
+  login: `<div class="dm-login"><b>欢迎回来</b><input placeholder="邮箱"><input type="password" placeholder="密码"><button>登录</button><span>微信登录 · Apple 登录</span></div>`,
+
+  formvalid: `<div class="dm-fv"><div class="dm-fv-row"><input class="err" value="not-an-email"><em>邮箱格式不正确</em></div><div class="dm-fv-row"><input class="ok" value="hello@mail.com"><i>✓</i></div></div>`,
+
+  steps: `<div class="dm-steps"><div class="done"><i>✓</i><span>填写信息</span></div><div class="on"><i>2</i><span>验证邮箱</span></div><div><i>3</i><span>完成</span></div></div>`,
+
+  footer: `<div class="dm-footer"><div><b>产品</b><a>功能</a><a>价格</a></div><div><b>公司</b><a>关于</a><a>博客</a></div><p>© 2026 KNOWHY</p></div>`,
+
+  notfound: `<div class="dm-404"><b>404</b><p>页面走丢了</p><button>回首页</button></div>`,
+
+  backtop: `<div class="dm-btwrap" data-demo="backtop"><div class="dm-btbox"><div style="height:300px"></div></div><button class="dm-backtop">↑</button></div>`,
 };
