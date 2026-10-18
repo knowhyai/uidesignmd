@@ -82,7 +82,8 @@
       if (MODAL_TECH && MODAL_TECH[kind]) copyText(MODAL_TECH[kind], mc);
       return;
     }
-    if (e.target.closest("#m-copyspec")) {
+    var specBtn = e.target.closest("#m-copyspec");
+    if (specBtn) {
       if (MODAL_TECH) {
         var base = MODAL_TECH.prompt || "";
         var mods = [];
@@ -93,7 +94,15 @@
         if (cm && cm.checked) mods.push("Make it fully responsive: stack multi-column layouts vertically on mobile, ensure touch targets are at least 44px.");
         if (cd && cd.checked) mods.push("Support dark mode with proper contrast for text, borders, and surfaces.");
         var spec = base + (mods.length ? " " + mods.join(" ") : "");
-        copyText(spec, e.target.closest("#m-copyspec"));
+        // direct feedback (don't rely on copyText span wiping)
+        var origHTML = specBtn.innerHTML;
+        function specDone() {
+          specBtn.textContent = "已复制 ✓";
+          setTimeout(function () { specBtn.innerHTML = origHTML; }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(spec).then(specDone).catch(specDone);
+        } else { specDone(); }
       }
       return;
     }
