@@ -78,6 +78,7 @@ const scenarios = [
       <div class="pills" id="cats">
         <button data-catfilter="all" class="on" data-i18n="pills.all">全部</button>
         <button data-favfilter>★ <span data-i18n="pills.fav">收藏</span></button>
+        <button data-gamefilter>🎮 <span class="t-zh">游戏特效</span><span class="t-en">Game FX</span></button>
         {categories.map((c) => (
           <button data-catfilter={c.id}><span class="t-zh">{c.name}</span><span class="t-en">{c.en}</span></button>
         ))}
