@@ -1229,3 +1229,162 @@
       }
     } catch (err) {}
   });
+
+/* ===== ✨ AI 语义搜索 ===== */
+(function () {
+  var aiBtn = document.getElementById("ai-search-btn");
+  var aiResult = document.getElementById("ai-result");
+  var noresultAi = document.getElementById("noresult-ai");
+  if (!aiBtn || !aiResult) return;
+
+  var CACHE_KEY = "knowhy-ai-cache";
+
+  function getCache(query) {
+    try {
+      var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "{}");
+      return c[query] || null;
+    } catch (e) { return null; }
+  }
+  function setCache(query, data) {
+    try {
+      var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "{}");
+      c[query] = data;
+      var keys = Object.keys(c);
+      if (keys.length > 20) delete c[keys[0]];
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify(c));
+    } catch (e) {}
+  }
+
+  function isEn() {
+    return document.documentElement.dataset.lang === "en";
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function clearAiMode() {
+    aiResult.hidden = true;
+    aiResult.innerHTML = "";
+    document.querySelectorAll("[data-tech]").forEach(function (card) {
+      card.style.display = "";
+    });
+    document.querySelectorAll("[data-catsection]").forEach(function (sec) {
+      sec.style.display = "";
+    });
+    var empty = document.getElementById("noresult");
+    if (empty) empty.style.display = "none";
+  }
+
+  function renderAiResult(query, data) {
+    var en = isEn();
+    var html = '<div class="ai-card">';
+    html += '<div class="ai-card-head"><span class="ai-badge">✨ AI</span>';
+    html += '<span class="ai-reason">' + escapeHtml(data.reason || "") + "</span>";
+    html += '<button class="ai-clear" id="ai-clear">' + (en ? "Clear" : "清除") + "</button></div>";
+
+    if (data.custom_prompt_en) {
+      html += '<div class="ai-prompt-block"><b>' + (en ? "Custom prompt (copy to your AI coding assistant):" : "定制 Prompt（复制发给 AI 编程助手）：") + "</b>";
+      html += '<p class="ai-prompt-en">' + escapeHtml(data.custom_prompt_en) + "</p>";
+      html += '<button class="btn-copy" id="ai-copy-en">' + (en ? "Copy Prompt" : "复制英文 Prompt") + "</button></div>";
+    }
+    if (data.custom_prompt_zh && !en) {
+      html += '<div class="ai-prompt-block"><b>中文版：</b>';
+      html += '<p>' + escapeHtml(data.custom_prompt_zh) + "</p></div>";
+    }
+    html += '<p class="ai-hint">' + (en ? "Matched techniques below — each with live demo." : "下面是 AI 挑出的相关技巧，每张卡片都带实时演示。") + "</p>";
+    html += "</div>";
+
+    aiResult.innerHTML = html;
+    aiResult.hidden = false;
+
+    var ids = data.matched_ids || [];
+    document.querySelectorAll("[data-tech]").forEach(function (card) {
+      var tid = card.id.replace("t-", "");
+      card.style.display = ids.indexOf(tid) !== -1 ? "" : "none";
+    });
+    document.querySelectorAll("[data-catsection]").forEach(function (sec) {
+      var any = Array.prototype.some.call(sec.querySelectorAll("[data-tech]"), function (c) {
+        return c.style.display !== "none";
+      });
+      sec.style.display = any ? "" : "none";
+    });
+    var empty = document.getElementById("noresult");
+    if (empty) empty.style.display = "none";
+
+    aiResult.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    var clearBtn = document.getElementById("ai-clear");
+    if (clearBtn) clearBtn.addEventListener("click", clearAiMode);
+    var copyBtn = document.getElementById("ai-copy-en");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      if (typeof copyText === "function") copyText(data.custom_prompt_en, copyBtn);
+    });
+  }
+
+  function doAiSearch(query) {
+    query = (query || "").trim();
+    if (!query) return;
+
+    var cached = getCache(query);
+    if (cached) {
+      renderAiResult(query, cached);
+      return;
+    }
+
+    var en = isEn();
+    aiResult.hidden = false;
+    aiResult.innerHTML = '<div class="ai-card ai-loading"><span class="ai-badge">✨ AI</span> ' + (en ? "Thinking..." : "AI 思考中…") + "</div>";
+    aiResult.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    fetch("/api/ai-search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: query }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.error) {
+          aiResult.innerHTML = '<div class="ai-card ai-error">' + escapeHtml(data.error) + "</div>";
+          return;
+        }
+        if (!data.matched_ids || !data.matched_ids.length) {
+          aiResult.innerHTML = '<div class="ai-card"><span class="ai-badge">✨ AI</span> ' + escapeHtml(data.reason || (en ? "No matches." : "没找到相关的。")) + "</div>";
+          return;
+        }
+        setCache(query, data);
+        renderAiResult(query, data);
+      })
+      .catch(function () {
+        aiResult.innerHTML = '<div class="ai-card ai-error">' + (en ? "AI is busy, try again later." : "AI 开小差了，稍后再试。") + "</div>";
+      });
+  }
+
+  aiBtn.addEventListener("click", function () {
+    var q = document.getElementById("q");
+    doAiSearch(q ? q.value : "");
+  });
+
+  if (noresultAi) noresultAi.addEventListener("click", function () {
+    var q = document.getElementById("q") || document.getElementById("q2");
+    doAiSearch(q ? q.value : "");
+  });
+
+  var qInput = document.getElementById("q");
+  if (qInput) qInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      var empty = document.getElementById("noresult");
+      if (empty && empty.style.display !== "none") {
+        e.preventDefault();
+        doAiSearch(qInput.value);
+      }
+    }
+  });
+
+  ["q", "q2"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("input", function () {
+      if (!aiResult.hidden) clearAiMode();
+    });
+  });
+})();
