@@ -123,7 +123,7 @@ const scenarios = [
       </div>
     </div>
     {categories.map((c) => (
-      <section class="block" id={`cat-${c.id}`} data-catsection>
+      <section class="block" id={`cat-${c.id}`} data-catsection={c.id}>
         <div class="sec-head">
           <h2><span class="dot">●</span> <span class="t-zh">{c.name} <span class="en-sub">{c.en}</span></span><span class="t-en">{c.en}</span></h2>
           <p><span class="t-zh">{c.blurb} · {byCat(c.id).length} 个技巧</span><span class="t-en">{c.en} · {byCat(c.id).length} techniques</span></p>
@@ -311,5 +311,5 @@ const scenarios = [
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
   <script id="fudata" type="application/json" set:html={JSON.stringify(followups.map((f) => f.en))} />
   <script id="scndata" type="application/json" set:html={JSON.stringify(scenarios.map((s) => ({ id: s.id, steps: s.steps.map(([tid]) => tid) })))} />
-  <script is:inline src="/demos.js?v=15" defer></script>
+  <script is:inline src="/demos.js?v=16" defer></script>
 </Layout>
