@@ -1260,186 +1260,67 @@
     } catch (err) {}
   });
 
-/* ===== ✨ AI 语义搜索 ===== */
+/* ===== ✨ AI 浮动面板 ===== */
 (function () {
-  var aiBtn = document.getElementById("ai-search-btn");
-  var aiResult = document.getElementById("ai-result");
-  var noresultAi = document.getElementById("noresult-ai");
-  if (!aiBtn || !aiResult) return;
+  var fab = document.getElementById("ai-fab");
+  var panel = document.getElementById("ai-panel");
+  var panelClose = document.getElementById("ai-panel-close");
+  var panelBody = document.getElementById("ai-panel-body");
+  var panelQ = document.getElementById("ai-panel-q");
+  var panelSend = document.getElementById("ai-panel-send");
+  var panelImgBtn = document.getElementById("ai-panel-img");
+  var panelFile = document.getElementById("ai-panel-file");
+  var panelPreview = document.getElementById("ai-panel-preview");
+  if (!fab || !panel) return;
 
   var CACHE_KEY = "knowhy-ai-cache";
+  var pendingImage = null;
 
-  function getCache(query) {
-    try {
-      var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "{}");
-      return c[query] || null;
-    } catch (e) { return null; }
+  function isEn() { return document.documentElement.dataset.lang === "en"; }
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
-  function setCache(query, data) {
+  function getCache(k) {
+    try { return JSON.parse(sessionStorage.getItem(CACHE_KEY) || "{}")[k] || null; }
+    catch (e) { return null; }
+  }
+  function setCache(k, data) {
     try {
       var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "{}");
-      c[query] = data;
+      c[k] = data;
       var keys = Object.keys(c);
       if (keys.length > 20) delete c[keys[0]];
       sessionStorage.setItem(CACHE_KEY, JSON.stringify(c));
     } catch (e) {}
   }
 
-  function isEn() {
-    return document.documentElement.dataset.lang === "en";
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-
-  function clearAiMode() {
-    aiResult.hidden = true;
-    aiResult.innerHTML = "";
-    document.querySelectorAll("[data-tech]").forEach(function (card) {
-      card.style.display = "";
-    });
-    document.querySelectorAll("[data-catsection]").forEach(function (sec) {
-      sec.style.display = "";
-    });
-    var empty = document.getElementById("noresult");
-    if (empty) empty.style.display = "none";
-  }
-
-  function renderAiResult(query, data) {
-    var en = isEn();
-    var ids = data.matched_ids || [];
-    var prompt = en ? data.custom_prompt_en : (data.custom_prompt_zh || data.custom_prompt_en);
-
-    // 极简单行：badge + reason + 复制 + 清除
-    var html = '<div class="ai-card ai-slim">';
-    html += '<div class="ai-card-head"><span class="ai-badge">✨ AI</span>';
-    html += '<span class="ai-reason">' + escapeHtml(data.reason || (en ? ids.length + " techniques" : "挑了 " + ids.length + " 个技巧")) + "</span>";
-    if (prompt) {
-      html += '<button class="ai-copy-prompt" id="ai-copy-prompt">' + (en ? "Copy Prompt" : "复制 Prompt") + "</button>";
-    }
-    html += '<button class="ai-clear" id="ai-clear" title="' + (en ? "Clear" : "清除") + '">✕</button></div>';
-    html += "</div>";
-    aiResult._prompt = prompt || "";
-
-    aiResult.innerHTML = html;
-    aiResult.hidden = false;
-    document.querySelectorAll("[data-tech]").forEach(function (card) {
-      var tid = card.id.replace("t-", "");
-      card.style.display = ids.indexOf(tid) !== -1 ? "" : "none";
-    });
-    document.querySelectorAll("[data-catsection]").forEach(function (sec) {
-      var any = Array.prototype.some.call(sec.querySelectorAll("[data-tech]"), function (c) {
-        return c.style.display !== "none";
-      });
-      sec.style.display = any ? "" : "none";
-    });
-    var empty = document.getElementById("noresult");
-    if (empty) empty.style.display = "none";
-
-    aiResult.scrollIntoView({ behavior: "smooth", block: "start" });
-
-    var clearBtn = document.getElementById("ai-clear");
-    if (clearBtn) clearBtn.addEventListener("click", clearAiMode);
-    var copyBtn = document.getElementById("ai-copy-prompt");
-    if (copyBtn) copyBtn.addEventListener("click", function () {
-      if (typeof copyText === "function") copyText(aiResult._prompt, copyBtn);
-    });
-  }
-
-  function doAiSearch(query) {
-    query = (query || "").trim();
-    if (!query) return;
-
-    var cached = getCache(query);
-    if (cached) {
-      renderAiResult(query, cached);
-      return;
-    }
-
-    var en = isEn();
-    aiResult.hidden = false;
-    aiResult.innerHTML = '<div class="ai-card ai-loading"><span class="ai-badge">✨ AI</span> ' + (en ? "Thinking..." : "AI 思考中…") + "</div>";
-    aiResult.scrollIntoView({ behavior: "smooth", block: "start" });
-
-    fetch("/api/ai-search", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: query }),
-    })
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (data.error) {
-          aiResult.innerHTML = '<div class="ai-card ai-error">' + escapeHtml(data.error) + "</div>";
-          return;
-        }
-        if (!data.matched_ids || !data.matched_ids.length) {
-          aiResult.innerHTML = '<div class="ai-card"><span class="ai-badge">✨ AI</span> ' + escapeHtml(data.reason || (en ? "No matches." : "没找到相关的。")) + "</div>";
-          return;
-        }
-        setCache(query, data);
-        renderAiResult(query, data);
-      })
-      .catch(function () {
-        aiResult.innerHTML = '<div class="ai-card ai-error">' + (en ? "AI is busy, try again later." : "AI 开小差了，稍后再试。") + "</div>";
-      });
-  }
-
-  aiBtn.addEventListener("click", function () {
-    var q = document.getElementById("q");
-    doAiSearch(q ? q.value : "");
+  // 打开/关闭面板
+  fab.addEventListener("click", function () {
+    panel.hidden = false;
+    requestAnimationFrame(function () { panel.classList.add("open"); });
+    if (panelQ) panelQ.focus();
   });
+  function closePanel() {
+    panel.classList.remove("open");
+    setTimeout(function () { panel.hidden = true; }, 250);
+  }
+  if (panelClose) panelClose.addEventListener("click", closePanel);
 
-  if (noresultAi) noresultAi.addEventListener("click", function () {
-    var q = document.getElementById("q") || document.getElementById("q2");
-    doAiSearch(q ? q.value : "");
-  });
-
-  var qInput = document.getElementById("q");
-  if (qInput) qInput.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
-      var empty = document.getElementById("noresult");
-      if (empty && empty.style.display !== "none") {
-        e.preventDefault();
-        doAiSearch(qInput.value);
-      }
-    }
-  });
-
-  ["q", "q2"].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) el.addEventListener("input", function () {
-      if (!aiResult.hidden) clearAiMode();
-    });
-  });
-
-  /* ===== 📷 图片上传 (v2) ===== */
-  var imgBtn = document.getElementById("ai-img-btn");
-  var imgInput = document.getElementById("ai-img-input");
-  var imgPreview = document.getElementById("ai-img-preview");
-  var pendingImage = null; // 待发送的 base64 dataURL
-
-  // WebP 压缩（保留透明通道，避免 JPEG 黑底 bug）
+  // 图片压缩 (WebP)
   function compressImage(file, cb) {
     var reader = new FileReader();
     reader.onload = function (e) {
       var img = new Image();
       img.onload = function () {
-        var maxSide = 1024;
-        var w = img.width, h = img.height;
+        var maxSide = 1024, w = img.width, h = img.height;
         if (Math.max(w, h) > maxSide) {
-          var ratio = maxSide / Math.max(w, h);
-          w = Math.round(w * ratio);
-          h = Math.round(h * ratio);
+          var r = maxSide / Math.max(w, h);
+          w = Math.round(w * r); h = Math.round(h * r);
         }
-        var canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        var ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
-        // WebP 0.82：支持透明，体积比 JPEG 小 25%
-        var dataUrl = canvas.toDataURL("image/webp", 0.82);
-        cb(dataUrl);
+        var cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        cb(cv.toDataURL("image/webp", 0.82));
       };
       img.src = e.target.result;
     };
@@ -1449,36 +1330,31 @@
   function handleImageFile(file) {
     if (!file || !file.type.startsWith("image/")) return;
     if (file.size > 5 * 1024 * 1024) {
-      showToast(isEn() ? "Image too large (max 5MB)" : "图片太大了（最大 5MB）");
+      showToast(isEn() ? "Image too large" : "图片太大");
       return;
     }
     compressImage(file, function (dataUrl) {
       pendingImage = dataUrl;
-      // 显示缩略图预览
-      if (imgPreview) {
-        imgPreview.innerHTML = '<img src="' + dataUrl + '" alt="preview"><button class="ai-img-remove" id="ai-img-remove">✕</button>';
-        imgPreview.hidden = false;
-        var rmBtn = document.getElementById("ai-img-remove");
-        if (rmBtn) rmBtn.addEventListener("click", function (ev) {
+      if (panelPreview) {
+        panelPreview.innerHTML = '<img src="' + dataUrl + '"><button class="ai-img-remove" id="ai-panel-rm">✕</button>';
+        panelPreview.hidden = false;
+        document.getElementById("ai-panel-rm").addEventListener("click", function (ev) {
           ev.stopPropagation();
-          pendingImage = null;
-          imgPreview.hidden = true;
-          imgPreview.innerHTML = "";
+          pendingImage = null; panelPreview.hidden = true; panelPreview.innerHTML = "";
         });
       }
-      showToast(isEn() ? "Screenshot ready — hit AI Search" : "截图已就绪，点 ✨ AI 搜 开始分析");
+      // 有图就自动打开面板
+      if (panel.hidden) fab.click();
     });
   }
 
-  if (imgBtn && imgInput) {
-    imgBtn.addEventListener("click", function () { imgInput.click(); });
-    imgInput.addEventListener("change", function () {
-      if (imgInput.files && imgInput.files[0]) handleImageFile(imgInput.files[0]);
-      imgInput.value = ""; // 允许重复选择同一文件
+  if (panelImgBtn && panelFile) {
+    panelImgBtn.addEventListener("click", function () { panelFile.click(); });
+    panelFile.addEventListener("change", function () {
+      if (panelFile.files[0]) handleImageFile(panelFile.files[0]);
+      panelFile.value = "";
     });
   }
-
-  // Ctrl+V / Cmd+V 直接粘贴截图（90% 用户习惯）
   window.addEventListener("paste", function (e) {
     var items = (e.clipboardData && e.clipboardData.items) || [];
     for (var i = 0; i < items.length; i++) {
@@ -1490,27 +1366,88 @@
     }
   });
 
-  // 修改 doAiSearch 以支持图片
-  var origDoAiSearch = doAiSearch;
-  doAiSearch = function (query) {
-    query = (query || "").trim();
-    // 允许只传图不打字
+  function scrollBottom() {
+    if (panelBody) panelBody.scrollTop = panelBody.scrollHeight;
+  }
+
+  function addUserMsg(text, hasImg) {
+    var div = document.createElement("div");
+    div.className = "ai-msg ai-msg-user";
+    div.textContent = text || (hasImg ? (isEn() ? "[Screenshot]" : "[截图]") : "");
+    panelBody.appendChild(div);
+    // 移除欢迎语
+    var w = panelBody.querySelector(".ai-panel-welcome");
+    if (w) w.remove();
+    scrollBottom();
+  }
+
+  function addAiMsg(data) {
+    var en = isEn();
+    var div = document.createElement("div");
+    div.className = "ai-msg ai-msg-ai";
+    var html = '<span class="ai-reason">' + escapeHtml(data.reason || "") + "</span>";
+    var ids = data.matched_ids || [];
+    if (ids.length) {
+      html += '<div class="ai-techs">';
+      ids.forEach(function (id) {
+        var t = (typeof TECHDATA !== "undefined" && TECHDATA[id]) || null;
+        var label = t ? (en ? t.nameEn : t.name) : id;
+        html += '<a class="ai-tech" href="#t-' + id + '" data-ai-goto="' + id + '">' + escapeHtml(label) + "</a>";
+      });
+      html += "</div>";
+    }
+    var prompt = en ? data.custom_prompt_en : (data.custom_prompt_zh || data.custom_prompt_en);
+    if (prompt) {
+      html += '<button class="btn-copy ai-copy" data-ai-prompt="' + escapeHtml(prompt).replace(/"/g, "&quot;") + '">' + (en ? "Copy Prompt" : "复制 Prompt") + "</button>";
+    }
+    div.innerHTML = html;
+    panelBody.appendChild(div);
+    scrollBottom();
+
+    // 技巧链接：关闭面板并滚动到卡片
+    div.querySelectorAll("[data-ai-goto]").forEach(function (a) {
+      a.addEventListener("click", function () {
+        closePanel();
+        setTimeout(function () {
+          var card = document.getElementById("t-" + a.getAttribute("data-ai-goto"));
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 300);
+      });
+    });
+    // 复制 Prompt
+    var cp = div.querySelector("[data-ai-prompt]");
+    if (cp) cp.addEventListener("click", function () {
+      if (typeof copyText === "function") copyText(cp.getAttribute("data-ai-prompt"), cp);
+    });
+  }
+
+  function addLoading() {
+    var div = document.createElement("div");
+    div.className = "ai-msg ai-msg-ai";
+    div.id = "ai-panel-loading";
+    div.textContent = isEn() ? "Thinking..." : "思考中…";
+    panelBody.appendChild(div);
+    var w = panelBody.querySelector(".ai-panel-welcome");
+    if (w) w.remove();
+    scrollBottom();
+  }
+  function removeLoading() {
+    var l = document.getElementById("ai-panel-loading");
+    if (l) l.remove();
+  }
+
+  function doPanelSearch() {
+    var query = (panelQ.value || "").trim();
     if (!query && !pendingImage) return;
 
-    var cacheKey = pendingImage
-      ? "img:" + pendingImage.slice(-32) + "|" + query
-      : query;
+    addUserMsg(query, !!pendingImage);
+    if (panelQ) panelQ.value = "";
+
+    var cacheKey = pendingImage ? "img:" + pendingImage.slice(-32) + "|" + query : query;
     var cached = getCache(cacheKey);
-    if (cached) {
-      renderAiResult(query, cached);
-      return;
-    }
+    if (cached) { addAiMsg(cached); pendingImage = null; if (panelPreview) { panelPreview.hidden = true; panelPreview.innerHTML = ""; } return; }
 
-    var en = isEn();
-    aiResult.hidden = false;
-    aiResult.innerHTML = '<div class="ai-card ai-loading"><span class="ai-badge">✨ AI</span> ' + (en ? (pendingImage ? "Analyzing screenshot..." : "Thinking...") : (pendingImage ? "AI 看图中…" : "AI 思考中…")) + "</div>";
-    aiResult.scrollIntoView({ behavior: "smooth", block: "start" });
-
+    addLoading();
     var payload = { query: query };
     if (pendingImage) payload.image = pendingImage;
 
@@ -1521,19 +1458,39 @@
     })
       .then(function (r) { return r.json(); })
       .then(function (data) {
+        removeLoading();
         if (data.error) {
-          aiResult.innerHTML = '<div class="ai-card ai-error">' + escapeHtml(data.error) + "</div>";
+          addAiMsg({ reason: data.error, matched_ids: [] });
           return;
         }
         if (data.is_valid === false || !data.matched_ids || !data.matched_ids.length) {
-          aiResult.innerHTML = '<div class="ai-card"><span class="ai-badge">✨ AI</span> ' + escapeHtml(data.reason || (en ? "No matches." : "没找到相关的。")) + "</div>";
+          addAiMsg({ reason: data.reason || (isEn() ? "No matches." : "没找到相关的。"), matched_ids: [] });
           return;
         }
         setCache(cacheKey, data);
-        renderAiResult(query, data);
+        addAiMsg(data);
       })
       .catch(function () {
-        aiResult.innerHTML = '<div class="ai-card ai-error">' + (en ? "AI is busy, try again later." : "AI 开小差了，稍后再试。") + "</div>";
+        removeLoading();
+        addAiMsg({ reason: isEn() ? "AI is busy." : "AI 开小差了。", matched_ids: [] });
+      })
+      .finally(function () {
+        pendingImage = null;
+        if (panelPreview) { panelPreview.hidden = true; panelPreview.innerHTML = ""; }
       });
-  };
+  }
+
+  if (panelSend) panelSend.addEventListener("click", doPanelSearch);
+  if (panelQ) panelQ.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") doPanelSearch();
+  });
+
+  // 兼容旧的 noresult-ai 按钮（如果存在，打开面板）
+  var noresultAi = document.getElementById("noresult-ai");
+  if (noresultAi) noresultAi.addEventListener("click", function () {
+    var q = document.getElementById("q");
+    if (panel.hidden) fab.click();
+    if (q && q.value && panelQ) panelQ.value = q.value;
+    if (panelQ) panelQ.focus();
+  });
 })();
