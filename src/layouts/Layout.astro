@@ -863,6 +863,26 @@ const { title, description, lang, path } = Astro.props;
     transition: all 0.15s ease;
   }
 
+
+  /* Skill 空间 */
+  .skill-install {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 12px 0;
+    padding: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .skill-install code {
+    flex: 1;
+    font-size: 12px;
+    font-family: monospace;
+    word-break: break-all;
+    color: var(--ink);
+  }
+  .skill-install .btn-copy { flex-shrink: 0; }
 </style>
   </head>
   <body>
