@@ -120,7 +120,7 @@ fluid-type | Fluid Typography 流式字号 | 字体设计 | 响应式字号、�
 text-balance | Balanced Headlines 标题换行 | 字体设计 | 标题换行难看、两行标题、平衡换行
 type-scale | Type Scale 字阶系统 | 字体设计 | 字号大小、标题正文层级、字体尺寸规范`;
 
-const VALID_IDS = new Set(`masonry", "bento", "sticky", "split", "responsive", "breadcrumb", "tabs", "pagination", "drawer", "command", "dropdown", "popover", "toast", "skeleton", "empty", "modal", "tooltip", "loadingbtn", "alert", "progress", "spinner", "screenshake", "switch", "otp", "searchbox", "rating", "stepper", "carousel", "accordion", "timeline", "avatars", "badge", "pricing", "testimonial", "statcard", "countdown", "confetti", "infscroll", "darkmode", "fadeup", "typewriter", "countup", "parallax", "hoverlift", "dialogue", "glass", "gtext", "neon", "glitch", "marquee", "shimmerbtn", "float", "blob", "particles", "starfield", "colorscheme", "typography", "iconstyle", "illustration", "imagetreat", "grain", "brand", "navbar", "card", "login", "formvalid", "steps", "footer", "notfound", "backtop", "fade-in", "slide-in", "stagger", "blur-reveal", "line-reveal", "text-scramble", "magnetic-btn", "cursor-follow", "tilt-card", "spotlight", "easing", "reduced-motion", "h-scroll", "scroll-zoom", "scrollytelling", "hover-intent", "dolly-in", "pull-out", "pan-shot", "orbit-shot", "fpv-shot", "dolly-zoom", "broken-grid", "diptych", "tri-hierarchy", "focal-point", "font-personality", "didot-serif", "grotesque-sans", "font-pairing", "variable-font", "line-height", "letter-spacing", "font-loading", "cjk-mixed", "tabular-nums", "fluid-type", "text-balance", "type-scale`.split(", "));
+const VALID_IDS = new Set(`"masonry", "bento", "sticky", "split", "responsive", "breadcrumb", "tabs", "pagination", "drawer", "command", "dropdown", "popover", "toast", "skeleton", "empty", "modal", "tooltip", "loadingbtn", "alert", "progress", "spinner", "screenshake", "switch", "otp", "searchbox", "rating", "stepper", "carousel", "accordion", "timeline", "avatars", "badge", "pricing", "testimonial", "statcard", "countdown", "confetti", "infscroll", "darkmode", "fadeup", "typewriter", "countup", "parallax", "hoverlift", "dialogue", "glass", "gtext", "neon", "glitch", "marquee", "shimmerbtn", "float", "blob", "particles", "starfield", "colorscheme", "typography", "iconstyle", "illustration", "imagetreat", "grain", "brand", "navbar", "card", "login", "formvalid", "steps", "footer", "notfound", "backtop", "fade-in", "slide-in", "stagger", "blur-reveal", "line-reveal", "text-scramble", "magnetic-btn", "cursor-follow", "tilt-card", "spotlight", "easing", "reduced-motion", "h-scroll", "scroll-zoom", "scrollytelling", "hover-intent", "dolly-in", "pull-out", "pan-shot", "orbit-shot", "fpv-shot", "dolly-zoom", "broken-grid", "diptych", "tri-hierarchy", "focal-point", "font-personality", "didot-serif", "grotesque-sans", "font-pairing", "variable-font", "line-height", "letter-spacing", "font-loading", "cjk-mixed", "tabular-nums", "fluid-type", "text-balance", "type-scale`.split(", "));
 
 const SYSTEM_PROMPT = `你是由「KNOWHY 新知无尽」提供的 UI/UX 设计技巧检索专家与 AI 提示词架构师。
 你的任务是将用户的「大白话创意/模糊感觉」精准映射到知识库中的设计技巧，并生成可直接粘贴到 Cursor / v0 / Claude / Tailwind 开发环境中的高水准设计 Prompt。
@@ -178,45 +178,68 @@ export async function onRequestPost(context) {
   const query = rawQuery.slice(0, 80);
 
   // 3. 环境变量
-  const baseUrl = (env.AI_BASE_URL || "https://developer.amd.com.cn/radeon/api/v1").replace(/\/$/, "");
-  const model = env.AI_MODEL || "DeepSeek-V4.1-Flash";
+  const baseUrl = (env.AI_BASE_URL || "https://api.siliconflow.cn/v1").replace(/\/$/, "");
   const apiKey = env.AI_API_KEY;
 
   if (!apiKey) {
     return Response.json({ error: "AI 服务暂未配置" }, { status: 503 });
   }
 
-  try {
-    const aiRes = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.2,
-        max_tokens: 450,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: `用户的界面/交互想法：「${query}」` },
-        ],
-      }),
-    });
+  // 硅基流动主备免费模型池（防 429 限流）
+  const primaryModel = env.AI_MODEL || "Qwen/Qwen3-8B";
+  const modelCandidates = [primaryModel, "Qwen/Qwen2.5-7B-Instruct"].filter(
+    (m, idx, arr) => arr.indexOf(m) === idx
+  );
 
-    if (!aiRes.ok) {
-      return Response.json({ error: "AI 服务繁忙，请稍后再试" }, { status: 502 });
+  let rawContent = null;
+
+  for (const model of modelCandidates) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+      const aiRes = await fetch(`${baseUrl}/chat/completions`, {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.2,
+          max_tokens: 450,
+          enable_thinking: false,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: `用户的界面/交互想法：「${query}」` },
+          ],
+        }),
+      });
+
+      clearTimeout(timeoutId);
+      if (!aiRes.ok) continue;
+
+      const data = await aiRes.json();
+      rawContent = data.choices?.[0]?.message?.content || "";
+      if (rawContent) break;
+    } catch {
+      continue;
     }
+  }
 
-    const data = await aiRes.json();
-    const rawContent = data.choices?.[0]?.message?.content || "{}";
+  if (!rawContent) {
+    return Response.json({ error: "AI 服务繁忙，请稍后再试" }, { status: 502 });
+  }
 
-    // 4. 鲁棒性 JSON 提取（防模型在 JSON 外包裹 ```json 或礼貌用语）
-    const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
+  try {
+    // 4. 鲁棒性清洗：剥离 <think> 标签，再提取 JSON
+    const cleaned = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
     let parsed;
     try {
-      parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawContent);
+      parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
     } catch {
       return Response.json({ error: "解析推荐结果失败，请重试" }, { status: 500 });
     }
