@@ -1308,30 +1308,22 @@
 
   function renderAiResult(query, data) {
     var en = isEn();
-    var html = '<div class="ai-card">';
-    html += '<div class="ai-card-head"><span class="ai-badge">✨ AI</span>';
-    html += '<span class="ai-reason">' + escapeHtml(data.reason || "") + "</span>";
-    html += '<button class="ai-clear" id="ai-clear">' + (en ? "Clear" : "清除") + "</button></div>";
-    if (data.visual_analysis) {
-      html += '<p class="ai-visual"><span class="ai-eye">👁</span> ' + escapeHtml(data.visual_analysis) + "</p>";
-    }
+    var ids = data.matched_ids || [];
+    var prompt = en ? data.custom_prompt_en : (data.custom_prompt_zh || data.custom_prompt_en);
 
-    if (data.custom_prompt_en) {
-      html += '<div class="ai-prompt-block"><b>' + (en ? "Custom prompt (copy to your AI coding assistant):" : "定制 Prompt（复制发给 AI 编程助手）：") + "</b>";
-      html += '<p class="ai-prompt-en">' + escapeHtml(data.custom_prompt_en) + "</p>";
-      html += '<button class="btn-copy" id="ai-copy-en">' + (en ? "Copy Prompt" : "复制英文 Prompt") + "</button></div>";
+    // 极简单行：badge + reason + 复制 + 清除
+    var html = '<div class="ai-card ai-slim">';
+    html += '<div class="ai-card-head"><span class="ai-badge">✨ AI</span>';
+    html += '<span class="ai-reason">' + escapeHtml(data.reason || (en ? ids.length + " techniques" : "挑了 " + ids.length + " 个技巧")) + "</span>";
+    if (prompt) {
+      html += '<button class="ai-copy-prompt" id="ai-copy-prompt">' + (en ? "Copy Prompt" : "复制 Prompt") + "</button>";
     }
-    if (data.custom_prompt_zh && !en) {
-      html += '<div class="ai-prompt-block"><b>中文版：</b>';
-      html += '<p>' + escapeHtml(data.custom_prompt_zh) + "</p></div>";
-    }
-    html += '<p class="ai-hint">' + (en ? "Matched techniques below — each with live demo." : "下面是 AI 挑出的相关技巧，每张卡片都带实时演示。") + "</p>";
+    html += '<button class="ai-clear" id="ai-clear" title="' + (en ? "Clear" : "清除") + '">✕</button></div>';
     html += "</div>";
+    aiResult._prompt = prompt || "";
 
     aiResult.innerHTML = html;
     aiResult.hidden = false;
-
-    var ids = data.matched_ids || [];
     document.querySelectorAll("[data-tech]").forEach(function (card) {
       var tid = card.id.replace("t-", "");
       card.style.display = ids.indexOf(tid) !== -1 ? "" : "none";
@@ -1349,9 +1341,9 @@
 
     var clearBtn = document.getElementById("ai-clear");
     if (clearBtn) clearBtn.addEventListener("click", clearAiMode);
-    var copyBtn = document.getElementById("ai-copy-en");
+    var copyBtn = document.getElementById("ai-copy-prompt");
     if (copyBtn) copyBtn.addEventListener("click", function () {
-      if (typeof copyText === "function") copyText(data.custom_prompt_en, copyBtn);
+      if (typeof copyText === "function") copyText(aiResult._prompt, copyBtn);
     });
   }
 
