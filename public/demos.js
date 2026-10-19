@@ -1081,3 +1081,96 @@
   }
   initNewDemos(document);
 })();
+
+  // 字体实验室
+  function initFontLab(root) {
+    root = root || document;
+    var lab = root.querySelector('#fontlab');
+    if (!lab || lab._flInit) return;
+    lab._flInit = true;
+
+    var preview = lab.querySelector('#fl-preview');
+    var textInput = lab.querySelector('#fl-text');
+    var size = lab.querySelector('#fl-size');
+    var lh = lab.querySelector('#fl-lh');
+    var ls = lab.querySelector('#fl-ls');
+    var wt = lab.querySelector('#fl-wt');
+    var balance = lab.querySelector('#fl-balance');
+    var tabular = lab.querySelector('#fl-tabular');
+    var cjk = lab.querySelector('#fl-cjk');
+
+    function applyCJKSpacing(text) {
+      // 中文与英文/数字之间加空格
+      return text
+        .replace(/([\u4e00-\u9fff])([A-Za-z0-9])/g, '$1 $2')
+        .replace(/([A-Za-z0-9])([\u4e00-\u9fff])/g, '$1 $2');
+    }
+
+    function update() {
+      var text = textInput.value || '示例文字 Sample 123';
+      if (cjk.checked) text = applyCJKSpacing(text);
+      preview.textContent = text;
+      preview.style.fontSize = size.value + 'px';
+      preview.style.lineHeight = lh.value;
+      preview.style.letterSpacing = ls.value + 'em';
+      preview.style.fontWeight = wt.value;
+      preview.style.textWrap = balance.checked ? 'balance' : 'wrap';
+      preview.style.fontVariantNumeric = tabular.checked ? 'tabular-nums' : 'normal';
+
+      // 更新数值显示
+      lab.querySelector('#fl-size-v').textContent = size.value + 'px';
+      lab.querySelector('#fl-lh-v').textContent = lh.value;
+      lab.querySelector('#fl-ls-v').textContent = ls.value + 'em';
+      lab.querySelector('#fl-wt-v').textContent = wt.value;
+    }
+
+    [textInput, size, lh, ls, wt, balance, tabular, cjk].forEach(function (el) {
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    });
+
+    // 复制 CSS
+    lab.querySelector('#fl-copycss').addEventListener('click', function () {
+      var css = '.my-text {\n' +
+        '  font-size: ' + size.value + 'px;\n' +
+        '  line-height: ' + lh.value + ';\n' +
+        '  letter-spacing: ' + ls.value + 'em;\n' +
+        '  font-weight: ' + wt.value + ';\n' +
+        (balance.checked ? '  text-wrap: balance;\n' : '') +
+        (tabular.checked ? '  font-variant-numeric: tabular-nums;\n' : '') +
+        '}';
+      navigator.clipboard.writeText(css).then(function () {
+        var btn = lab.querySelector('#fl-copycss');
+        var orig = btn.innerHTML;
+        btn.innerHTML = '✓ 已复制';
+        setTimeout(function () { btn.innerHTML = orig; }, 1500);
+      });
+    });
+
+    // 复制 AI Prompt
+    lab.querySelector('#fl-copyprompt').addEventListener('click', function () {
+      var prompt = 'Set the typography: font-size ' + size.value + 'px, ' +
+        'line-height ' + lh.value + ', ' +
+        'letter-spacing ' + ls.value + 'em, ' +
+        'font-weight ' + wt.value +
+        (balance.checked ? ', use text-wrap: balance for headings' : '') +
+        (tabular.checked ? ', use tabular-nums for numeric data' : '') +
+        (cjk.checked ? ', add half-width spacing between Chinese and Latin text' : '') +
+        '.';
+      navigator.clipboard.writeText(prompt).then(function () {
+        var btn = lab.querySelector('#fl-copyprompt');
+        var orig = btn.innerHTML;
+        btn.innerHTML = '✓ 已复制';
+        setTimeout(function () { btn.innerHTML = orig; }, 1500);
+      });
+    });
+
+    update();
+  }
+
+  // 在 initNewDemos 中调用，或 DOMContentLoaded 时调用
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { initFontLab(document); });
+  } else {
+    initFontLab(document);
+  }
