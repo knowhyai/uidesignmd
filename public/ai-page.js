@@ -229,6 +229,12 @@
     addLoading();
     var payload = { query: query, history: history };
     if (pendingImage) payload.image = pendingImage;
+    // 自动检测 URL：纯链接输入走网页解析
+    var urlMatch = query.match(/https?:\/\/[^\s]+/);
+    if (urlMatch && query.trim() === urlMatch[0]) {
+      payload.url = urlMatch[0];
+      payload.query = "";
+    }
 
     fetch("/api/ai-search", {
       method: "POST",
@@ -272,11 +278,11 @@
     if (e.key === "Enter") doSend();
   });
 
-  // 推荐问题
+  // 推荐问题（用 data-query 纯文本，避免中英文拼接）
   msgsEl.addEventListener("click", function (e) {
     var s = e.target.closest(".ai-suggest");
     if (s) {
-      input.value = s.textContent.trim();
+      input.value = isEn() ? (s.getAttribute("data-query-en") || "") : (s.getAttribute("data-query") || "");
       doSend();
     }
   });
@@ -291,65 +297,5 @@
     }
   });
 
-  // ---------- Tab 切换 ----------
-  var tabs = document.querySelectorAll("[data-aitab]");
-  tabs.forEach(function (t) {
-    t.addEventListener("click", function () {
-      tabs.forEach(function (x) { x.classList.remove("on"); });
-      t.classList.add("on");
-      document.getElementById("ai-tab-chat").hidden = t.getAttribute("data-aitab") !== "chat";
-      document.getElementById("ai-tab-url").hidden = t.getAttribute("data-aitab") !== "url";
-    });
-  });
-
-  // ---------- 网页解析 ----------
-  var urlInput = document.getElementById("ai-url-input");
-  var urlGo = document.getElementById("ai-url-go");
-  var urlResult = document.getElementById("ai-url-result");
-  function doUrlAnalyze() {
-    var url = (urlInput.value || "").trim();
-    if (!url) return;
-    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-    urlResult.innerHTML = '<div class="ai-msg-ai" style="max-width:100%"><span class="ai-loading-dots">'
-      + (isEn() ? "Fetching and analyzing" : "抓取分析中") + "</span></div>";
-    fetch("/api/ai-search", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: "", url: url }),
-    })
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (data.error || data.is_valid === false) {
-          urlResult.innerHTML = '<div class="ai-msg-ai" style="max-width:100%">' + escapeHtml(data.error || data.reason || "分析失败") + "</div>";
-          return;
-        }
-        // 复用技巧卡片渲染
-        var en = isEn();
-        var html = '<div class="ai-msg-ai" style="max-width:100%"><span class="ai-reason">🌐 ' + escapeHtml(url) + "<br>" + escapeHtml(data.reason || "") + "</span>";
-        var ids = data.matched_ids || [];
-        if (ids.length) {
-          html += '<div class="ai-tech-cards">';
-          ids.forEach(function (id) {
-            var t = TECHMAP[id];
-            if (!t) return;
-            html += '<div class="ai-tech-card"><h4>' + escapeHtml(en ? t.nameEn : t.name)
-              + '<span class="en">' + escapeHtml(en ? t.name : t.nameEn) + "</span></h4>"
-              + '<div class="ai-demo">' + (t.demoHtml || "") + "</div>"
-              + '<div class="ai-tech-actions"><a class="ai-goto" href="/#t-' + id + '">'
-              + (en ? "View in library →" : "去技巧库查看 →") + "</a></div></div>";
-          });
-          html += "</div>";
-        }
-        html += "</div>";
-        urlResult.innerHTML = html;
-        if (typeof window.KNOWHY_initDemos === "function") {
-          try { window.KNOWHY_initDemos(urlResult); } catch (e) {}
-        }
-      })
-      .catch(function () {
-        urlResult.innerHTML = '<div class="ai-msg-ai" style="max-width:100%">' + (isEn() ? "Analysis failed." : "分析失败，请稍后再试。") + "</div>";
-      });
-  }
-  if (urlGo) urlGo.addEventListener("click", doUrlAnalyze);
-  if (urlInput) urlInput.addEventListener("keydown", function (e) { if (e.key === "Enter") doUrlAnalyze(); });
+  // （网页解析已并入对话：输入框直接粘贴 URL 即可）
 })();
