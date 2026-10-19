@@ -1174,3 +1174,23 @@
   } else {
     initFontLab(document);
   }
+
+  // Skill 安装命令复制
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest('[data-copyinstall]');
+    if (!el) return;
+    var skillId = el.getAttribute("data-copyinstall");
+    var dataEl = document.getElementById("skilldata");
+    if (!dataEl) return;
+    try {
+      var skills = JSON.parse(dataEl.textContent);
+      var s = skills.find(function (x) { return x.id === skillId; });
+      if (s && s.install) {
+        navigator.clipboard.writeText(s.install).then(function () {
+          var orig = el.textContent;
+          el.textContent = "✓ 已复制";
+          setTimeout(function () { el.textContent = orig; }, 1500);
+        });
+      }
+    } catch (err) {}
+  });
