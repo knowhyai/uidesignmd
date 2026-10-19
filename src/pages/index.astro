@@ -138,6 +138,51 @@ const scenarios = [
       </section>
     ))}
 
+    <!-- 字体实验室：放在字体设计分类顶部 -->
+<section class="block" id="fontlab">
+  <div class="sec-head">
+    <h2><span class="dot">●</span> <span class="t-zh">字体实验室 <span class="en-sub">Font Lab</span></span><span class="t-en">Font Lab</span></h2>
+    <p><span class="t-zh">输入你的文字，拖滑杆实时调字号/行高/字距/字重，调好了直接复制 CSS 或 AI Prompt</span><span class="t-en">Type your text, drag sliders for size/line-height/spacing/weight, then copy the CSS or AI prompt.</span></p>
+  </div>
+  <div class="fontlab-card">
+    <div class="fl-controls">
+      <label class="fl-row">
+        <span class="fl-label"><span class="t-zh">示例文字</span><span class="t-en">Sample text</span></span>
+        <input type="text" id="fl-text" value="设计让阅读更轻松 Design makes reading easier 123" class="fl-textinput">
+      </label>
+      <label class="fl-row">
+        <span class="fl-label"><span class="t-zh">字号</span><span class="t-en">Size</span> <b id="fl-size-v">20px</b></span>
+        <input type="range" id="fl-size" min="12" max="72" value="20">
+      </label>
+      <label class="fl-row">
+        <span class="fl-label"><span class="t-zh">行高</span><span class="t-en">Line height</span> <b id="fl-lh-v">1.7</b></span>
+        <input type="range" id="fl-lh" min="1" max="2.5" step="0.05" value="1.7">
+      </label>
+      <label class="fl-row">
+        <span class="fl-label"><span class="t-zh">字距</span><span class="t-en">Spacing</span> <b id="fl-ls-v">0em</b></span>
+        <input type="range" id="fl-ls" min="0" max="0.3" step="0.01" value="0">
+      </label>
+      <label class="fl-row">
+        <span class="fl-label"><span class="t-zh">字重</span><span class="t-en">Weight</span> <b id="fl-wt-v">400</b></span>
+        <input type="range" id="fl-wt" min="100" max="900" step="100" value="400">
+      </label>
+      <div class="fl-toggles">
+        <label><input type="checkbox" id="fl-balance"> <span class="t-zh">标题平衡换行</span><span class="t-en">Balance wrap</span></label>
+        <label><input type="checkbox" id="fl-tabular"> <span class="t-zh">等宽数字</span><span class="t-en">Tabular nums</span></label>
+        <label><input type="checkbox" id="fl-cjk" checked> <span class="t-zh">中西混排空格</span><span class="t-en">CJK spacing</span></label>
+      </div>
+      <div class="fl-actions">
+        <button class="btn-copy" id="fl-copycss"><span class="t-zh">复制 CSS</span><span class="t-en">Copy CSS</span></button>
+        <button class="btn-copy" id="fl-copyprompt"><span class="t-zh">复制 AI Prompt</span><span class="t-en">Copy AI Prompt</span></button>
+      </div>
+    </div>
+    <div class="fl-preview-wrap">
+      <div class="fl-preview" id="fl-preview">设计让阅读更轻松 Design makes reading easier 123</div>
+      <div class="dm-hint"><span class="t-zh">实时预览</span><span class="t-en">Live preview</span></div>
+    </div>
+  </div>
+</section>
+
     <section class="block" id="scenarios">
       <div class="sec-head">
         <h2><span class="dot">●</span> <span class="t-zh">场景包 <span class="en-sub">Scenarios</span></span><span class="t-en">Scenarios</span></h2>
@@ -249,5 +294,5 @@ const scenarios = [
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
   <script id="fudata" type="application/json" set:html={JSON.stringify(followups.map((f) => f.en))} />
   <script id="scndata" type="application/json" set:html={JSON.stringify(scenarios.map((s) => ({ id: s.id, steps: s.steps.map(([tid]) => tid) })))} />
-  <script is:inline src="/demos.js?v=10" defer></script>
+  <script is:inline src="/demos.js?v=11" defer></script>
 </Layout>
