@@ -83,6 +83,14 @@ const scenarios = [
       <div class="searchbox">
         <input id="q" type="search" data-i18n-ph="search.ph" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…" autocomplete="off" />
       </div>
+      <div class="pills" id="cats">
+        <button data-catfilter="all" class="on" data-i18n="pills.all">全部</button>
+        <button data-favfilter>★ <span data-i18n="pills.fav">收藏</span></button>
+        <button data-gamefilter>🎮 <span class="t-zh">游戏特效</span><span class="t-en">Game FX</span></button>
+        {categories.map((c) => (
+          <button data-catfilter={c.id}><span class="t-zh">{c.name}</span><span class="t-en">{c.en}</span></button>
+        ))}
+      </div>
     </div>
   </div>
 
