@@ -303,7 +303,26 @@ export async function onRequestPost(context) {
   try {
     return Response.json(parseAiResult(rawContent));
   } catch {
-    // 模型偶发输出不规范：返回温和的空结果而非 500，前端可正常展示
+    // 兜底：JSON 解析失败时，用正则从原始文本捞出合法 ID
+    const salvaged = [];
+    try {
+      const idRe = /"([a-z0-9-]+)"/g;
+      let mm;
+      while ((mm = idRe.exec(rawContent)) !== null) {
+        if (VALID_IDS.has(mm[1]) && !salvaged.includes(mm[1])) salvaged.push(mm[1]);
+        if (salvaged.length >= 5) break;
+      }
+    } catch {}
+    if (salvaged.length) {
+      return Response.json({
+        is_valid: true,
+        visual_analysis: "",
+        matched_ids: salvaged,
+        reason: "为你找到以下相关技巧",
+        custom_prompt_zh: "",
+        custom_prompt_en: ""
+      });
+    }
     return Response.json({
       is_valid: true,
       visual_analysis: "",
