@@ -109,9 +109,27 @@ cjk-mixed | CJK Mixed Typesetting 中西混排 | 字体设计 | 中英文混排�
 tabular-nums | Tabular Numbers 等宽数字 | 字体设计 | 数字对齐、表格数字、价格跳动
 fluid-type | Fluid Typography 流式字号 | 字体设计 | 响应式字号、标题自适应、clamp
 text-balance | Balanced Headlines 标题换行 | 字体设计 | 标题换行难看、两行标题、平衡换行
+dmgnum | Damage Numbers 伤害数字 | 游戏特效 | 飘伤害、数字跳出来、暴击数字、扣血显示
+healthbar | Health Bar 血条 | 游戏特效 | HP条、生命值、血量显示、掉血动画
+hitflash | Hit Flash 受击闪白 | 游戏特效 | 打中变白、受击反馈、闪一下、命中提示
+combo | Combo Counter 连击计数 | 游戏特效 | 连击数、combo、连招、x3连击
+skillcd | Skill Cooldown 技能冷却 | 游戏特效 | CD转圈、技能转好、冷却扫面、大招好了
+xpbar | XP Bar 经验条 | 游戏特效 | 经验值、升级条、EXP、涨经验
+bosshp | Boss HP Bar Boss 血条 | 游戏特效 | BOSS血量、首领条、大血条、阶段条
+dmgvin | Damage Vignette 受伤红屏 | 游戏特效 | 红屏、掉血红边、受伤提示、屏幕变红
+lootspark | Loot Sparkle 掉落闪光 | 游戏特效 | 掉装备闪、拾取光、宝箱光、稀有闪
+floattext | Floating Text 飘字提示 | 游戏特效 | +100金币、飘字、获得提示、文字上飘
+dropcap | Drop Cap 首字下沉 | 字体设计 | 首字放大、文章开头大字、下沉首字
+pullquote | Pull Quote 金句突出 | 字体设计 | 引用放大、金句、重点句子突出
+textgrad | Gradient Text 渐变文字 | 字体设计 | 彩色字、渐变标题、流光字
+textstroke | Text Stroke 描边文字 | 字体设计 | 空心字、轮廓字、描边标题
+verticaltext | Vertical Text 竖排文字 | 字体设计 | 竖着的字、从右往左、日式排版
+ligature | Ligatures 连字 | 字体设计 | 字母连起来、fi连字、花体连笔
+smallcaps | Small Caps 小型大写 | 字体设计 | 小大写、首字母大、小型 caps
+text3d | 3D Text 立体字 | 字体设计 | 3D字、浮雕字、厚重标题
 type-scale | Type Scale 字阶系统 | 字体设计 | 字号大小、标题正文层级、字体尺寸规范`;
 
-const VALID_IDS = new Set(`masonry,bento,sticky,split,responsive,breadcrumb,tabs,pagination,drawer,command,dropdown,popover,toast,skeleton,empty,modal,tooltip,loadingbtn,alert,progress,spinner,screenshake,switch,otp,searchbox,rating,stepper,carousel,accordion,timeline,avatars,badge,pricing,testimonial,statcard,countdown,confetti,infscroll,darkmode,fadeup,typewriter,countup,parallax,hoverlift,dialogue,glass,gtext,neon,glitch,marquee,shimmerbtn,float,blob,particles,starfield,colorscheme,typography,iconstyle,illustration,imagetreat,grain,brand,navbar,card,login,formvalid,steps,footer,notfound,backtop,fade-in,slide-in,stagger,blur-reveal,line-reveal,text-scramble,magnetic-btn,cursor-follow,tilt-card,spotlight,easing,reduced-motion,h-scroll,scroll-zoom,scrollytelling,hover-intent,dolly-in,pull-out,pan-shot,orbit-shot,fpv-shot,dolly-zoom,broken-grid,diptych,tri-hierarchy,focal-point,font-personality,didot-serif,grotesque-sans,font-pairing,variable-font,line-height,letter-spacing,font-loading,cjk-mixed,tabular-nums,fluid-type,text-balance,type-scale`.split(","));
+const VALID_IDS = new Set(`masonry,bento,sticky,split,responsive,breadcrumb,tabs,pagination,drawer,command,dropdown,popover,toast,skeleton,empty,modal,tooltip,loadingbtn,alert,progress,spinner,screenshake,switch,otp,searchbox,rating,stepper,carousel,accordion,timeline,avatars,badge,pricing,testimonial,statcard,countdown,confetti,infscroll,darkmode,fadeup,typewriter,countup,parallax,hoverlift,dialogue,glass,gtext,neon,glitch,marquee,shimmerbtn,float,blob,particles,starfield,colorscheme,typography,iconstyle,illustration,imagetreat,grain,brand,navbar,card,login,formvalid,steps,footer,notfound,backtop,fade-in,slide-in,stagger,blur-reveal,line-reveal,text-scramble,magnetic-btn,cursor-follow,tilt-card,spotlight,easing,reduced-motion,h-scroll,scroll-zoom,scrollytelling,hover-intent,dolly-in,pull-out,pan-shot,orbit-shot,fpv-shot,dolly-zoom,broken-grid,diptych,tri-hierarchy,focal-point,font-personality,didot-serif,grotesque-sans,font-pairing,variable-font,line-height,letter-spacing,font-loading,cjk-mixed,tabular-nums,fluid-type,text-balance,type-scale,dmgnum,healthbar,hitflash,combo,skillcd,xpbar,bosshp,dmgvin,lootspark,floattext,dropcap,pullquote,textgrad,textstroke,verticaltext,ligature,smallcaps,text3d`.split(","));
 
 // 内存级轻量限流池（避免消耗 Cloudflare KV 免费写入配额）
 const rateLimitMap = new Map();
