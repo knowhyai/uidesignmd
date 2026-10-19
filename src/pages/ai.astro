@@ -1,0 +1,182 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { techniques } from "../data/techniques";
+import { demos } from "../data/demos";
+
+// 把技巧数据（含 demo HTML）序列化给前端，AI 结果可内联渲染实时演示
+const techMap = {};
+for (const t of techniques) {
+  techMap[t.id] = {
+    id: t.id, name: t.name, nameEn: t.nameEn, cat: t.cat,
+    desc: t.desc, descEn: t.descEn, say: t.say,
+    prompt: t.prompt, promptAnim: t.promptAnim,
+    demoHtml: demos[t.demo] ?? "",
+  };
+}
+---
+
+<Layout
+  title="✨ AI 设计助手 · KNOWHY"
+  description="用大白话描述你想要的效果，AI 帮你找设计技巧、看实时演示、一键复制 Prompt。支持截图识图与网页解析。"
+>
+  <div class="ai-page">
+    <!-- 顶栏 -->
+    <header class="ai-topbar">
+      <a href="/" class="ai-back">← <span class="t-zh">技巧库</span><span class="t-en">Library</span></a>
+      <div class="ai-tabs">
+        <button class="ai-tab on" data-aitab="chat"><span class="t-zh">💬 对话</span><span class="t-en">💬 Chat</span></button>
+        <button class="ai-tab" data-aitab="url"><span class="t-zh">🌐 解析网页</span><span class="t-en">🌐 Analyze URL</span></button>
+      </div>
+      <button id="ai-clear-history" class="ai-clear" title="清空历史"><span class="t-zh">清空</span><span class="t-en">Clear</span></button>
+    </header>
+
+    <!-- 对话 Tab -->
+    <div id="ai-tab-chat" class="ai-tabpane">
+      <div id="ai-messages" class="ai-messages">
+        <div class="ai-welcome">
+          <div class="ai-welcome-icon">✨</div>
+          <h2><span class="t-zh">用大白话描述你想要的效果</span><span class="t-en">Describe the effect you want</span></h2>
+          <p><span class="t-zh">我会从 109 个设计技巧里找最合适的，直接展示实时演示，并生成可复制的 Prompt</span><span class="t-en">I'll find the best techniques from 109, show live demos, and generate copy-ready prompts</span></p>
+          <div class="ai-suggests">
+            <button class="ai-suggest"><span class="t-zh">按下去 QQ 弹弹的按钮</span><span class="t-en">Bouncy button press effect</span></button>
+            <button class="ai-suggest"><span class="t-zh">高级感深色模式</span><span class="t-en">Premium dark mode</span></button>
+            <button class="ai-suggest"><span class="t-zh">图片参差不齐往下流</span><span class="t-en">Masonry image wall</span></button>
+          </div>
+          <p class="ai-welcome-tip"><span class="t-zh">📷 支持 Ctrl+V 直接粘贴截图识图</span><span class="t-en">📷 Ctrl+V to paste a screenshot</span></p>
+        </div>
+      </div>
+      <div id="ai-img-preview" class="ai-img-preview" hidden></div>
+      <div class="ai-composer">
+        <button id="ai-img-btn" class="ai-imgbtn" title="上传截图">📷</button>
+        <input type="file" id="ai-img-input" accept="image/jpeg,image/png,image/webp" hidden />
+        <input id="ai-input" type="text" autocomplete="off" />
+        <button id="ai-send" class="ai-send">➤</button>
+      </div>
+    </div>
+
+    <!-- 解析网页 Tab -->
+    <div id="ai-tab-url" class="ai-tabpane" hidden>
+      <div class="ai-url-wrap">
+        <h2><span class="t-zh">🌐 网页设计解析</span><span class="t-en">🌐 Webpage Analysis</span></h2>
+        <p class="ai-url-desc"><span class="t-zh">粘贴你想对标的网页地址，AI 抓取截图并分析它用了哪些设计技巧</span><span class="t-en">Paste a URL; AI will screenshot it and identify the design techniques used</span></p>
+        <div class="ai-url-form">
+          <input id="ai-url-input" type="url" placeholder="https://example.com" autocomplete="off" />
+          <button id="ai-url-go" class="ai-send"><span class="t-zh">解析</span><span class="t-en">Analyze</span></button>
+        </div>
+        <div id="ai-url-result" class="ai-url-result"></div>
+        <div class="ai-url-soon">
+          <h3><span class="t-zh">🚧 即将推出</span><span class="t-en">🚧 Coming soon</span></h3>
+          <p><span class="t-zh">内置 GitHub 优质项目解析：精选设计出色的开源项目，AI 批量拆解其设计手法</span><span class="t-en">Curated GitHub project breakdowns: AI-disassembled design techniques from top open-source projects</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script define:vars={{ techMap }}>
+    window.KNOWHY_TECHMAP = techMap;
+  </script>
+  <script src="/ai-page.js?v=1"></script>
+</Layout>
+
+<style is:global>
+  .ai-page { min-height: 100vh; display: flex; flex-direction: column; max-width: 900px; margin: 0 auto; }
+  .ai-topbar {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px; background: var(--paper); border-bottom: 1px solid var(--line);
+  }
+  .ai-back { text-decoration: none; color: inherit; font-size: 14px; }
+  .ai-back:hover { color: #7c5cff; }
+  .ai-tabs { display: flex; gap: 8px; }
+  .ai-tab {
+    border: 1px solid var(--line); background: var(--paper); color: inherit;
+    border-radius: 999px; padding: 8px 18px; font-size: 14px; cursor: pointer;
+  }
+  .ai-tab.on { background: linear-gradient(135deg, #7c5cff, #e85d2a); color: #fff; border-color: transparent; }
+  .ai-clear { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; }
+  .ai-tabpane { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .ai-messages { flex: 1; overflow-y: auto; padding: 24px 20px; display: flex; flex-direction: column; gap: 16px; }
+  .ai-welcome { text-align: center; margin: 40px auto; max-width: 560px; }
+  .ai-welcome-icon { font-size: 48px; margin-bottom: 16px; }
+  .ai-welcome h2 { font-size: 20px; margin-bottom: 8px; }
+  .ai-welcome p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  .ai-suggests { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px; }
+  .ai-suggest {
+    border: 1px solid var(--line); background: var(--wash); border-radius: 999px;
+    padding: 8px 16px; font-size: 13px; cursor: pointer; color: inherit;
+  }
+  .ai-suggest:hover { border-color: #7c5cff; }
+  .ai-welcome-tip { font-size: 12px !important; }
+  .ai-msg { max-width: 100%; animation: ai-fadein .2s; }
+  @keyframes ai-fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+  .ai-msg-user {
+    align-self: flex-end; background: linear-gradient(135deg, #7c5cff, #e85d2a);
+    color: #fff; padding: 10px 18px; border-radius: 18px 18px 4px 18px;
+    font-size: 14px; max-width: 80%;
+  }
+  .ai-msg-user img { max-width: 200px; border-radius: 8px; display: block; margin-bottom: 6px; }
+  .ai-msg-ai {
+    align-self: flex-start; background: var(--wash);
+    padding: 16px 20px; border-radius: 18px 18px 18px 4px;
+    font-size: 14px; max-width: 95%; line-height: 1.7;
+  }
+  .ai-msg-ai .ai-reason { display: block; margin-bottom: 12px; }
+  .ai-tech-cards { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; }
+  .ai-tech-card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px; overflow: hidden;
+  }
+  .ai-tech-card h4 { font-size: 15px; margin: 0 0 4px; }
+  .ai-tech-card h4 .en { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
+  .ai-tech-card .ai-demo { margin: 10px 0; border-radius: 8px; overflow: hidden; background: var(--wash); min-height: 80px; }
+  .ai-tech-card .ai-demo .demo-box { padding: 12px; }
+  .ai-tech-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .ai-tech-actions .btn-copy, .ai-tech-actions .ai-goto {
+    font-size: 12.5px; padding: 6px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--paper); color: inherit; text-decoration: none;
+  }
+  .ai-tech-actions .btn-copy:hover, .ai-tech-actions .ai-goto:hover { border-color: #7c5cff; }
+  .ai-prompt-block {
+    background: var(--paper); border: 1px dashed var(--line); border-radius: 8px;
+    padding: 10px 14px; margin-top: 12px; font-size: 13px; position: relative;
+  }
+  .ai-prompt-block pre { white-space: pre-wrap; margin: 0 0 8px; font-family: inherit; }
+  .ai-composer {
+    position: sticky; bottom: 0; display: flex; gap: 8px; padding: 14px 20px;
+    background: var(--paper); border-top: 1px solid var(--line); align-items: center;
+  }
+  .ai-composer input[type="text"] {
+    flex: 1; border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 16px; font-size: 15px; background: var(--paper); color: inherit;
+  }
+  .ai-composer input[type="text"]:focus { outline: none; border-color: #7c5cff; }
+  .ai-imgbtn {
+    background: none; border: 1px solid var(--line); border-radius: 12px;
+    font-size: 20px; padding: 10px 12px; cursor: pointer; flex-shrink: 0;
+  }
+  .ai-send {
+    background: linear-gradient(135deg, #7c5cff, #e85d2a); color: #fff;
+    border: none; border-radius: 12px; padding: 12px 20px; font-size: 15px;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .ai-img-preview { padding: 0 20px; }
+  .ai-img-preview img { max-width: 120px; border-radius: 8px; }
+  /* 网页解析 tab */
+  .ai-url-wrap { padding: 40px 20px; max-width: 640px; margin: 0 auto; width: 100%; }
+  .ai-url-wrap h2 { font-size: 20px; margin-bottom: 8px; }
+  .ai-url-desc { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  .ai-url-form { display: flex; gap: 8px; margin-bottom: 24px; }
+  .ai-url-form input {
+    flex: 1; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 16px; font-size: 14px; background: var(--paper); color: inherit;
+  }
+  .ai-url-result { margin-bottom: 24px; }
+  .ai-url-soon {
+    border: 1px dashed var(--line); border-radius: 12px; padding: 20px;
+    background: var(--wash);
+  }
+  .ai-url-soon h3 { font-size: 15px; margin: 0 0 8px; }
+  .ai-url-soon p { color: var(--muted); font-size: 13px; margin: 0; }
+  .ai-loading-dots::after { content: "…"; animation: ai-dots 1s infinite; }
+  @keyframes ai-dots { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+</style>
