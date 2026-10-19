@@ -812,6 +812,57 @@ const { title, description, lang, path } = Astro.props;
   .dm-bal-good { font-size: 18px; font-weight: 700; max-width: 220px; background: #f0fdf4; padding: 8px; border-radius: 6px; text-wrap: balance; }
   [data-theme="dark"] .dm-lh-tight, [data-theme="dark"] .dm-cjk-bad span, [data-theme="dark"] .dm-bal-bad { background: #3f1d1d; }
   [data-theme="dark"] .dm-lh-good, [data-theme="dark"] .dm-cjk-good span, [data-theme="dark"] .dm-bal-good { background: #1d3a24; }
+
+  /* 字体实验室 */
+  .fontlab-card {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  @media (max-width: 640px) {
+    .fontlab-card { grid-template-columns: 1fr; }
+  }
+  .fl-controls { display: flex; flex-direction: column; gap: 14px; }
+  .fl-row { display: flex; flex-direction: column; gap: 6px; }
+  .fl-label { font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+  .fl-label b { color: var(--accent); font-weight: 600; }
+  .fl-textinput {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--ink);
+    width: 100%;
+  }
+  .fl-row input[type="range"] { width: 100%; }
+  .fl-toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .fl-toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .fl-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .fl-preview-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .fl-preview {
+    flex: 1;
+    min-height: 200px;
+    padding: 24px;
+    background: var(--bg);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    word-break: break-word;
+    transition: all 0.15s ease;
+  }
+
 </style>
   </head>
   <body>
