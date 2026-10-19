@@ -324,4 +324,92 @@ export const demos: Record<string, string> = {
     <div class="dm-hint">上：普通换行 · 下：balance</div>
   </div>`,
 
+
+  dmgnum: `<div class="dm-stage" data-demo="dmgnum">
+    <div class="dm-enemy">👾</div>
+    <button class="dm-btn" data-action="hit">攻击！</button>
+  </div>`, 
+
+  healthbar: `<div class="dm-stage" data-demo="healthbar">
+    <div class="dm-hpwrap"><div class="dm-hpghost"></div><div class="dm-hp"></div></div>
+    <button class="dm-btn" data-action="damage">受击</button>
+  </div>`, 
+
+  hitflash: `<div class="dm-stage" data-demo="hitflash">
+    <div class="dm-target">🎯</div>
+    <button class="dm-btn" data-action="flash">命中</button>
+  </div>`, 
+
+  combo: `<div class="dm-stage" data-demo="combo">
+    <div class="dm-combo"><span class="dm-combo-num">0</span><span class="dm-combo-label">HITS</span></div>
+    <button class="dm-btn" data-action="combohit">连打</button>
+  </div>`, 
+
+  skillcd: `<div class="dm-stage" data-demo="skillcd">
+    <div class="dm-skill"><span>🔥</span><div class="dm-cd"></div></div>
+    <button class="dm-btn" data-action="cast">放技能</button>
+  </div>`, 
+
+  xpbar: `<div class="dm-stage" data-demo="xpbar">
+    <div class="dm-xpwrap"><div class="dm-xpfill"></div></div>
+    <div class="dm-xplv">Lv.5</div>
+    <button class="dm-btn" data-action="gainxp">+经验</button>
+  </div>`, 
+
+  bosshp: `<div class="dm-stage" data-demo="bosshp">
+    <div class="dm-bossname">👹 混沌魔王</div>
+    <div class="dm-bosshp"><div class="dm-bossseg"></div><div class="dm-bossseg"></div><div class="dm-bossseg"></div></div>
+    <button class="dm-btn" data-action="bossdmg">打 Boss</button>
+  </div>`, 
+
+  dmgvin: `<div class="dm-stage" data-demo="dmgvin">
+    <div class="dm-vinview">🛡️</div><div class="dm-vin"></div>
+    <button class="dm-btn" data-action="hurt">受伤</button>
+  </div>`, 
+
+  lootspark: `<div class="dm-stage" data-demo="lootspark">
+    <div class="dm-loot">⚔️<span class="dm-spark"></span><span class="dm-spark"></span><span class="dm-spark"></span></div>
+    <div class="dm-lootname">传说之剑</div>
+  </div>`, 
+
+  floattext: `<div class="dm-stage" data-demo="floattext">
+    <div class="dm-floatzone"></div>
+    <button class="dm-btn" data-action="pickup">拾取</button>
+  </div>`, 
+
+  dropcap: `<div class="dm-stage" data-demo="dropcap">
+    <p class="dm-dropcap-p"><span class="dm-dropcap">设</span>计是一门让复杂变简单的艺术。好的设计看不见，但处处都在。</p>
+  </div>`, 
+
+  pullquote: `<div class="dm-stage" data-demo="pullquote">
+    <blockquote class="dm-pullquote">设计就是把复杂留给自己，把简单留给用户。</blockquote>
+  </div>`, 
+
+  textgrad: `<div class="dm-stage" data-demo="textgrad">
+    <div class="dm-gradtext">渐变标题</div>
+  </div>`, 
+
+  textstroke: `<div class="dm-stage" data-demo="textstroke">
+    <div class="dm-stroketext">DESIGN</div>
+  </div>`, 
+
+  verticaltext: `<div class="dm-stage" data-demo="verticaltext">
+    <div class="dm-vertical">新知无尽，设计无界</div>
+  </div>`, 
+
+  ligature: `<div class="dm-stage" data-demo="ligature">
+    <p class="dm-liga-on">Office file fish flick</p>
+    <p class="dm-liga-off">Office file fish flick</p>
+    <div class="dm-liga-label">上：开连字 / 下：关连字</div>
+  </div>`, 
+
+  smallcaps: `<div class="dm-stage" data-demo="smallcaps">
+    <p class="dm-sc-on">Design System Typography</p>
+    <p class="dm-sc-off">DESIGN SYSTEM TYPOGRAPHY</p>
+    <div class="dm-liga-label">上：小型大写 / 下：全大写</div>
+  </div>`, 
+
+  text3d: `<div class="dm-stage" data-demo="text3d">
+    <div class="dm-3dtext">立体字</div>
+  </div>`, 
 };
