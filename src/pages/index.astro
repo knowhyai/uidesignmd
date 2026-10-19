@@ -63,6 +63,7 @@ const scenarios = [
         <a href="https://news.knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.news">快讯 ↗</a>
         <a href="https://knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.main">主站 ↗</a>
         <a href="/resources/" data-i18n="nav.resources">资源导航</a>
+        <a href="/skills/">Skill 空间</a>
         <button class="lang-toggle" data-langtoggle title="Switch language">EN</button>
         <button class="theme-toggle" data-themetoggle title="切换深色模式" aria-pressed="false">🌙</button>
       </nav>
@@ -294,5 +295,5 @@ const scenarios = [
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
   <script id="fudata" type="application/json" set:html={JSON.stringify(followups.map((f) => f.en))} />
   <script id="scndata" type="application/json" set:html={JSON.stringify(scenarios.map((s) => ({ id: s.id, steps: s.steps.map(([tid]) => tid) })))} />
-  <script is:inline src="/demos.js?v=11" defer></script>
+  <script is:inline src="/demos.js?v=12" defer></script>
 </Layout>
