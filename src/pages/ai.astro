@@ -107,6 +107,16 @@ for (const t of techniques) {
   }
   .ai-msg-ai .ai-reason { display: block; margin-bottom: 12px; }
   .ai-tech-cards { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; }
+  /* 通栏卡片网格：脱离气泡，全宽展示原装 demo */
+  .ai-tech-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px; margin: 4px 0 8px; width: 100%;
+  }
+  .ai-full-card { margin: 0; }
+  .ai-full-card .demo-box { min-height: 120px; }
+  @media (max-width: 640px) {
+    .ai-tech-grid { grid-template-columns: 1fr; }
+  }
   .ai-tech-card {
     background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
     padding: 14px; overflow: hidden;
