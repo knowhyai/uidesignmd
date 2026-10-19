@@ -1095,6 +1095,76 @@ const { title, description, lang, path } = Astro.props;
   .ai-card.ai-slim .ai-clear {
     border: none; padding: 4px 8px; font-size: 14px;
   }
+
+/* ===== 新游戏特效 demo 样式 ===== */
+.dm-enemy { font-size: 48px; margin-bottom: 12px; }
+.dm-dmgnum { position: absolute; font-weight: 800; font-size: 22px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.5); animation: dm-floatup .8s ease-out forwards; pointer-events: none; }
+.dm-dmgnum.crit { color: #ff4444; font-size: 32px; }
+.dm-dmgnum.heal { color: #44ff88; }
+@keyframes dm-floatup { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-40px); } }
+
+.dm-hpwrap { position: relative; width: 220px; height: 20px; background: #333; border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+.dm-hp, .dm-hpghost { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; }
+.dm-hp { background: linear-gradient(90deg, #ff4444, #ff6666); width: 100%; transition: width .6s ease; z-index: 2; }
+.dm-hpghost { background: rgba(255,255,255,.7); width: 100%; transition: width .9s ease .15s; z-index: 1; }
+.dm-hpwrap.low .dm-hp { animation: dm-hpulse 1s infinite; }
+@keyframes dm-hpulse { 50% { filter: brightness(1.4); } }
+
+.dm-target { font-size: 48px; margin-bottom: 12px; transition: filter .1s; }
+.dm-target.flashing { filter: brightness(3) saturate(0); }
+
+.dm-combo { text-align: center; margin-bottom: 12px; }
+.dm-combo-num { font-size: 48px; font-weight: 800; color: #ffaa00; display: block; transition: transform .1s; }
+.dm-combo-num.pop { transform: scale(1.3); }
+.dm-combo-label { font-size: 12px; letter-spacing: 2px; color: var(--muted); }
+
+.dm-skill { position: relative; width: 64px; height: 64px; border-radius: 12px; background: #2a2a3a; display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 12px; overflow: hidden; }
+.dm-cd { position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,.75) var(--cd, 0%), transparent 0); pointer-events: none; }
+.dm-skill.ready { animation: dm-skillready .5s; }
+@keyframes dm-skillready { 0% { box-shadow: 0 0 0 0 rgba(255,200,50,.8); } 100% { box-shadow: 0 0 0 12px transparent; } }
+
+.dm-xpwrap { width: 240px; height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+.dm-xpfill { height: 100%; width: 20%; background: linear-gradient(90deg, #44ddff, #88ffcc); transition: width .4s ease-out; border-radius: 4px; }
+.dm-xplv { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.dm-xpwrap.lvlup .dm-xpfill { animation: dm-xpflash .6s; }
+@keyframes dm-xpflash { 50% { filter: brightness(2); } }
+
+.dm-bossname { font-size: 14px; margin-bottom: 6px; }
+.dm-bosshp { display: flex; gap: 3px; width: 280px; margin-bottom: 12px; }
+.dm-bossseg { flex: 1; height: 14px; background: #8b0000; border-radius: 3px; transition: background .3s; }
+.dm-bossseg.empty { background: #333; }
+.dm-bosshp.phase2 .dm-bossseg:not(.empty) { background: #6a0dad; }
+.dm-bosshp.phase3 .dm-bossseg:not(.empty) { background: #111; border: 1px solid #f00; }
+
+.dm-vinview { font-size: 48px; margin-bottom: 12px; }
+.dm-stage[data-demo="dmgvin"] { position: relative; }
+.dm-vin { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, transparent 50%, rgba(255,0,0,.55) 100%); transition: opacity .3s; border-radius: 8px; }
+.dm-vin.show { opacity: 1; }
+
+.dm-loot { font-size: 48px; position: relative; margin-bottom: 8px; }
+.dm-spark { position: absolute; width: 6px; height: 6px; background: gold; border-radius: 50%; animation: dm-sparkle 1.5s infinite; }
+.dm-spark:nth-child(2) { animation-delay: .5s; left: 10px; top: 5px; }
+.dm-spark:nth-child(3) { animation-delay: 1s; right: 10px; top: 15px; }
+@keyframes dm-sparkle { 0%,100% { opacity: 0; transform: translateY(0) scale(.5); } 50% { opacity: 1; transform: translateY(-12px) scale(1); } }
+.dm-lootname { font-size: 13px; color: gold; }
+
+.dm-floatzone { min-height: 60px; position: relative; margin-bottom: 12px; }
+.dm-floattext { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 700; color: #ffdd44; animation: dm-floatup 1s ease-out forwards; white-space: nowrap; }
+
+/* ===== 新字体设计 demo 样式 ===== */
+.dm-dropcap-p { font-size: 15px; line-height: 1.8; text-align: left; }
+.dm-dropcap { float: left; font-size: 52px; line-height: 1; padding-right: 8px; font-weight: 800; color: #e85d2a; }
+.dm-pullquote { font-size: 22px; font-weight: 700; border-left: 4px solid #7c5cff; padding-left: 16px; margin: 0; text-align: left; line-height: 1.5; }
+.dm-gradtext { font-size: 42px; font-weight: 800; background: linear-gradient(135deg, #7c5cff, #e85d2a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dm-stroketext { font-size: 48px; font-weight: 800; -webkit-text-stroke: 1.5px var(--ink, #333); color: transparent; letter-spacing: 2px; }
+.dm-vertical { writing-mode: vertical-rl; font-size: 20px; letter-spacing: .5em; margin: 0 auto; height: 120px; }
+.dm-liga-on { font-feature-settings: "liga" 1; font-size: 20px; }
+.dm-liga-off { font-feature-settings: "liga" 0; font-size: 20px; color: var(--muted); }
+.dm-liga-label { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.dm-sc-on { font-variant: small-caps; font-size: 20px; letter-spacing: .1em; }
+.dm-sc-off { font-size: 20px; color: var(--muted); letter-spacing: .1em; }
+.dm-3dtext { font-size: 44px; font-weight: 800; color: #fff; text-shadow: 1px 1px 0 #ccc, 2px 2px 0 #bbb, 3px 3px 0 #aaa, 4px 4px 0 #999; }
+
 </style>
   </head>
   <body>
