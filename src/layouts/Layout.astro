@@ -18,6 +18,18 @@ const { title, description, lang, path } = Astro.props;
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={`https://design.knowhy.net${path}`} />
+    <script is:inline>
+      /* 主题初始化：localStorage > 系统偏好，提前执行避免闪烁 */
+      (function () {
+        try {
+          var t = localStorage.getItem("knowhy-theme");
+          if (t !== "dark" && t !== "light") {
+            t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
     <style is:global>
       :root {
         --ink: #101828;
@@ -28,7 +40,29 @@ const { title, description, lang, path } = Astro.props;
         --wash: #f8fafc;
         --blue: #0b1f3a;
         --orange: #e85d2a;
+        color-scheme: light;
       }
+      /* 深色模式：变量翻转 + 零散硬编码浅色修正 */
+      [data-theme="dark"] {
+        --ink: #e9edf5;
+        --muted: #9aa5b8;
+        --faint: #7d8799;
+        --line: #263043;
+        --paper: #101724;
+        --wash: #17202f;
+        --blue: #0b1f3a;
+        --orange: #e85d2a;
+        color-scheme: dark;
+      }
+      [data-theme="dark"] .catnav { background: rgba(16,23,36,.92); }
+      [data-theme="dark"] .catnav-search:focus { background: var(--paper); }
+      [data-theme="dark"] .tech-say { background: rgba(232,93,42,.10); }
+      [data-theme="dark"] .btn-anim { background: rgba(232,93,42,.10); border-color: rgba(232,93,42,.45); }
+      [data-theme="dark"] .btn-anim:hover { background: rgba(232,93,42,.20); }
+      [data-theme="dark"] .btn-saycopy { background: transparent; }
+      [data-theme="dark"] .fu-item { background: var(--paper); }
+      [data-theme="dark"] .modal-card { background: var(--paper); }
+      [data-theme="dark"] .card:hover { border-color: #3b4a63; }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
       body {
@@ -138,9 +172,23 @@ const { title, description, lang, path } = Astro.props;
       }
       footer.site {
         border-top: 1px solid var(--line);
-        padding: 28px 0 40px; color: var(--faint); font-size: 13px;
+        padding: 44px 0 30px; color: var(--faint); font-size: 13px;
       }
-      footer.site .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+      .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 32px; }
+      .footer-brand { font-weight: 800; font-size: 15px; color: var(--ink); letter-spacing: .05em; }
+      .footer-tag { margin: 10px 0 0; font-size: 13px; color: var(--muted); max-width: 320px; line-height: 1.7; }
+      .footer-h { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--faint); }
+      .footer-links { display: flex; flex-direction: column; gap: 9px; }
+      .footer-links a { font-size: 13.5px; color: var(--muted); text-decoration: none; }
+      .footer-links a:hover { color: var(--orange); }
+      .footer-bottom {
+        margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line);
+        display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+        font-size: 12.5px; color: var(--faint);
+      }
+      @media (max-width: 720px) {
+        .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+      }
       /* ===== 技巧查询：搜索 / 卡片 / 演示 ===== */
       .hero-search { padding: 56px 0 44px; }
       .searchbox { margin-top: 24px; max-width: 640px; }
@@ -542,7 +590,8 @@ const { title, description, lang, path } = Astro.props;
       .dm-lift { animation: dmfloaty 5s ease-in-out infinite; }
       /* ===== 吸顶分类导航（方便找寻） ===== */
       .catnav { position: sticky; top: 60px; z-index: 9; background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-      .catnav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; align-items: center; }
+      .catnav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; align-items: center; scrollbar-width: none; -ms-overflow-style: none; }
+      .catnav .wrap::-webkit-scrollbar { display: none; }
       .catnav-search { flex: 0 0 auto; width: 150px; margin-right: 6px; padding: 6px 12px; font-size: 13px; border: 1px solid var(--line); border-radius: 999px; outline: none; background: var(--wash); }
       .catnav-search:focus { border-color: var(--orange); background: #fff; width: 190px; transition: width .2s; }
       .catnav a { white-space: nowrap; font-size: 13.5px; color: var(--muted); text-decoration: none; padding: 6px 14px; border-radius: 999px; }
@@ -605,12 +654,17 @@ const { title, description, lang, path } = Astro.props;
       .modal-row { border-top: 1px solid var(--line); padding: 12px 0; }
       .modal-row b { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
       .modal-row p { font-size: 13.5px; line-height: 1.7; margin: 0 0 8px; background: var(--wash); border-radius: 8px; padding: 10px 12px; }
-      .footer-grid { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-      .footer-brand { font-weight: 700; }
-      .footer-sub { color: var(--muted); font-size: 12.5px; margin-left: 8px; }
-      .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
-      .footer-links a { font-size: 13px; color: var(--muted); text-decoration: none; }
-      .footer-links a:hover { color: var(--orange); }
+      /* ===== FAQ ===== */
+      .faq-list { max-width: 780px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 48px; }
+      .faq-list details { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 15px 20px; }
+      .faq-list summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--ink); }
+      .faq-list summary::-webkit-details-marker { display: none; }
+      .faq-list summary::after { content: "+"; color: var(--orange); font-size: 22px; font-weight: 400; line-height: 1; flex: 0 0 auto; }
+      .faq-list details[open] summary::after { content: "–"; }
+      .faq-list .faq-a { margin: 10px 0 2px; font-size: 14px; color: var(--muted); line-height: 1.75; }
+      /* ===== 主题切换按钮 ===== */
+      .theme-toggle { margin-left: 4px; font-size: 13px; border: 1px solid var(--line); background: var(--wash); color: var(--muted); border-radius: 999px; padding: 4px 11px; cursor: pointer; line-height: 1.4; }
+      .theme-toggle:hover { border-color: var(--orange); }
       .tech-plain { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.6; }
       .tech-plain::before { content: ""; }
       .spec-toggles { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -623,5 +677,33 @@ const { title, description, lang, path } = Astro.props;
   </head>
   <body>
     <slot />
+    <script is:inline>
+      /* 深色模式切换：与 head 内初始化脚本配合，demos.js 语言切换时会回调 __syncThemeButtons */
+      (function () {
+        function label() {
+          return document.documentElement.dataset.lang === "en" ? "Toggle dark mode" : "切换深色模式";
+        }
+        function sync() {
+          var t = document.documentElement.dataset.theme || "light";
+          var dark = t === "dark";
+          document.querySelectorAll("[data-themetoggle]").forEach(function (b) {
+            b.textContent = dark ? "☀️" : "🌙";
+            b.setAttribute("title", label());
+            b.setAttribute("aria-label", label());
+            b.setAttribute("aria-pressed", dark ? "true" : "false");
+          });
+        }
+        window.__syncThemeButtons = sync;
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-themetoggle]");
+          if (!b) return;
+          var t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          document.documentElement.dataset.theme = t;
+          try { localStorage.setItem("knowhy-theme", t); } catch (x) {}
+          sync();
+        });
+        sync();
+      })();
+    </script>
   </body>
 </html>

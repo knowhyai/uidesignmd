@@ -78,7 +78,7 @@ export const demos: Record<string, string> = {
     <div class="dm-dots"><i class="on"></i><i></i><i></i></div>
   </div>`,
 
-  accordion: `<div class="dm-acc" data-demo="accordion">
+  accordion: `<div class="dm-acc" data-demo="accordion" data-single-open>
     <details open><summary>多久发货？</summary><p>48 小时内发出。</p></details>
     <details><summary>支持退货吗？</summary><p>7 天无理由。</p></details>
   </div>`,

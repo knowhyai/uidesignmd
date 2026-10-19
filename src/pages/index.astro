@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Footer from "../components/Footer.astro";
 import { categories, techniques } from "../data/techniques";
 import { demos } from "../data/demos";
 
@@ -63,6 +64,7 @@ const scenarios = [
         <a href="https://knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.main">主站 ↗</a>
         <a href="/resources/" data-i18n="nav.resources">资源导航</a>
         <button class="lang-toggle" data-langtoggle title="Switch language">EN</button>
+        <button class="theme-toggle" data-themetoggle title="切换深色模式" aria-pressed="false">🌙</button>
       </nav>
     </div>
   </header>
@@ -94,6 +96,7 @@ const scenarios = [
       ))}
       <a href="#scenarios" data-i18n="catnav.scenarios">场景包</a>
       <a href="#followups" data-i18n="catnav.phrases">话术</a>
+      <a href="#faq" data-i18n="catnav.faq">常见问题</a>
       <a href="/resources/" data-i18n="catnav.resources">资源导航 ↗</a>
     </div>
   </nav>
@@ -174,23 +177,37 @@ const scenarios = [
         ))}
       </div>
     </section>
+    <section class="block" id="faq">
+      <div class="sec-head">
+        <h2><span class="dot">●</span> <span class="t-zh">常见问题 <span class="en-sub">FAQ</span></span><span class="t-en">FAQ</span></h2>
+        <p><span class="t-zh">第一次来？先看这几个问题。</span><span class="t-en">New here? Start with these.</span></p>
+      </div>
+      <div class="faq-list" data-single-open>
+        <details>
+          <summary><span class="t-zh">这个站是做什么的？</span><span class="t-en">What is this site for?</span></summary>
+          <p class="faq-a"><span class="t-zh">当你跟 AI 编程助手"说不清想要什么"时，来这里查：每个技巧都有中文名、英文术语、实时演示和可直接复制的 prompt，复制发给 AI，一次做对。</span><span class="t-en">When you can't quite describe what you want to your AI coding assistant, look it up here: every technique has a Chinese name, the exact English term, a live demo and a copy-ready prompt — paste it to the AI and get it right the first time.</span></p>
+        </details>
+        <details>
+          <summary><span class="t-zh">搜索和筛选怎么用？</span><span class="t-en">How do search and filters work?</span></summary>
+          <p class="faq-a"><span class="t-zh">顶部搜索框按名称、别名和描述实时过滤；分类胶囊按类别筛选；★ 只看你的收藏。吸顶导航里的搜索框随时可用。</span><span class="t-en">The search box filters live by name, alias and description; category pills filter by category; ★ shows only your favorites. The search box in the sticky nav is always at hand.</span></p>
+        </details>
+        <details>
+          <summary><span class="t-zh">★ 收藏存在哪里？</span><span class="t-en">Where are favorites stored?</span></summary>
+          <p class="faq-a"><span class="t-zh">只存在你浏览器的 localStorage 里，不会上传到服务器。换浏览器或清除缓存后收藏会丢失。</span><span class="t-en">Only in your browser's localStorage — nothing is uploaded to any server. Switching browsers or clearing site data will lose them.</span></p>
+        </details>
+        <details>
+          <summary><span class="t-zh">Follow-ups 追改话术怎么用？</span><span class="t-en">How do I use the follow-up phrases?</span></summary>
+          <p class="faq-a"><span class="t-zh">第一版出来后，把对应的英文话术复制给 AI 编程助手，逐轮追改，直到满意为止。</span><span class="t-en">After the first draft, copy the matching English phrase to your AI coding assistant and iterate round by round until you're happy.</span></p>
+        </details>
+        <details>
+          <summary><span class="t-zh">深色模式和语言偏好存在哪里？</span><span class="t-en">Where are theme and language preferences saved?</span></summary>
+          <p class="faq-a"><span class="t-zh">都存在浏览器 localStorage 里。深色模式默认跟随你的系统设置，也可以点右上角的按钮手动切换。</span><span class="t-en">Both live in your browser's localStorage. Dark mode follows your system setting by default, and you can toggle it manually with the button in the top-right corner.</span></p>
+        </details>
+      </div>
+    </section>
   </main>
 
-  <footer class="site">
-    <div class="wrap footer-grid">
-      <div>
-        <span class="footer-brand">KNOWHY · 新知无尽</span>
-        <span class="footer-sub">knowhy.net 旗下站点 · design.knowhy.net</span>
-      </div>
-      <nav class="footer-links">
-        <a href="https://lab.knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.tutorials">教程 ↗</a>
-        <a href="https://news.knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.news">快讯 ↗</a>
-        <a href="https://knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.main">主站 ↗</a>
-        <a href="/resources/" data-i18n="nav.resources">资源导航</a>
-        <a href="#scenarios" data-i18n="catnav.scenarios">场景包</a>
-      </nav>
-    </div>
-  </footer>
+  <Footer />
 
   <div class="modal-backdrop" id="techmodal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true">
@@ -232,5 +249,5 @@ const scenarios = [
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
   <script id="fudata" type="application/json" set:html={JSON.stringify(followups.map((f) => f.en))} />
   <script id="scndata" type="application/json" set:html={JSON.stringify(scenarios.map((s) => ({ id: s.id, steps: s.steps.map(([tid]) => tid) })))} />
-  <script is:inline src="/demos.js?v=7" defer></script>
+  <script is:inline src="/demos.js?v=8" defer></script>
 </Layout>
