@@ -82,13 +82,28 @@ const scenarios = [
       <p class="sub" data-i18n="hero.sub">用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。</p>
       <div class="searchbox">
         <input id="q" type="search" data-i18n-ph="search.ph" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…" autocomplete="off" />
-        <button id="ai-img-btn" class="ai-img-btn" title="上传截图识图"><span class="t-zh">📷</span><span class="t-en">📷</span></button>
-        <input type="file" id="ai-img-input" accept="image/jpeg,image/png,image/webp" hidden />
-        <button id="ai-search-btn" class="ai-search-btn"><span class="t-zh">✨ AI 搜</span><span class="t-en">✨ AI Search</span></button>
       </div>
-      <p class="ai-tip"><span class="t-zh">支持直接 Ctrl+V 粘贴截图</span><span class="t-en">Tip: paste a screenshot with Ctrl+V</span></p>
-      <div id="ai-img-preview" class="ai-img-preview" hidden></div>
       <div id="ai-result" class="ai-result" hidden></div>
+
+      <!-- AI 浮动面板 -->
+      <button id="ai-fab" class="ai-fab" title="AI 助手">✨</button>
+      <div id="ai-panel" class="ai-panel" hidden>
+        <div class="ai-panel-head">
+          <span class="ai-panel-title"><span class="t-zh">✨ AI 助手</span><span class="t-en">✨ AI Assistant</span></span>
+          <button id="ai-panel-close" class="ai-panel-close">✕</button>
+        </div>
+        <div id="ai-panel-body" class="ai-panel-body">
+          <p class="ai-panel-welcome"><span class="t-zh">用大白话描述你想要的效果，或粘贴截图，我来找技巧 + 写 Prompt</span><span class="t-en">Describe the effect you want, or paste a screenshot</span></p>
+        </div>
+        <div id="ai-panel-preview" class="ai-img-preview" hidden></div>
+        <div class="ai-panel-input">
+          <button id="ai-panel-img" class="ai-panel-imgbtn" title="上传截图">📷</button>
+          <input type="file" id="ai-panel-file" accept="image/jpeg,image/png,image/webp" hidden />
+          <input id="ai-panel-q" type="text" />
+          <button id="ai-panel-send" class="ai-panel-send">➤</button>
+        </div>
+        <p class="ai-panel-tip"><span class="t-zh">支持 Ctrl+V 直接粘贴截图</span><span class="t-en">Ctrl+V to paste screenshot</span></p>
+      </div>
       <div class="pills" id="cats">
         <button data-catfilter="all" class="on" data-i18n="pills.all">全部</button>
         <button data-favfilter>★ <span data-i18n="pills.fav">收藏</span></button>
@@ -311,5 +326,5 @@ const scenarios = [
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
   <script id="fudata" type="application/json" set:html={JSON.stringify(followups.map((f) => f.en))} />
   <script id="scndata" type="application/json" set:html={JSON.stringify(scenarios.map((s) => ({ id: s.id, steps: s.steps.map(([tid]) => tid) })))} />
-  <script is:inline src="/demos.js?v=17" defer></script>
+  <script is:inline src="/demos.js?v=18" defer></script>
 </Layout>
