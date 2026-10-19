@@ -272,4 +272,56 @@ export const demos: Record<string, string> = {
   fontpairing: `<div class="dm-fpair"><h4>Design Systems</h4><p>一套为屏幕而生的字体搭配：标题抓眼，正文耐读，x 高接近，气质不打架。</p></div>`,
 
   varfont: `<div class="dm-center" data-demo="varfont"><div class="dm-varf">字重滑杆 · Aa</div><input type="range" min="200" max="900" value="400" class="dm-varfr" style="width:180px"></div>`,
+
+  typescale: `<div class="dm-typescale">
+    <div style="font-size:12px">12 · caption 说明文字</div>
+    <div style="font-size:14px">14 · small 小字</div>
+    <div style="font-size:16px">16 · body 正文</div>
+    <div style="font-size:20px">20 · h4 小标题</div>
+    <div style="font-size:24px">24 · h3 中标题</div>
+    <div style="font-size:32px">32 · h2 大标题</div>
+    <div class="dm-hint">1.25 倍率字阶</div>
+  </div>`,
+
+  lineheight: `<div class="dm-lineheight">
+    <div class="dm-lh-tight"><b>行高 1.2（太挤）</b><br>文字挤在一起读着很累眼睛需要不断换行长段落尤其难受。</div>
+    <div class="dm-lh-good"><b>行高 1.7（舒服）</b><br>文字之间有足够的呼吸空间，读起来轻松，眼睛不容易累，长段落也hold得住。</div>
+  </div>`,
+
+  letterspacing: `<div class="dm-letterspacing">
+    <div class="dm-ls-tight">DESIGN SYSTEM</div>
+    <div class="dm-ls-wide">DESIGN SYSTEM</div>
+    <div class="dm-hint">上：0 · 下：0.15em</div>
+  </div>`,
+
+  fontload: `<div class="dm-fontload" data-demo="fontload">
+    <div class="dm-fl-text">先显示系统字体</div>
+    <button class="dm-btn" data-action="fontswap">模拟字体加载</button>
+    <div class="dm-hint">font-display: swap</div>
+  </div>`,
+
+  cjkmixed: `<div class="dm-cjkmixed">
+    <div class="dm-cjk-bad">学习<span>AI</span>设计要掌握<span>Figma</span>和<span>3</span>个技巧</div>
+    <div class="dm-cjk-good">学习 <span>AI</span> 设计要掌握 <span>Figma</span> 和 <span>3</span> 个技巧</div>
+    <div class="dm-hint">上：挤 · 下：半角空格</div>
+  </div>`,
+
+  tabularnums: `<div class="dm-tabular">
+    <div class="dm-tnum-bad"><span>¥1,299</span><span>¥89</span><span>¥12,500</span></div>
+    <div class="dm-tnum-good"><span>¥1,299</span><span>¥89</span><span>¥12,500</span></div>
+    <div class="dm-hint">上：比例数字 · 下：等宽 tabular-nums</div>
+  </div>`,
+
+  fluidtype: `<div class="dm-fluid" data-demo="fluidtype">
+    <div class="dm-fluid-text">流式标题</div>
+    <input type="range" min="200" max="500" value="320" class="dm-fluid-range">
+    <div class="dm-hint">拖滑杆 · clamp() 缩放</div>
+  </div>`,
+
+  textbalance: `<div class="dm-balance">
+    <div class="dm-bal-bad">这是一个很长的标题换行后<br>剩一个词</div>
+    <div class="dm-bal-good">这是一个很长的标题换行后两行尽量均等</div>
+    <div class="dm-hint">上：普通换行 · 下：balance</div>
+  </div>`,
+
 };
