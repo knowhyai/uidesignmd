@@ -82,7 +82,9 @@ const scenarios = [
       <p class="sub" data-i18n="hero.sub">用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。</p>
       <div class="searchbox">
         <input id="q" type="search" data-i18n-ph="search.ph" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…" autocomplete="off" />
+        <button id="ai-search-btn" class="ai-search-btn"><span class="t-zh">✨ AI 搜</span><span class="t-en">✨ AI Search</span></button>
       </div>
+      <div id="ai-result" class="ai-result" hidden></div>
       <div class="pills" id="cats">
         <button data-catfilter="all" class="on" data-i18n="pills.all">全部</button>
         <button data-favfilter>★ <span data-i18n="pills.fav">收藏</span></button>
@@ -97,8 +99,6 @@ const scenarios = [
   <nav class="catnav" aria-label="分类导航">
     <div class="wrap">
       <input id="q2" class="catnav-search" type="search" data-i18n-ph="catnav.search.ph" placeholder="搜索技巧…" autocomplete="off" aria-label="搜索技巧" />
-      <button data-favfilter class="catnav-filter">★ <span data-i18n="pills.fav">收藏</span></button>
-      <button data-gamefilter class="catnav-filter">🎮 <span class="t-zh">游戏特效</span><span class="t-en">Game FX</span></button>
       {categories.map((c) => (
         <a href={`#cat-${c.id}`}><span class="t-zh">{c.name}</span><span class="t-en">{c.en}</span></a>
       ))}
@@ -112,8 +112,11 @@ const scenarios = [
   <main class="wrap">
     <div id="noresult" class="noresult" hidden>
       <div class="noresult-icon">🔍</div>
-      <p class="noresult-text"><span class="t-zh">没找到匹配的技巧，换个说法试试（比如"弹窗""加载""菜单"）。</span><span class="t-en">No matches. Try another phrasing (e.g. "modal", "loading", "menu").</span></p>
-      <button class="btn-copy" id="noresult-clear"><span class="t-zh">清空搜索</span><span class="t-en">Clear search</span></button>
+      <p class="noresult-text"><span class="t-zh">没找到字面匹配的技巧。</span><span class="t-en">No literal matches found.</span></p>
+      <div class="noresult-actions">
+        <button class="ai-search-btn" id="noresult-ai"><span class="t-zh">✨ 让 AI 帮我找并生成 Prompt</span><span class="t-en">✨ Let AI find & generate a prompt</span></button>
+        <button class="btn-copy" id="noresult-clear"><span class="t-zh">清空搜索</span><span class="t-en">Clear search</span></button>
+      </div>
     </div>
     {categories.map((c) => (
       <section class="block" id={`cat-${c.id}`} data-catsection>
@@ -304,5 +307,5 @@ const scenarios = [
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
   <script id="fudata" type="application/json" set:html={JSON.stringify(followups.map((f) => f.en))} />
   <script id="scndata" type="application/json" set:html={JSON.stringify(scenarios.map((s) => ({ id: s.id, steps: s.steps.map(([tid]) => tid) })))} />
-  <script is:inline src="/demos.js?v=13" defer></script>
+  <script is:inline src="/demos.js?v=14" defer></script>
 </Layout>
