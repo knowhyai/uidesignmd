@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { site, categories, learningPath, footer } from "../data/zh";
+import Footer from "../components/Footer.astro";
+import { site, categories, learningPath } from "../data/zh";
 ---
 
 <Layout
@@ -18,6 +19,7 @@ import { site, categories, learningPath, footer } from "../data/zh";
       <nav class="top">
         <a href="/">技巧查询</a>
         <a href="#path">学习顺序</a>
+        <button class="theme-toggle" data-themetoggle title="切换深色模式" aria-pressed="false">🌙</button>
       </nav>
     </div>
   </header>
@@ -74,10 +76,5 @@ import { site, categories, learningPath, footer } from "../data/zh";
     </section>
   </main>
 
-  <footer class="site">
-    <div class="wrap">
-      <span>{footer.brand}</span>
-      <span>{footer.note}</span>
-    </div>
-  </footer>
+  <Footer />
 </Layout>

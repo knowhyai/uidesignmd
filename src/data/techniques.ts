@@ -795,7 +795,7 @@ export const techniques: Technique[] = [
     nameEn: "Icon Style",
     cat: "visual",
     plain: ["图标", "线性图标", "面性图标", "描边", "icon"],
-    desc: "整站图标只用一种风格：线性图标描边统一 1.5px 圆角端点，或全部面性，混用会显乱。",
+    desc: "整站图标只用一种风格：线性图标描边统一 1.5px 圆角端点，或全部用面性图标，混用会显乱。",
     descEn: "Icon style: one style site-wide—linear icons with uniform 1.5px rounded-end strokes, or all filled; mixing looks messy.",
     say: "图标全用线性风格，描边 1.5px 圆角，不要混面性图标。",
     prompt: "Use line-style icons throughout the UI: 1.5px stroke, round caps and joins. Do not mix filled icons with line icons.",

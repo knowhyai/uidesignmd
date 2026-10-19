@@ -574,6 +574,16 @@
     }, 120);
   });
 
+  // ---------- single-open accordions (demo + FAQ): 一次只展开一条 ----------
+  document.addEventListener("toggle", function (e) {
+    var d = e.target;
+    if (d && d.tagName === "DETAILS" && d.open && d.closest("[data-single-open]")) {
+      d.closest("[data-single-open]").querySelectorAll("details[open]").forEach(function (o) {
+        if (o !== d) o.open = false;
+      });
+    }
+  }, true);
+
   // darkmode auto toggle
   document.querySelectorAll('[data-demo="darkmode"]').forEach(function (root) {
     setInterval(function () {
@@ -771,6 +781,7 @@
     "catnav.scenarios": ["场景包", "Scenarios"],
     "catnav.phrases": ["话术", "Phrases"],
     "catnav.resources": ["资源导航 ↗", "Resources ↗"],
+    "catnav.faq": ["常见问题", "FAQ"],
     "noresult": ["没找到匹配的技巧，换个说法试试（比如\"弹窗\"\"加载\"\"菜单\"）。", "No matches. Try another phrasing (e.g. \"modal\", \"loading\", \"menu\")."],
     "fu.copy": ["复制英文", "Copy English"]
   };
@@ -791,6 +802,7 @@
     document.querySelectorAll("[data-fav]").forEach(function (b) {
       b.setAttribute("title", lang === "en" ? "Favorite" : "收藏");
     });
+    if (window.__syncThemeButtons) window.__syncThemeButtons();
     updateFavPill();
   }
   var savedLang = "zh";
