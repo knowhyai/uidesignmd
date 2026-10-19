@@ -1076,11 +1076,12 @@ const { title, description, lang, path } = Astro.props;
   /* AI 入口 pill */
   .pill-ai {
     display: inline-flex; align-items: center; gap: 4px;
-    background: linear-gradient(135deg, #7c5cff, #e85d2a); color: #fff !important;
-    border-radius: 999px; padding: 8px 18px; font-size: 14px;
-    text-decoration: none; border: none; cursor: pointer;
+    background: transparent; color: inherit;
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 18px; font-size: 14px;
+    text-decoration: none; cursor: pointer;
   }
-  .pill-ai:hover { transform: translateY(-1px); box-shadow: 0 2px 12px rgba(124,92,255,.35); }
+  .pill-ai:hover { border-color: #e85d2a; color: #e85d2a; }
   /* ===== 极简 AI 卡片 ===== */
   .ai-card.ai-slim { padding: 12px 16px; }
   .ai-card.ai-slim .ai-card-head { margin-bottom: 0; }
