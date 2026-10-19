@@ -171,6 +171,36 @@
     });
   });
 
+  /* ===== Scroll-spy：滚动到哪个分类，顶部 pill 高亮 ===== */
+  (function initScrollSpy() {
+    var sections = document.querySelectorAll("[data-catsection]");
+    if (!sections.length || !("IntersectionObserver" in window)) return;
+
+    var spyActive = true; // 点击 pill 跳转时短暂禁用，避免闪烁
+    pills.forEach(function (p) {
+      p.addEventListener("click", function () {
+        spyActive = false;
+        setTimeout(function () { spyActive = true; }, 800);
+      });
+    });
+
+    var observer = new IntersectionObserver(function (entries) {
+      if (!spyActive) return;
+      // 只在"全部"模式下启用 scroll-spy（筛选/搜索时不干扰）
+      if (activeCat !== "all") return;
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          var cat = en.target.getAttribute("data-catsection");
+          pills.forEach(function (p) {
+            p.classList.toggle("on", p.getAttribute("data-catfilter") === cat);
+          });
+        }
+      });
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+
+    sections.forEach(function (sec) { observer.observe(sec); });
+  })();
+
 
   // ---------- 演示交互 ----------
   document.addEventListener("click", function (e) {
