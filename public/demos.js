@@ -950,4 +950,112 @@
     }
     applyFilter();
   });
+
+  // ---------- 新增 demos：动效词典 / 运镜 / 构图 / 字体 ----------
+
+  // 通用重播：重置 demo-box 的 innerHTML，重启 CSS 动画
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest('[data-action="replay"]');
+    if (!el) return;
+    var box = el.closest(".demo-box");
+    if (!box) return;
+    box.innerHTML = box.innerHTML;
+    initNewDemos(box);
+  });
+
+  // 乱码解码
+  var SCRAMBLE_CHARS = "!<>-_\\/[]{}=+*^?#01";
+  function runScramble(el) {
+    var target = el.getAttribute("data-text") || "";
+    var resolved = 0, frame = 0, total = target.length;
+    clearInterval(el._sct);
+    el._sct = setInterval(function () {
+      var out = "";
+      for (var i = 0; i < total; i++) {
+        if (i < resolved || target[i] === " " || target[i] === "·") out += target[i];
+        else out += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+      }
+      el.textContent = out;
+      frame++;
+      if (frame % 3 === 0 && resolved < total) resolved++;
+      if (resolved >= total) { clearInterval(el._sct); el.textContent = target; }
+    }, 40);
+  }
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest('[data-action="scramble-go"]');
+    if (!el) return;
+    var scope = el.closest(".demo-box") || document;
+    var t = scope.querySelector(".dm-scramble");
+    if (t) runScramble(t);
+  });
+
+  function initNewDemos(root) {
+    root = root || document;
+    root.querySelectorAll('[data-demo="scramble"] .dm-scramble').forEach(function (el) {
+      if (!el._sctInit) { el._sctInit = true; runScramble(el); }
+    });
+    root.querySelectorAll('[data-demo="magbtn"]').forEach(function (zone) {
+      if (zone._magInit) return; zone._magInit = true;
+      var btn = zone.querySelector(".dm-mag");
+      zone.addEventListener("pointermove", function (ev) {
+        var b = btn.getBoundingClientRect();
+        var dx = ev.clientX - (b.left + b.width / 2), dy = ev.clientY - (b.top + b.height / 2);
+        var dist = Math.sqrt(dx * dx + dy * dy), pull = Math.max(0, 1 - dist / 90);
+        btn.style.transform = "translate(" + (dx * 0.25 * pull).toFixed(1) + "px," + (dy * 0.25 * pull).toFixed(1) + "px)";
+      });
+      zone.addEventListener("pointerleave", function () { btn.style.transform = ""; });
+    });
+    root.querySelectorAll('[data-demo="cursorfollow"]').forEach(function (zone) {
+      if (zone._curInit) return; zone._curInit = true;
+      var dot = zone.querySelector(".dm-curd");
+      zone.addEventListener("pointermove", function (ev) {
+        var r = zone.getBoundingClientRect();
+        dot.style.left = (ev.clientX - r.left) + "px";
+        dot.style.top = (ev.clientY - r.top) + "px";
+      });
+      zone.querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("pointerenter", function () { dot.classList.add("big"); });
+        b.addEventListener("pointerleave", function () { dot.classList.remove("big"); });
+      });
+    });
+    root.querySelectorAll('[data-demo="tiltcard"]').forEach(function (card) {
+      if (card._tiltInit) return; card._tiltInit = true;
+      card.addEventListener("pointermove", function (ev) {
+        var r = card.getBoundingClientRect();
+        var px = (ev.clientX - r.left) / r.width - 0.5, py = (ev.clientY - r.top) / r.height - 0.5;
+        card.style.transform = "perspective(500px) rotateY(" + (px * 16).toFixed(1) + "deg) rotateX(" + (-py * 16).toFixed(1) + "deg)";
+      });
+      card.addEventListener("pointerleave", function () { card.style.transform = ""; });
+    });
+    root.querySelectorAll('[data-demo="spotlight"]').forEach(function (sp) {
+      if (sp._spotInit) return; sp._spotInit = true;
+      sp.addEventListener("pointermove", function (ev) {
+        var r = sp.getBoundingClientRect();
+        sp.style.setProperty("--mx", ((ev.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+        sp.style.setProperty("--my", ((ev.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+      });
+    });
+    root.querySelectorAll('[data-demo="scrollzoom"]').forEach(function (box) {
+      if (box._szInit) return; box._szInit = true;
+      var inner = box.querySelector(".dm-sz");
+      box.addEventListener("scroll", function () {
+        var p = Math.min(1, box.scrollTop / 160);
+        inner.style.transform = "scale(" + (1 + p * 0.15).toFixed(3) + ")";
+      });
+    });
+    root.querySelectorAll('[data-demo="varfont"]').forEach(function (wrap) {
+      if (wrap._vfInit) return; wrap._vfInit = true;
+      var t = wrap.querySelector(".dm-varf"), r = wrap.querySelector(".dm-varfr");
+      r.addEventListener("input", function () { t.style.fontWeight = r.value; });
+    });
+    root.querySelectorAll("[data-rm]").forEach(function (cb) {
+      if (cb._rmInit) return; cb._rmInit = true;
+      cb.addEventListener("change", function () {
+        var scope = cb.closest("[data-demo]") || document;
+        var b = scope.querySelector(".dm-rmbox");
+        if (b) b.classList.toggle("off", cb.checked);
+      });
+    });
+  }
+  initNewDemos(document);
 })();

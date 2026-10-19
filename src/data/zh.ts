@@ -1,5 +1,5 @@
 // Vibe Coding 设计学习资源 · 中文数据
-// 整理时间：2026-10-17，共 21 个资源，5 大类
+// 整理时间：2026-10-17，共 29 个资源，5 大类
 
 export interface Resource {
   name: string;
@@ -18,7 +18,7 @@ export interface Category {
 export const site = {
   title: "Vibe Coding 设计学习资源",
   subtitle: "说清想要什么，AI 才能一次做对",
-  meta: "整理时间：2026-10-17 · 共 21 个资源 · 5 大类",
+  meta: "整理时间：2026-10-17 · 共 29 个资源 · 5 大类",
   nav: ["术语词典", "系统教程", "灵感库", "组件模板", "前端教程", "学习顺序"],
 };
 
@@ -40,6 +40,30 @@ export const categories: Category[] = [
         url: "https://www.chensibo.cn/glossary.html",
         desc: "中文 26 条术语，教你把“鼠标放上去有个小提示”说成“给按钮加 Tooltip”。另有需求四要素方法论，适合第一次用 AI 做东西的人。",
         tags: ["中文", "免费", "方法论"],
+      },
+      {
+        name: "easings.net",
+        url: "https://easings.net/",
+        desc: "Easing 函数速查站：30 种缓动曲线可视化对照，附每种的 CSS cubic-bezier 值和适用场景，选缓动前先来这里看“手感”。",
+        tags: ["英文", "免费", "开源", "缓动曲线"],
+      },
+      {
+        name: "AI Camera Movements",
+        url: "https://www.aicameramovements.com/",
+        desc: "运镜提示词库：按运镜名搜索或分类筛选，每个运镜配循环预览和可复制 prompt，四段式模板（动作 / 速度 / 构图 / 落点）。",
+        tags: ["英文", "免费", "运镜→Prompt"],
+      },
+      {
+        name: "fontjoy",
+        url: "https://fontjoy.com/",
+        desc: "AI 字体搭配生成器：用深度学习给标题和正文找搭档字体，一键生成多套组合，附搭配原理说明。",
+        tags: ["英文", "免费", "字体搭配"],
+      },
+      {
+        name: "awesome-fonts",
+        url: "https://github.com/brabadu/awesome-fonts",
+        desc: "字体资源策展清单：字体发现与搭配工具、真实案例库、免费可商用英文字体索引，找字体时当目录查。",
+        tags: ["英文", "免费", "开源", "字体索引"],
       },
     ],
   },
@@ -77,6 +101,12 @@ export const categories: Category[] = [
         url: "https://leafyte.medium.com/stop-typing-vague-prompts-how-students-can-get-better-at-vibe-coding-62785a9040dc",
         desc: "专治“提示词太模糊”：一次只改一件事、给窄范围修正指令，并附可直接套用的 prompt 模板（角色 / 目标 / 约束 / 不要做清单 / 验收标准）。",
         tags: ["英文", "免费", "Prompt 模板"],
+      },
+      {
+        name: "motion-design-skill",
+        url: "https://github.com/LottieFiles/motion-design-skill",
+        desc: "给 AI agent 用的动效设计原则 skill：时长、缓动、编排节奏规则化（含迪士尼 12 原则），照着它让 AI 做动效更稳。",
+        tags: ["英文", "免费", "开源", "动效原则"],
       },
     ],
   },
@@ -170,6 +200,24 @@ export const categories: Category[] = [
         url: "https://www.aiposthub.com/vibe-coding-website-ideas/",
         desc: "10 个完整网站创意（热成像风格首页、音频可视化等），每个都带可直接使用的 prompt 和实现小提醒（繁体中文）。",
         tags: ["繁体中文", "免费", "Prompt"],
+      },
+      {
+        name: "animate.css",
+        url: "https://github.com/animate-css/animate.css",
+        desc: "最常用的纯 CSS 动效库：77 个开箱即用的入场 / 退场 / 强调动画，按 7 大类组织，加个类名就能用，另支持减少动态偏好。",
+        tags: ["英文", "免费", "开源", "CSS 动效"],
+      },
+      {
+        name: "SpinKit",
+        url: "https://github.com/tobiasahlin/SpinKit",
+        desc: "纯 CSS loading 动画集合：旋转、脉冲、波浪、骨架感十几种加载样式，复制即用，加载反馈不用再手写。",
+        tags: ["英文", "免费", "开源", "加载动画"],
+      },
+      {
+        name: "apple-bento-grid",
+        url: "https://github.com/hubeiqiao/apple-bento-grid",
+        desc: "Apple 风便当盒布局模板：3 套布局模板与卡片类型分布规则（Hero / Stat / Quote 各放哪、占几格），附设计系统文档。",
+        tags: ["英文", "免费", "开源", "Bento 布局"],
       },
     ],
   },
