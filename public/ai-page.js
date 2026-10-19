@@ -71,27 +71,10 @@
   function renderAiMsg(m) {
     var en = isEn();
     var data = m.data || {};
+    // 文字气泡：reason + prompt
     var div = document.createElement("div");
     div.className = "ai-msg ai-msg-ai";
     var html = '<span class="ai-reason">' + escapeHtml(data.reason || m.content || "") + "</span>";
-    var ids = data.matched_ids || [];
-    if (ids.length) {
-      html += '<div class="ai-tech-cards">';
-      ids.forEach(function (id) {
-        var t = TECHMAP[id];
-        if (!t) return;
-        var label = en ? t.nameEn : t.name;
-        var sub = en ? t.name : t.nameEn;
-        html += '<div class="ai-tech-card">'
-          + "<h4>" + escapeHtml(label) + '<span class="en">' + escapeHtml(sub) + "</span></h4>"
-          + '<div class="ai-demo">' + (t.demoHtml || "") + "</div>"
-          + '<div class="ai-tech-actions">'
-          + '<button class="btn-copy" data-aiprompt="' + escapeHtml(en ? t.prompt : (t.say || t.prompt)).replace(/"/g, "&quot;") + '">' + (en ? "Copy Prompt" : "复制 Prompt") + "</button>"
-          + '<a class="ai-goto" href="/#t-' + id + '">' + (en ? "View in library →" : "去技巧库查看 →") + "</a>"
-          + "</div></div>";
-      });
-      html += "</div>";
-    }
     var prompt = en ? data.custom_prompt_en : (data.custom_prompt_zh || data.custom_prompt_en);
     if (prompt) {
       html += '<div class="ai-prompt-block"><pre>' + escapeHtml(prompt) + "</pre>"
@@ -99,13 +82,40 @@
     }
     div.innerHTML = html;
     msgsEl.appendChild(div);
+    bindCopyButtons(div);
 
-    // 重新初始化动态注入的 demo（demos.js 的行为函数）
-    if (typeof window.KNOWHY_initDemos === "function") {
-      try { window.KNOWHY_initDemos(div); } catch (e) {}
+    // 通栏卡片：直接复用首页完整尺寸 demo，脱离气泡
+    var ids = data.matched_ids || [];
+    if (ids.length) {
+      var grid = document.createElement("div");
+      grid.className = "ai-tech-grid";
+      var cardsHtml = "";
+      ids.forEach(function (id) {
+        var t = TECHMAP[id];
+        if (!t) return;
+        var label = en ? t.nameEn : t.name;
+        var sub = en ? t.name : t.nameEn;
+        cardsHtml += '<article class="card tech ai-full-card" id="ai-' + id + '">'
+          + '<div class="tech-head"><h3 class="tech-title">' + escapeHtml(label) + '</h3>'
+          + '<span class="tech-en">' + escapeHtml(sub) + "</span></div>"
+          + '<div class="demo-box">' + (t.demoHtml || "") + "</div>"
+          + '<div class="ai-tech-actions">'
+          + '<button class="btn-copy" data-aiprompt="' + escapeHtml(en ? t.prompt : (t.say || t.prompt)).replace(/"/g, "&quot;") + '">' + (en ? "Copy Prompt" : "复制 Prompt") + "</button>"
+          + '<a class="ai-goto" href="/#t-' + id + '">' + (en ? "View in library →" : "去技巧库查看 →") + "</a>"
+          + "</div></article>";
+      });
+      grid.innerHTML = cardsHtml;
+      msgsEl.appendChild(grid);
+      if (typeof window.KNOWHY_initDemos === "function") {
+        try { window.KNOWHY_initDemos(grid); } catch (e) {}
+      }
+      bindCopyButtons(grid);
     }
-    // 复制按钮
-    div.querySelectorAll("[data-aiprompt]").forEach(function (b) {
+    scrollBottom();
+  }
+
+  function bindCopyButtons(root) {
+    root.querySelectorAll("[data-aiprompt]").forEach(function (b) {
       b.addEventListener("click", function () {
         if (typeof copyText === "function") copyText(b.getAttribute("data-aiprompt"), b);
         else if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute("data-aiprompt"));
