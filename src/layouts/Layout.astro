@@ -938,6 +938,18 @@ const { title, description, lang, path } = Astro.props;
     border-radius: 6px; text-decoration: none;
   }
   .nav-dropmenu a:hover { background: var(--wash); }
+
+  /* 吸顶导航内的筛选按钮 */
+  .catnav-filter {
+    background: none; border: 1px solid var(--line);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 13px; cursor: pointer; white-space: nowrap;
+    color: var(--ink);
+  }
+  .catnav-filter:hover { border-color: var(--orange); color: var(--orange); }
+  .catnav-filter.on {
+    background: var(--orange); border-color: var(--orange); color: #fff;
+  }
 </style>
   </head>
   <body>
