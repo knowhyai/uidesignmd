@@ -911,6 +911,33 @@ const { title, description, lang, path } = Astro.props;
     background: #fff;
     color: #1a1a1a;
   }
+
+  /* 导航下拉菜单 */
+  .nav-dropdown { position: relative; display: inline-block; }
+  .nav-dropbtn {
+    background: none; border: none; cursor: pointer;
+    font-size: inherit; color: inherit; padding: 0;
+    font-family: inherit;
+  }
+  .nav-dropbtn:hover { color: var(--orange); }
+  .nav-dropmenu {
+    display: none;
+    position: absolute; top: 100%; right: 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-width: 140px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    z-index: 100;
+    padding: 6px;
+  }
+  .nav-dropdown:hover .nav-dropmenu,
+  .nav-dropdown:focus-within .nav-dropmenu { display: block; }
+  .nav-dropmenu a {
+    display: block; padding: 8px 12px;
+    border-radius: 6px; text-decoration: none;
+  }
+  .nav-dropmenu a:hover { background: var(--wash); }
 </style>
   </head>
   <body>
