@@ -59,11 +59,16 @@ const scenarios = [
       </a>
       <nav class="top">
         <a href="#cats" data-i18n="nav.cats">技巧分类</a>
-        <a href="https://lab.knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.tutorials">教程 ↗</a>
-        <a href="https://news.knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.news">快讯 ↗</a>
-        <a href="https://knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.main">主站 ↗</a>
         <a href="/resources/" data-i18n="nav.resources">资源导航</a>
         <a href="/skills/"><span class="t-zh">Skill 空间</span><span class="t-en">Skills</span></a>
+        <div class="nav-dropdown">
+          <button class="nav-dropbtn"><span class="t-zh">旗下站点 ▾</span><span class="t-en">Sites ▾</span></button>
+          <div class="nav-dropmenu">
+            <a href="https://lab.knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.tutorials">教程 ↗</a>
+            <a href="https://news.knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.news">快讯 ↗</a>
+            <a href="https://knowhy.net/" target="_blank" rel="noopener" data-i18n="nav.main">主站 ↗</a>
+          </div>
+        </div>
         <button class="lang-toggle" data-langtoggle title="Switch language">EN</button>
         <button class="theme-toggle" data-themetoggle title="切换深色模式" aria-pressed="false">🌙</button>
       </nav>
