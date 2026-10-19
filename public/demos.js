@@ -11,11 +11,25 @@
       JSON.parse(raw.textContent).forEach(function (t) { TECHDATA[t.id] = t; });
     }
   } catch (err) {}
+  function showToast(msg) {
+    var toast = document.getElementById("global-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "global-toast";
+      toast.className = "global-toast";
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toast.classList.remove("show"); }, 1500);
+  }
   function copyText(text, btn) {
     function done() {
-      var old = btn.textContent;
-      btn.textContent = "已复制 ✓";
-      setTimeout(function () { btn.textContent = old; }, 1600);
+      var old = btn.innerHTML;
+      btn.innerHTML = "已复制 ✓";
+      setTimeout(function () { btn.innerHTML = old; }, 1600);
+      showToast("已复制到剪贴板");
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(done);
@@ -97,7 +111,8 @@
         // direct feedback (don't rely on copyText span wiping)
         var origHTML = specBtn.innerHTML;
         function specDone() {
-          specBtn.textContent = "已复制 ✓";
+          specBtn.innerHTML = "已复制 ✓";
+      showToast("已复制到剪贴板");
           setTimeout(function () { specBtn.innerHTML = origHTML; }, 1600);
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -138,8 +153,15 @@
     });
     if (empty) empty.style.display = shown ? "none" : "";
   }
-  if (q) q.addEventListener("input", function () { if (q2) q2.value = ""; applyFilter(); });
-  if (q2) q2.addEventListener("input", function () { if (q) q.value = ""; applyFilter(); });
+  if (q) q.addEventListener("input", function () { if (q2 && q2.value !== q.value) q2.value = q.value; applyFilter(); });
+  if (q2) q2.addEventListener("input", function () { if (q && q.value !== q2.value) q.value = q2.value; applyFilter(); });
+  var noresultClear = document.getElementById("noresult-clear");
+  if (noresultClear) noresultClear.addEventListener("click", function () {
+    if (q) q.value = "";
+    if (q2) q2.value = "";
+    applyFilter();
+    if (q) q.focus();
+  });
   pills.forEach(function (p) {
     p.addEventListener("click", function () {
       pills.forEach(function (x) { x.classList.remove("on"); });
@@ -938,6 +960,7 @@
   }
 
   var favPill = document.querySelector("[data-favfilter]");
+  var gamePill = document.querySelector("[data-gamefilter]");
   if (favPill) favPill.addEventListener("click", function () {
     favOnly = !favOnly;
     if (favOnly && gamePill) { gameOnly = false; gamePill.classList.remove("on"); }
@@ -946,6 +969,18 @@
     if (!favOnly) {
       var all = document.querySelector('[data-catfilter="all"]');
       if (all) all.classList.add("on");
+      activeCat = "all";
+    }
+    applyFilter();
+  });
+  if (gamePill) gamePill.addEventListener("click", function () {
+    gameOnly = !gameOnly;
+    if (gameOnly && favPill) { favOnly = false; favPill.classList.remove("on"); }
+    gamePill.classList.toggle("on", gameOnly);
+    pills.forEach(function (x) { x.classList.remove("on"); });
+    if (!gameOnly) {
+      var all2 = document.querySelector('[data-catfilter="all"]');
+      if (all2) all2.classList.add("on");
       activeCat = "all";
     }
     applyFilter();
