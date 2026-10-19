@@ -311,5 +311,5 @@ const scenarios = [
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
   <script id="fudata" type="application/json" set:html={JSON.stringify(followups.map((f) => f.en))} />
   <script id="scndata" type="application/json" set:html={JSON.stringify(scenarios.map((s) => ({ id: s.id, steps: s.steps.map(([tid]) => tid) })))} />
-  <script is:inline src="/demos.js?v=16" defer></script>
+  <script is:inline src="/demos.js?v=17" defer></script>
 </Layout>
