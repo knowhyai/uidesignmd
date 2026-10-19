@@ -1282,6 +1282,9 @@
     html += '<div class="ai-card-head"><span class="ai-badge">✨ AI</span>';
     html += '<span class="ai-reason">' + escapeHtml(data.reason || "") + "</span>";
     html += '<button class="ai-clear" id="ai-clear">' + (en ? "Clear" : "清除") + "</button></div>";
+    if (data.visual_analysis) {
+      html += '<p class="ai-visual"><span class="ai-eye">👁</span> ' + escapeHtml(data.visual_analysis) + "</p>";
+    }
 
     if (data.custom_prompt_en) {
       html += '<div class="ai-prompt-block"><b>' + (en ? "Custom prompt (copy to your AI coding assistant):" : "定制 Prompt（复制发给 AI 编程助手）：") + "</b>";
@@ -1387,4 +1390,128 @@
       if (!aiResult.hidden) clearAiMode();
     });
   });
+
+  /* ===== 📷 图片上传 (v2) ===== */
+  var imgBtn = document.getElementById("ai-img-btn");
+  var imgInput = document.getElementById("ai-img-input");
+  var imgPreview = document.getElementById("ai-img-preview");
+  var pendingImage = null; // 待发送的 base64 dataURL
+
+  // WebP 压缩（保留透明通道，避免 JPEG 黑底 bug）
+  function compressImage(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var maxSide = 1024;
+        var w = img.width, h = img.height;
+        if (Math.max(w, h) > maxSide) {
+          var ratio = maxSide / Math.max(w, h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        var canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        // WebP 0.82：支持透明，体积比 JPEG 小 25%
+        var dataUrl = canvas.toDataURL("image/webp", 0.82);
+        cb(dataUrl);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleImageFile(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast(isEn() ? "Image too large (max 5MB)" : "图片太大了（最大 5MB）");
+      return;
+    }
+    compressImage(file, function (dataUrl) {
+      pendingImage = dataUrl;
+      // 显示缩略图预览
+      if (imgPreview) {
+        imgPreview.innerHTML = '<img src="' + dataUrl + '" alt="preview"><button class="ai-img-remove" id="ai-img-remove">✕</button>';
+        imgPreview.hidden = false;
+        var rmBtn = document.getElementById("ai-img-remove");
+        if (rmBtn) rmBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          pendingImage = null;
+          imgPreview.hidden = true;
+          imgPreview.innerHTML = "";
+        });
+      }
+      showToast(isEn() ? "Screenshot ready — hit AI Search" : "截图已就绪，点 ✨ AI 搜 开始分析");
+    });
+  }
+
+  if (imgBtn && imgInput) {
+    imgBtn.addEventListener("click", function () { imgInput.click(); });
+    imgInput.addEventListener("change", function () {
+      if (imgInput.files && imgInput.files[0]) handleImageFile(imgInput.files[0]);
+      imgInput.value = ""; // 允许重复选择同一文件
+    });
+  }
+
+  // Ctrl+V / Cmd+V 直接粘贴截图（90% 用户习惯）
+  window.addEventListener("paste", function (e) {
+    var items = (e.clipboardData && e.clipboardData.items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith("image/")) {
+        e.preventDefault();
+        handleImageFile(items[i].getAsFile());
+        break;
+      }
+    }
+  });
+
+  // 修改 doAiSearch 以支持图片
+  var origDoAiSearch = doAiSearch;
+  doAiSearch = function (query) {
+    query = (query || "").trim();
+    // 允许只传图不打字
+    if (!query && !pendingImage) return;
+
+    var cacheKey = pendingImage
+      ? "img:" + pendingImage.slice(-32) + "|" + query
+      : query;
+    var cached = getCache(cacheKey);
+    if (cached) {
+      renderAiResult(query, cached);
+      return;
+    }
+
+    var en = isEn();
+    aiResult.hidden = false;
+    aiResult.innerHTML = '<div class="ai-card ai-loading"><span class="ai-badge">✨ AI</span> ' + (en ? (pendingImage ? "Analyzing screenshot..." : "Thinking...") : (pendingImage ? "AI 看图中…" : "AI 思考中…")) + "</div>";
+    aiResult.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    var payload = { query: query };
+    if (pendingImage) payload.image = pendingImage;
+
+    fetch("/api/ai-search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.error) {
+          aiResult.innerHTML = '<div class="ai-card ai-error">' + escapeHtml(data.error) + "</div>";
+          return;
+        }
+        if (data.is_valid === false || !data.matched_ids || !data.matched_ids.length) {
+          aiResult.innerHTML = '<div class="ai-card"><span class="ai-badge">✨ AI</span> ' + escapeHtml(data.reason || (en ? "No matches." : "没找到相关的。")) + "</div>";
+          return;
+        }
+        setCache(cacheKey, data);
+        renderAiResult(query, data);
+      })
+      .catch(function () {
+        aiResult.innerHTML = '<div class="ai-card ai-error">' + (en ? "AI is busy, try again later." : "AI 开小差了，稍后再试。") + "</div>";
+      });
+  };
 })();
