@@ -785,7 +785,34 @@ const { title, description, lang, path } = Astro.props;
         .dm-fi, .dm-si, .dm-stg i, .dm-br { opacity: 1 !important; filter: none !important; }
         .dm-lr i { transform: none !important; }
       }
-    </style>
+    
+  /* 字体设计 demos */
+  .dm-typescale { display: flex; flex-direction: column; gap: 4px; }
+  .dm-typescale div { line-height: 1.4; }
+  .dm-lineheight { display: flex; flex-direction: column; gap: 12px; }
+  .dm-lh-tight { line-height: 1.2; font-size: 13px; background: #fef2f2; padding: 8px; border-radius: 6px; }
+  .dm-lh-good { line-height: 1.7; font-size: 13px; background: #f0fdf4; padding: 8px; border-radius: 6px; }
+  .dm-letterspacing { text-align: center; }
+  .dm-ls-tight { font-size: 20px; font-weight: 700; letter-spacing: 0; margin-bottom: 8px; }
+  .dm-ls-wide { font-size: 20px; font-weight: 700; letter-spacing: 0.15em; }
+  .dm-fontload { text-align: center; }
+  .dm-fl-text { font-size: 18px; margin-bottom: 12px; transition: all 0.3s; }
+  .dm-fl-text.swapped { font-family: Georgia, serif; color: #7c3aed; }
+  .dm-cjkmixed { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .dm-cjk-bad span { background: #fef2f2; }
+  .dm-cjk-good span { background: #f0fdf4; }
+  .dm-tabular { display: flex; flex-direction: column; gap: 8px; }
+  .dm-tnum-bad, .dm-tnum-good { display: flex; flex-direction: column; gap: 2px; font-size: 16px; }
+  .dm-tnum-good span { font-variant-numeric: tabular-nums; font-family: monospace; }
+  .dm-fluid { text-align: center; }
+  .dm-fluid-text { font-size: 320%; font-weight: 800; margin-bottom: 12px; transition: font-size 0.2s; }
+  .dm-fluid-range { width: 80%; }
+  .dm-balance { display: flex; flex-direction: column; gap: 12px; }
+  .dm-bal-bad { font-size: 18px; font-weight: 700; max-width: 220px; background: #fef2f2; padding: 8px; border-radius: 6px; }
+  .dm-bal-good { font-size: 18px; font-weight: 700; max-width: 220px; background: #f0fdf4; padding: 8px; border-radius: 6px; text-wrap: balance; }
+  [data-theme="dark"] .dm-lh-tight, [data-theme="dark"] .dm-cjk-bad span, [data-theme="dark"] .dm-bal-bad { background: #3f1d1d; }
+  [data-theme="dark"] .dm-lh-good, [data-theme="dark"] .dm-cjk-good span, [data-theme="dark"] .dm-bal-good { background: #1d3a24; }
+</style>
   </head>
   <body>
     <slot />
