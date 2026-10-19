@@ -206,4 +206,70 @@ export const demos: Record<string, string> = {
   notfound: `<div class="dm-404"><b>404</b><p>页面走丢了</p><button>回首页</button></div>`,
 
   backtop: `<div class="dm-btwrap" data-demo="backtop"><div class="dm-btbox"><div style="height:300px"></div></div><button class="dm-backtop">↑</button></div>`,
+
+  // ===== 新增：动效词典 demos =====
+  fadein: `<div class="dm-center"><div class="dm-anim dm-fi">淡入</div><button class="dm-btn" data-action="replay" style="margin-top:10px">重播</button></div>`,
+
+  slidein: `<div class="dm-center"><div class="dm-anim dm-si">滑入</div><button class="dm-btn" data-action="replay" style="margin-top:10px">重播</button></div>`,
+
+  stagger: `<div class="dm-center"><div class="dm-stg"><i>1</i><i>2</i><i>3</i></div><button class="dm-btn" data-action="replay" style="margin-top:10px">重播</button></div>`,
+
+  blurreveal: `<div class="dm-center"><div class="dm-anim dm-br">由虚到实</div><button class="dm-btn" data-action="replay" style="margin-top:10px">重播</button></div>`,
+
+  linereveal: `<div class="dm-center"><div class="dm-lr"><span><i>第一行标题</i></span><span><i>第二行标题</i></span><span><i>第三行标题</i></span></div><button class="dm-btn" data-action="replay" style="margin-top:10px">重播</button></div>`,
+
+  scramble: `<div class="dm-center"><div class="dm-scramble" data-demo="scramble" data-text="DESIGN·2026">DESIGN·2026</div><button class="dm-btn" data-action="scramble-go" style="margin-top:10px">重播</button></div>`,
+
+  magbtn: `<div class="dm-magzone" data-demo="magbtn"><button class="dm-btn dm-mag">磁吸按钮</button><span class="dm-hint">鼠标移进来试试</span></div>`,
+
+  cursorfollow: `<div class="dm-curzone" data-demo="cursorfollow"><span class="dm-curd"></span><span>把鼠标移进来</span><button class="dm-btn dm-mini">按钮</button></div>`,
+
+  tiltcard: `<div class="dm-center"><div class="dm-tiltc" data-demo="tiltcard"><b>3D 卡片</b><span>鼠标移上来试试</span></div></div>`,
+
+  spotlight: `<div class="dm-spot" data-demo="spotlight"><div class="dm-spot-t">聚光灯下看我</div></div>`,
+
+  easing: `<div class="dm-easewrap"><div class="dm-ease" data-demo="easebars"><div><i class="e-lin"></i><span>linear</span></div><div><i class="e-out"></i><span>ease-out</span></div><div><i class="e-io"></i><span>ease-in-out</span></div><div><i class="e-spr"></i><span>spring</span></div></div><button class="dm-btn" data-action="replay" style="margin-top:8px">重播</button></div>`,
+
+  reducedmotion: `<div class="dm-center" data-demo="rmdemo"><label class="dm-switch"><input type="checkbox" data-rm><span></span></label><span style="font-size:12px;color:#8a94a6">模拟“减少动态”</span><div class="dm-rmbox"></div></div>`,
+
+  hscroll: `<div class="dm-hscroll"><div class="dm-hs-in"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i></div></div>`,
+
+  scrollzoom: `<div class="dm-scrollbox" data-demo="scrollzoom"><div class="dm-sz">滚动我放大</div><div style="height:220px"></div></div>`,
+
+  scrolly: `<div class="dm-scn"><div class="dm-scn-s"><b>1</b><p>文字固定，背景换</p></div><div class="dm-scn-s"><b>2</b><p>滚一段，讲一步</p></div><div class="dm-scn-s"><b>3</b><p>别排太密</p></div></div>`,
+
+  hoverintent: `<div class="dm-hi"><div class="dm-hi-m"><button class="dm-btn dm-mini">即时展开</button><div class="dm-hi-d"><a>菜单一</a><a>菜单二</a></div></div><div class="dm-hi-m hi-delay"><button class="dm-btn dm-mini">意图展开</button><div class="dm-hi-d"><a>菜单一</a><a>菜单二</a></div></div></div>`,
+
+  // ===== 新增：运镜 demos =====
+  camdollyin: `<div class="dm-cam"><div class="dm-cam-vp"><div class="dm-cam-sc cam-push"></div><span class="dm-cam-tag">PUSH IN</span></div><div class="dm-formula"><b>推镜</b> · 慢速 3s · 主体居中 · 停在特写</div></div>`,
+
+  campullout: `<div class="dm-cam"><div class="dm-cam-vp"><div class="dm-cam-sc cam-pull"></div><span class="dm-cam-tag">PULL OUT</span></div><div class="dm-formula"><b>拉镜</b> · 3s · 主体居中缩小 · 揭示全景</div></div>`,
+
+  campan: `<div class="dm-cam"><div class="dm-cam-vp"><div class="dm-cam-sc cam-pan"></div><span class="dm-cam-tag">PAN</span></div><div class="dm-formula"><b>摇镜</b> · 匀速 4s · 地平线放平 · 停在远端主体</div></div>`,
+
+  camorbit: `<div class="dm-cam"><div class="dm-cam-vp"><div class="dm-cam-sc cam-orbit"></div><span class="dm-cam-tag">ORBIT</span></div><div class="dm-formula"><b>环绕</b> · 慢速 6s · 主体居中 · 回到起始角度</div></div>`,
+
+  camfpv: `<div class="dm-cam"><div class="dm-cam-vp"><div class="dm-cam-sc cam-fpv"></div><span class="dm-cam-tag">FPV</span></div><div class="dm-formula"><b>穿越</b> · 一镜到底 · 1 米高度 · 停在主展品前</div></div>`,
+
+  camdollyzoom: `<div class="dm-cam"><div class="dm-cam-vp"><div class="dm-cam-sc cam-dzoom"></div><span class="dm-cam-tag">DOLLY ZOOM</span></div><div class="dm-formula"><b>希区柯克</b> · 一次 2s · 主体锁定 · 背景压缩后释放</div></div>`,
+
+  // ===== 新增：构图 demos =====
+  brokengrid: `<div class="dm-bgrid"><i></i><i></i><i class="brk">破格</i><i></i><i></i><i></i></div>`,
+
+  triptych: `<div class="dm-trip"><div class="dm-trip-row"><i>过去</i><i>现在</i><i>未来</i></div><b>主标题横跨三格</b></div>`,
+
+  trihier: `<div class="dm-trih"><div class="dm-tri-apex">顶点·强调</div><div class="dm-tri-base"><span>信息</span><span>信息</span><span>信息</span></div></div>`,
+
+  focalpoint: `<div class="dm-focal"><i></i><b>PAUSE</b><span>80% 留白 · 一个焦点</span></div>`,
+
+  // ===== 新增：字体 demos =====
+  fontperson: `<div class="dm-fper"><p class="fp-s">Aa 高级 · 衬线</p><p class="fp-g">Aa 高级 · 无衬线</p><p class="fp-m">Aa 高级 · 手写</p></div>`,
+
+  didotserif: `<div class="dm-didot">Vogue</div>`,
+
+  grotesquesans: `<div class="dm-grot">BOLD STATEMENT</div>`,
+
+  fontpairing: `<div class="dm-fpair"><h4>Design Systems</h4><p>一套为屏幕而生的字体搭配：标题抓眼，正文耐读，x 高接近，气质不打架。</p></div>`,
+
+  varfont: `<div class="dm-center" data-demo="varfont"><div class="dm-varf">字重滑杆 · Aa</div><input type="range" min="200" max="900" value="400" class="dm-varfr" style="width:180px"></div>`,
 };
