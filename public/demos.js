@@ -989,6 +989,18 @@
     if (t) runScramble(t);
   });
 
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest('[data-action="fontswap"]');
+    if (!el) return;
+    var scope = el.closest(".demo-box") || document;
+    var t = scope.querySelector('[data-demo="fontload"] .dm-fl-text');
+    if (t) {
+      t.classList.toggle("swapped");
+      t.textContent = t.classList.contains("swapped") ? "已换成 WebFont（模拟）" : "先显示系统字体";
+      el.textContent = t.classList.contains("swapped") ? "恢复" : "模拟字体加载";
+    }
+  });
+
   function initNewDemos(root) {
     root = root || document;
     root.querySelectorAll('[data-demo="scramble"] .dm-scramble').forEach(function (el) {
@@ -1004,6 +1016,16 @@
         btn.style.transform = "translate(" + (dx * 0.25 * pull).toFixed(1) + "px," + (dy * 0.25 * pull).toFixed(1) + "px)";
       });
       zone.addEventListener("pointerleave", function () { btn.style.transform = ""; });
+    });
+    root.querySelectorAll('[data-demo="fluidtype"]').forEach(function (zone) {
+      if (zone._flInit) return; zone._flInit = true;
+      var txt = zone.querySelector(".dm-fluid-text");
+      var range = zone.querySelector(".dm-fluid-range");
+      if (txt && range) {
+        range.addEventListener("input", function () {
+          txt.style.fontSize = range.value + "%";
+        });
+      }
     });
     root.querySelectorAll('[data-demo="cursorfollow"]').forEach(function (zone) {
       if (zone._curInit) return; zone._curInit = true;
