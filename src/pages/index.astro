@@ -82,8 +82,12 @@ const scenarios = [
       <p class="sub" data-i18n="hero.sub">用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。</p>
       <div class="searchbox">
         <input id="q" type="search" data-i18n-ph="search.ph" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…" autocomplete="off" />
+        <button id="ai-img-btn" class="ai-img-btn" title="上传截图识图"><span class="t-zh">📷</span><span class="t-en">📷</span></button>
+        <input type="file" id="ai-img-input" accept="image/jpeg,image/png,image/webp" hidden />
         <button id="ai-search-btn" class="ai-search-btn"><span class="t-zh">✨ AI 搜</span><span class="t-en">✨ AI Search</span></button>
       </div>
+      <p class="ai-tip"><span class="t-zh">支持直接 Ctrl+V 粘贴截图</span><span class="t-en">Tip: paste a screenshot with Ctrl+V</span></p>
+      <div id="ai-img-preview" class="ai-img-preview" hidden></div>
       <div id="ai-result" class="ai-result" hidden></div>
       <div class="pills" id="cats">
         <button data-catfilter="all" class="on" data-i18n="pills.all">全部</button>
@@ -307,5 +311,5 @@ const scenarios = [
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
   <script id="fudata" type="application/json" set:html={JSON.stringify(followups.map((f) => f.en))} />
   <script id="scndata" type="application/json" set:html={JSON.stringify(scenarios.map((s) => ({ id: s.id, steps: s.steps.map(([tid]) => tid) })))} />
-  <script is:inline src="/demos.js?v=14" defer></script>
+  <script is:inline src="/demos.js?v=15" defer></script>
 </Layout>
