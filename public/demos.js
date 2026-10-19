@@ -140,7 +140,7 @@
       var okCat = activeCat === "all" || card.getAttribute("data-cat") === activeCat;
       var okKw = !kw || (card.getAttribute("data-search") || "").toLowerCase().indexOf(kw) !== -1;
       var okFav = !favOnly || card.classList.contains("faved");
-      var okGame = !gameOnly || GAME_IDS.indexOf(card.id.replace("t-", "")) !== -1;
+      var okGame = true; // gamefx 现为正式分类
       var show = okCat && okKw && okFav && okGame;
       card.style.display = show ? "" : "none";
       if (show) shown++;
@@ -255,6 +255,117 @@
       var browser = el.closest('[data-demo="darkmode"]');
       if (browser) browser.classList.toggle("dark");
     }
+
+if (action === "hit") {
+  var stage = scope;
+  var enemy = stage.querySelector(".dm-enemy");
+  var isCrit = Math.random() < 0.3;
+  var dmg = isCrit ? Math.floor(Math.random() * 900 + 500) : Math.floor(Math.random() * 150 + 50);
+  var el = document.createElement("div");
+  el.className = "dm-dmgnum" + (isCrit ? " crit" : "");
+  el.textContent = (isCrit ? "暴击 " : "") + dmg;
+  el.style.left = (30 + Math.random() * 40) + "%";
+  el.style.top = "20%";
+  stage.style.position = "relative";
+  stage.appendChild(el);
+  setTimeout(function () { el.remove(); }, 850);
+  // 敌人抖一下
+  if (enemy) {
+    enemy.style.transform = "translateX(" + (Math.random() * 10 - 5) + "px)";
+    setTimeout(function () { enemy.style.transform = ""; }, 100);
+  }
+}
+if (action === "damage") {
+  var wrap = scope.querySelector(".dm-hpwrap");
+  var hp = scope.querySelector(".dm-hp");
+  var ghost = scope.querySelector(".dm-hpghost");
+  var cur = parseFloat(hp.style.width || "100");
+  var next = Math.max(5, cur - (15 + Math.random() * 20));
+  hp.style.width = next + "%";
+  ghost.style.width = next + "%";
+  if (next < 30) wrap.classList.add("low"); else wrap.classList.remove("low");
+  if (next <= 5) setTimeout(function () { hp.style.width = "100%"; ghost.style.width = "100%"; wrap.classList.remove("low"); }, 1200);
+}
+if (action === "flash") {
+  var t = scope.querySelector(".dm-target");
+  t.classList.add("flashing");
+  setTimeout(function () { t.classList.remove("flashing"); }, 120);
+}
+if (action === "combohit") {
+  var num = scope.querySelector(".dm-combo-num");
+  var c = parseInt(num.textContent) + 1;
+  num.textContent = c;
+  num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop");
+  num.style.fontSize = Math.min(48 + c * 2, 80) + "px";
+  clearTimeout(num._t);
+  num._t = setTimeout(function () { num.textContent = "0"; num.style.fontSize = "48px"; }, 2000);
+}
+if (action === "cast") {
+  var skill = scope.querySelector(".dm-skill");
+  var cd = scope.querySelector(".dm-cd");
+  if (skill.dataset.cooling) return;
+  skill.dataset.cooling = "1";
+  skill.classList.remove("ready");
+  var dur = 3000, start = Date.now();
+  (function tick() {
+    var p = Math.min(1, (Date.now() - start) / dur);
+    cd.style.setProperty("--cd", (p * 100) + "%");
+    if (p < 1) requestAnimationFrame(tick);
+    else { delete skill.dataset.cooling; skill.classList.add("ready"); }
+  })();
+}
+if (action === "gainxp") {
+  var fill = scope.querySelector(".dm-xpfill");
+  var lv = scope.querySelector(".dm-xplv");
+  var wrap = scope.querySelector(".dm-xpwrap");
+  var cur = parseFloat(fill.style.width || "20");
+  var next = cur + 25;
+  if (next >= 100) {
+    fill.style.width = "100%";
+    wrap.classList.add("lvlup");
+    setTimeout(function () {
+      var n = parseInt(lv.textContent.replace(/\D/g, "")) + 1;
+      lv.textContent = "Lv." + n;
+      fill.style.width = "10%";
+      wrap.classList.remove("lvlup");
+    }, 700);
+  } else {
+    fill.style.width = next + "%";
+  }
+}
+if (action === "bossdmg") {
+  var segs = scope.querySelectorAll(".dm-bossseg");
+  var bar = scope.querySelector(".dm-bosshp");
+  var empty = scope.querySelectorAll(".dm-bossseg.empty").length;
+  if (empty >= 3) {
+    segs.forEach(function (s) { s.classList.remove("empty"); });
+    bar.classList.remove("phase2", "phase3");
+    return;
+  }
+  segs[2 - empty].classList.add("empty");
+  var remaining = 3 - (empty + 1);
+  bar.classList.remove("phase2", "phase3");
+  if (remaining === 2) bar.classList.add("phase2");
+  if (remaining === 1) bar.classList.add("phase3");
+  // 震屏
+  var stage = scope;
+  stage.style.animation = "none"; void stage.offsetWidth;
+  stage.style.animation = "dm-shake .4s";
+}
+if (action === "hurt") {
+  var vin = scope.querySelector(".dm-vin");
+  vin.classList.add("show");
+  setTimeout(function () { vin.classList.remove("show"); }, 600);
+}
+if (action === "pickup") {
+  var zone = scope.querySelector(".dm-floatzone");
+  var texts = ["+100 金币", "+50 经验", "获得：铁剑", "任务完成！"];
+  var el = document.createElement("div");
+  el.className = "dm-floattext";
+  el.textContent = texts[Math.floor(Math.random() * texts.length)];
+  zone.appendChild(el);
+  setTimeout(function () { el.remove(); }, 1050);
+}
   });
 
 
@@ -780,7 +891,7 @@
   var FAVKEY = "knowhy-favs";
   var favOnly = false;
   var gameOnly = false;
-  var GAME_IDS = ["particles", "starfield", "screenshake", "dialogue", "countdown", "confetti"];
+  var GAME_IDS = []; // gamefx 现为正式分类，不再需要 filter
   var FOLLOWUPS = [];
   function getFavs() {
     try { return JSON.parse(localStorage.getItem(FAVKEY) || "[]"); } catch (e) { return []; }
@@ -1003,18 +1114,7 @@
     }
     applyFilter();
   });
-  if (gamePill) gamePill.addEventListener("click", function () {
-    gameOnly = !gameOnly;
-    if (gameOnly && favPill) { favOnly = false; favPill.classList.remove("on"); }
-    gamePill.classList.toggle("on", gameOnly);
-    pills.forEach(function (x) { x.classList.remove("on"); });
-    if (!gameOnly) {
-      var all2 = document.querySelector('[data-catfilter="all"]');
-      if (all2) all2.classList.add("on");
-      activeCat = "all";
-    }
-    applyFilter();
-  });
+  // game filter 已移除（gamefx 为正式分类）
 
   // ---------- 新增 demos：动效词典 / 运镜 / 构图 / 字体 ----------
 
