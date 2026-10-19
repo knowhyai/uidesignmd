@@ -265,24 +265,34 @@ export async function onRequestPost(context) {
     return Response.json({ error: "AI 服务繁忙，请稍后再试" }, { status: 502 });
   }
 
-  try {
-    const cleaned = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  function parseAiResult(text) {
+    const cleaned = text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
     const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
     const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
-
     const safeIds = Array.isArray(parsed.matched_ids)
       ? parsed.matched_ids.filter(id => VALID_IDS.has(id)).slice(0, 5)
       : [];
-
-    return Response.json({
+    return {
       is_valid: parsed.is_valid !== false,
       visual_analysis: parsed.visual_analysis || "",
       matched_ids: safeIds,
       reason: parsed.reason || "",
       custom_prompt_zh: parsed.custom_prompt_zh || "",
       custom_prompt_en: parsed.custom_prompt_en || ""
-    });
+    };
+  }
+
+  try {
+    return Response.json(parseAiResult(rawContent));
   } catch {
-    return Response.json({ error: "解析推荐结果失败，请重试" }, { status: 500 });
+    // 模型偶发输出不规范：返回温和的空结果而非 500，前端可正常展示
+    return Response.json({
+      is_valid: true,
+      visual_analysis: "",
+      matched_ids: [],
+      reason: "这次没解析出来，换个说法再试一次吧",
+      custom_prompt_zh: "",
+      custom_prompt_en: ""
+    });
   }
 }
