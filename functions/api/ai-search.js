@@ -17,6 +17,7 @@ toast | Toast 轻提示 | 反馈提示 | 小提示条、已复制、保存成功
 skeleton | Skeleton Screen 骨架屏 | 反馈提示 | 加载占位、灰色块、首屏、占位
 empty | Empty State 空状态 | 反馈提示 | 没数据、暂无订单、引导、插画
 modal | Modal 模态弹窗 | 反馈提示 | 对话框、二次确认、删除确认、遮罩
+popconfirm | Popconfirm 气泡确认 | 反馈提示 | 气泡确认 小确认框 删除确认 悬浮确认
 tooltip | Tooltip 文字提示 | 反馈提示 | 悬停、小标签、图标注释、hover
 loadingbtn | Loading Button 加载按钮 | 反馈提示 | 提交中、转圈、防重复、禁用
 alert | Alert 警告条 | 反馈提示 | 横幅、成功绿、错误红、状态
@@ -129,7 +130,7 @@ smallcaps | Small Caps 小型大写 | 字体设计 | 小大写、首字母大、
 text3d | 3D Text 立体字 | 字体设计 | 3D字、浮雕字、厚重标题
 type-scale | Type Scale 字阶系统 | 字体设计 | 字号大小、标题正文层级、字体尺寸规范`;
 
-const VALID_IDS = new Set(`masonry,bento,sticky,split,responsive,breadcrumb,tabs,pagination,drawer,command,dropdown,popover,toast,skeleton,empty,modal,tooltip,loadingbtn,alert,progress,spinner,screenshake,switch,otp,searchbox,rating,stepper,carousel,accordion,timeline,avatars,badge,pricing,testimonial,statcard,countdown,confetti,infscroll,darkmode,fadeup,typewriter,countup,parallax,hoverlift,dialogue,glass,gtext,neon,glitch,marquee,shimmerbtn,float,blob,particles,starfield,colorscheme,typography,iconstyle,illustration,imagetreat,grain,brand,navbar,card,login,formvalid,steps,footer,notfound,backtop,fade-in,slide-in,stagger,blur-reveal,line-reveal,text-scramble,magnetic-btn,cursor-follow,tilt-card,spotlight,easing,reduced-motion,h-scroll,scroll-zoom,scrollytelling,hover-intent,dolly-in,pull-out,pan-shot,orbit-shot,fpv-shot,dolly-zoom,broken-grid,diptych,tri-hierarchy,focal-point,font-personality,didot-serif,grotesque-sans,font-pairing,variable-font,line-height,letter-spacing,font-loading,cjk-mixed,tabular-nums,fluid-type,text-balance,type-scale,dmgnum,healthbar,hitflash,combo,skillcd,xpbar,bosshp,dmgvin,lootspark,floattext,dropcap,pullquote,textgrad,textstroke,verticaltext,ligature,smallcaps,text3d`.split(","));
+const VALID_IDS = new Set(`masonry,bento,sticky,split,responsive,breadcrumb,tabs,pagination,drawer,command,dropdown,popover,toast,skeleton,empty,modal,tooltip,popconfirm,loadingbtn,alert,progress,spinner,screenshake,switch,otp,searchbox,rating,stepper,carousel,accordion,timeline,avatars,badge,pricing,testimonial,statcard,countdown,confetti,infscroll,darkmode,fadeup,typewriter,countup,parallax,hoverlift,dialogue,glass,gtext,neon,glitch,marquee,shimmerbtn,float,blob,particles,starfield,colorscheme,typography,iconstyle,illustration,imagetreat,grain,brand,navbar,card,login,formvalid,steps,footer,notfound,backtop,fade-in,slide-in,stagger,blur-reveal,line-reveal,text-scramble,magnetic-btn,cursor-follow,tilt-card,spotlight,easing,reduced-motion,h-scroll,scroll-zoom,scrollytelling,hover-intent,dolly-in,pull-out,pan-shot,orbit-shot,fpv-shot,dolly-zoom,broken-grid,diptych,tri-hierarchy,focal-point,font-personality,didot-serif,grotesque-sans,font-pairing,variable-font,line-height,letter-spacing,font-loading,cjk-mixed,tabular-nums,fluid-type,text-balance,type-scale,dmgnum,healthbar,hitflash,combo,skillcd,xpbar,bosshp,dmgvin,lootspark,floattext,dropcap,pullquote,textgrad,textstroke,verticaltext,ligature,smallcaps,text3d`.split(","));
 
 // 内存级轻量限流池（避免消耗 Cloudflare KV 免费写入配额）
 const rateLimitMap = new Map();
