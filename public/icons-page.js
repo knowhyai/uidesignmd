@@ -162,8 +162,8 @@
     }
     if (state.q && state.total > n) {
       s += lang === "en"
-        ? " · capped at " + MAX_RENDER + ", refine your keyword"
-        : " · 最多显示 " + MAX_RENDER + " 个，可换更精确的关键词";
+        ? " · capped at " + SEARCH_LIMIT + ", refine your keyword"
+        : " · 最多显示 " + SEARCH_LIMIT + " 个，可换更精确的关键词";
     }
     return s;
   }
