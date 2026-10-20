@@ -41,6 +41,7 @@ const searchText = (t: (typeof techniques)[number]) =>
       </div>
       <div class="pills" id="cats">
         <button data-catfilter="all" class="on">全部</button>
+        <a href="/ai/" class="pill-ai">✨ AI 设计</a>
         {categories.map((c) => (
           <button data-catfilter={c.id}>{c.name}</button>
         ))}
