@@ -43,7 +43,7 @@ export const demos: Record<string, string> = {
     <div class="dm-mask" data-action="drawer-close"></div>
   </div>`,
 
-  toast: `<div class="dm-center" data-demo="toastbox">
+  toast: `<div class="dm-intrude"><span>打扰程度</span><div class="dm-meter"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div><em>自动消失</em></div><div class="dm-center" data-demo="toastbox">
     <button class="dm-btn" data-action="toast-ok">✓ 成功</button>
     <button class="dm-btn dm-danger" data-action="toast-err">✕ 失败</button>
     <button class="dm-btn dm-ghost" data-action="toast-info">ℹ 提示</button>
@@ -53,11 +53,11 @@ export const demos: Record<string, string> = {
 
   empty: `<div class="dm-empty"><div class="dm-empty-art">∅</div><p>还没有订单</p><button class="dm-btn">去下单</button></div>`,
 
-  modal: `<div class="dm-center" data-demo="modalbox">
+  modal: `<div class="dm-intrude"><span>打扰程度</span><div class="dm-meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><em>锁死页面</em></div><div class="dm-center" data-demo="modalbox">
     <button class="dm-btn dm-danger" data-action="modal-open">删除</button>
     <div class="dm-modal"><div class="dm-modal-card"><b>确认删除？</b><p>删除后无法恢复。</p><div><button class="dm-btn" data-action="modal-close">取消</button> <button class="dm-btn dm-danger" data-action="modal-close">确认删除</button></div></div></div>
   </div>`,
-  popconfirm: `<div class="dm-center" data-demo="popbox">
+  popconfirm: `<div class="dm-intrude"><span>打扰程度</span><div class="dm-meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></div><em>需点确认</em></div><div class="dm-center" data-demo="popbox">
     <div class="dm-popwrap">
       <button class="dm-btn dm-danger" data-action="pop-toggle">删除</button>
       <div class="dm-pop">
@@ -70,7 +70,7 @@ export const demos: Record<string, string> = {
     </div>
   </div><p class="dm-hint">点击删除体验气泡确认</p>`,
 
-  tooltip: `<div class="dm-tipgrid">
+  tooltip: `<div class="dm-intrude"><span>打扰程度</span><div class="dm-meter"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><em>悬停即现</em></div><div class="dm-tipgrid">
     <button class="dm-btn dm-tip" data-tip="顶部提示" data-pos="top">↑ 上</button>
     <button class="dm-btn dm-tip" data-tip="底部提示" data-pos="bottom">↓ 下</button>
     <button class="dm-btn dm-tip" data-tip="左侧提示" data-pos="left">← 左</button>
@@ -155,7 +155,7 @@ export const demos: Record<string, string> = {
 
   blob: `<div class="dm-center"><div class="dm-blob"></div></div>`,
 
-  alert: `<div class="dm-alerts">
+  alert: `<div class="dm-intrude"><span>打扰程度</span><div class="dm-meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div><em>常驻需关</em></div><div class="dm-alerts">
     <div class="dm-alert ok">✓ 保存成功 <button class="dm-alert-x" data-action="alert-close">✕</button></div>
     <div class="dm-alert warn">⚠ 余额不足，请充值 <button class="dm-alert-x" data-action="alert-close">✕</button></div>
     <div class="dm-alert err">✕ 提交失败，请重试 <button class="dm-alert-x" data-action="alert-close">✕</button></div>
