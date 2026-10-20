@@ -245,6 +245,17 @@ const { title, description, lang, path } = Astro.props;
       .dm-tip[data-pos="right"]::after { bottom: auto; top: 50%; left: calc(100% + 8px); transform: translateY(-50%); }
       .dm-tipgrid { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 24px 0 8px; }
       .dm-hint { text-align: center; color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+      .dm-intrude { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+      .dm-intrude span { white-space: nowrap; }
+      .dm-intrude em { font-style: normal; white-space: nowrap; }
+      .dm-meter { display: flex; gap: 3px; }
+      .dm-meter i { width: 22px; height: 6px; border-radius: 3px; background: var(--line); }
+      .dm-meter i.on { background: linear-gradient(90deg, #3fb950, #d29922, #f85149); }
+      .dm-meter i.on:nth-child(1) { background: #3fb950; }
+      .dm-meter i.on:nth-child(2) { background: #a3b83f; }
+      .dm-meter i.on:nth-child(3) { background: #d29922; }
+      .dm-meter i.on:nth-child(4) { background: #e8734a; }
+      .dm-meter i.on:nth-child(5) { background: #f85149; }
       .dm-alert { position: relative; padding-right: 36px; }
       .dm-alert-x { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; opacity: .5; font-size: 14px; color: inherit; }
       .dm-alert-x:hover { opacity: 1; }
