@@ -1,0 +1,158 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Footer from "../../components/Footer.astro";
+
+// 精选图标集：仅文案元数据，图标数据全部运行时来自 Iconify API
+const FEATURED = [
+  { id: "lucide", name: "Lucide", zh: "线性风格 · 社区最活跃的通用图标集", en: "Stroke style · the community's favourite UI set" },
+  { id: "tabler", name: "Tabler", zh: "线性风格 · 覆盖面极广的通用图标", en: "Stroke style · huge general-purpose coverage" },
+  { id: "ph", name: "Phosphor", zh: "线性家族 · 柔和圆润的设计感", en: "Stroke family · soft, rounded character" },
+  { id: "heroicons", name: "Heroicons", zh: "Tailwind 官方出品 · 产品界面标配", en: "By the Tailwind team · product-UI standard" },
+  { id: "simple-icons", name: "Simple Icons", zh: "品牌 logo 合集 · 数千个品牌", en: "Brand logos · thousands of brands" },
+  { id: "mdi", name: "Material", zh: "Google Material 风格 · 填充体系", en: "Google Material style · filled system" },
+];
+---
+
+<Layout
+  title="图标库 · KNOWHY"
+  description="聚合 Iconify 的 200+ 开源图标集、20 万+ 图标：关键词搜索、按集浏览，点击即可复制 SVG、下载文件，或复制给 AI 的 prompt。"
+  lang="zh-CN"
+  path="/icons/"
+>
+  <header class="site">
+    <div class="wrap bar">
+      <a class="brand" href="/">
+        <span class="wordmark"><b>KNOW</b><span>HY</span></span>
+        <span class="cn">新知无尽</span>
+      </a>
+      <nav class="top">
+        <a href="/">技巧查询</a>
+        <a href="/resources/">资源导航</a>
+        <a href="/icons/">图标库</a>
+        <button class="lang-toggle" data-langtoggle title="切换语言">EN</button>
+        <button class="theme-toggle" data-themetoggle title="切换深色模式" aria-pressed="false">🌙</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero hero-search">
+    <div class="wrap">
+      <span class="kicker">DESIGN · <span class="t-zh">图标库</span><span class="t-en">Icons</span></span>
+      <h1><span class="t-zh">开源图标库</span><span class="t-en">Open-Source Icon Library</span></h1>
+      <p class="sub">
+        <span class="t-zh">聚合 Iconify 的 200+ 开源图标集、20 万+ 图标。搜索或按集浏览，点击图标即可复制 SVG、下载文件，或复制给 AI 的 prompt。</span>
+        <span class="t-en">200+ open-source icon sets and 200,000+ icons via Iconify. Search or browse by set, then copy the SVG, download the file, or grab an AI prompt.</span>
+      </p>
+      <div class="searchbox">
+        <input id="icon-q" type="search" placeholder="搜索图标，如 arrow / user / heart…" autocomplete="off" />
+      </div>
+      <div class="pills" id="icon-sets">
+        <button data-iconset="featured" class="on"><span class="t-zh">精选</span><span class="t-en">Featured</span></button>
+        {FEATURED.map((s) => <button data-iconset={s.id}>{s.name}</button>)}
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div id="icons-status" class="icons-status" hidden></div>
+
+    <div id="icons-idle" class="icons-idle">
+      <p class="icons-idle-hint">
+        <span class="t-zh">选择一个精选图标集开始浏览，或在上方搜索关键词。</span>
+        <span class="t-en">Pick a featured set to browse, or search above.</span>
+      </p>
+      <div class="icons-setgrid">
+        {FEATURED.map((s) => (
+          <button class="icon-setcard" data-iconset={s.id} type="button">
+            <b>{s.name}</b>
+            <span class="t-zh">{s.zh}</span>
+            <span class="t-en">{s.en}</span>
+            <em><span class="t-zh">浏览 →</span><span class="t-en">Browse →</span></em>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div id="icons-grid" class="icon-grid" hidden></div>
+
+    <div id="icons-empty" class="noresult" hidden>
+      <div class="noresult-icon">🔸</div>
+      <div class="noresult-text">
+        <span class="t-zh">没找到匹配的图标，换个英文关键词试试（图标名都是英文）。</span>
+        <span class="t-en">No icons matched. Try another English keyword — icon names are in English.</span>
+      </div>
+    </div>
+
+    <p class="icons-license">
+      Icons via <a href="https://iconify.design" target="_blank" rel="noopener noreferrer">Iconify</a>
+      · <span class="t-zh">各图标集遵循其开源授权（MIT / CC0 等）</span><span class="t-en">Each icon set follows its own open-source license (MIT / CC0, etc.)</span>
+    </p>
+  </main>
+
+  <Footer />
+
+  <div class="modal-backdrop" id="icon-modal" hidden>
+    <div class="modal-card icon-modal-card" role="dialog" aria-modal="true" aria-labelledby="icon-modal-title">
+      <button class="modal-close" id="icon-modal-close" aria-label="Close">✕</button>
+      <div class="icon-preview" id="icon-modal-preview"></div>
+      <h3 id="icon-modal-title"></h3>
+      <p class="icon-modal-name" id="icon-modal-meta"></p>
+      <div class="icon-actions">
+        <button class="btn-copy" id="icon-act-copy" type="button"><span class="t-zh">复制 SVG 代码</span><span class="t-en">Copy SVG</span></button>
+        <button class="btn-term" id="icon-act-dl" type="button"><span class="t-zh">下载 .svg</span><span class="t-en">Download .svg</span></button>
+        <button class="btn-anim" id="icon-act-prompt" type="button"><span class="t-zh">复制 AI Prompt</span><span class="t-en">Copy AI Prompt</span></button>
+      </div>
+    </div>
+  </div>
+
+  <style is:global>
+    /* ===== 图标库页面（/icons/）：样式令牌全部沿用 Layout 全局变量 ===== */
+    .icons-status { font-size: 13px; color: var(--faint); margin: 26px 0 12px; }
+    .icons-idle { padding: 44px 0 12px; }
+    .icons-idle-hint { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; }
+    .icons-setgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .icon-setcard {
+      text-align: left; background: var(--paper); border: 1px solid var(--line);
+      border-radius: 14px; padding: 18px; cursor: pointer; font: inherit; color: inherit;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .icon-setcard:hover { border-color: #b9c4d4; transform: translateY(-2px); }
+    .icon-setcard b { font-size: 16px; }
+    .icon-setcard span { font-size: 13px; color: var(--muted); }
+    .icon-setcard em { font-style: normal; font-size: 12.5px; color: var(--orange); }
+    .icon-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 10px; margin: 0 0 36px;
+    }
+    .icon-cell {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; min-height: 84px; padding: 10px 6px 8px;
+      background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+      cursor: pointer; font: inherit; color: inherit;
+      transition: border-color 0.15s;
+    }
+    .icon-cell:hover { border-color: var(--orange); }
+    .icon-ph { height: 26px; display: flex; align-items: center; color: var(--ink); }
+    .icon-ph svg { width: 26px; height: 26px; }
+    .icon-ph.bad { color: var(--faint); font-size: 14px; }
+    .icon-name {
+      font-size: 10.5px; color: var(--faint); max-width: 100%;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .icons-license { font-size: 12.5px; color: var(--faint); margin: 4px 0 48px; }
+    .icons-license a { color: var(--muted); }
+    .icons-license a:hover { color: var(--orange); }
+    .icon-modal-card { max-width: 420px; text-align: center; }
+    .icon-preview { height: 76px; display: flex; align-items: center; justify-content: center; color: var(--ink); margin-bottom: 10px; }
+    .icon-preview svg { width: 56px; height: 56px; }
+    .icon-modal-name { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--faint); word-break: break-all; margin: 0; }
+    .icon-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+    @media (max-width: 640px) {
+      .icon-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+      .icons-setgrid { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script is:inline src="/icons-page.js?v=1" defer></script>
+</Layout>
