@@ -1,11 +1,12 @@
-/* 图标库页面（/icons/）客户端逻辑：数据全部运行时来自 Iconify 公共 API（免费、无需 key）
-   约定：首屏不请求任何图标数据，搜索或选择图标集后才加载；单次最多渲染 200 格，进入视口才取 SVG。 */
+/* 图标库 v2：完全自托管。数据来自仓库内 public/icons-data/（scripts/fetch-icons.mjs 生成），
+ * 运行时零第三方请求：进页面只取 index.json（跨集搜索索引），点集或渲染命中项时才懒加载
+ * 对应的 <prefix>.json（同源静态文件）。交互与 v1 一致：300ms 防抖、单页最多 200 个、
+ * IntersectionObserver 懒渲染、弹窗三操作（复制 SVG / 下载 / 复制 AI Prompt）、toast。 */
 (function () {
   "use strict";
 
-  var API = "https://api.iconify.design";
+  var DATA_BASE = "/icons-data/";
   var MAX_RENDER = 200;
-  var SEARCH_LIMIT = 96;
 
   var SETS = {
     lucide: { label: "Lucide", style: "stroke" },
@@ -28,10 +29,11 @@
   };
 
   var state = { q: "", set: "featured", items: [], total: 0, loaded: false, reqId: 0 };
-  var svgCache = {};
-  var inflight = {};
-  var licCache = {}; // prefix -> { title, spdx }（来自 search/collection 响应的 license 字段）
-  var licName = {}; // prefix -> 图标集显示名
+  var indexData = null; // { sets, names }
+  var indexPromise = null;
+  var setCache = {}; // prefix -> icons map
+  var setInflight = {}; // prefix -> Promise
+  var licCache = {}; // prefix -> { title, spdx }
   var io = null;
   var lang = "zh";
   var cur = null; // 弹窗当前图标 { p, n }
@@ -100,51 +102,88 @@
     }
   }
 
-  /* ---------- 数据请求 ---------- */
-  function fetchJSON(url, ok, err) {
-    fetch(url)
-      .then(function (r) {
-        if (!r.ok) throw new Error("http " + r.status);
-        return r.json();
-      })
-      .then(ok, err);
+  /* ---------- 本地数据层：index.json + <prefix>.json（全部同源静态文件） ---------- */
+  function fetchJSON(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    });
+  }
+
+  function ensureIndex() {
+    if (indexData) return Promise.resolve(indexData);
+    if (!indexPromise) {
+      indexPromise = fetchJSON(DATA_BASE + "index.json").then(function (d) {
+        indexData = d;
+        (d.sets || []).forEach(function (s) {
+          if (s.license && s.license.title) licCache[s.prefix] = s.license;
+        });
+        renderSetCounts();
+        return d;
+      });
+    }
+    return indexPromise;
+  }
+
+  function ensureSet(p) {
+    if (setCache[p]) return Promise.resolve(setCache[p]);
+    if (!setInflight[p]) {
+      setInflight[p] = fetchJSON(DATA_BASE + p + ".json")
+        .then(function (d) {
+          setCache[p] = d.icons;
+          if (d.license) licCache[p] = d.license;
+          delete setInflight[p];
+          return d.icons;
+        })
+        .catch(function (e) {
+          delete setInflight[p];
+          throw e;
+        });
+    }
+    return setInflight[p];
+  }
+
+  function setDefaultWH(p) {
+    /* 各集缺省画布，与 @iconify-json 数据一致（Phosphor 是 256） */
+    return p === "ph" ? 256 : 24;
+  }
+
+  function svgOf(p, n) {
+    var icons = setCache[p];
+    var it = icons && icons[n];
+    if (!it) return null;
+    var w = it.width || setDefaultWH(p);
+    var h = it.height || setDefaultWH(p);
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + " " + h + '" width="' + w + '" height="' + h + '">' + it.body + "</svg>";
   }
 
   function fetchSvg(p, n) {
-    var key = p + ":" + n;
-    if (svgCache[key]) return Promise.resolve(svgCache[key]);
-    if (inflight[key]) return inflight[key];
-    inflight[key] = fetch(API + "/" + p + "/" + n + ".svg?height=24")
-      .then(function (r) {
-        if (!r.ok) throw new Error("http " + r.status);
-        return r.text();
-      })
-      .then(function (svg) {
-        svgCache[key] = svg;
-        delete inflight[key];
-        return svg;
-      })
-      .catch(function (e) {
-        delete inflight[key];
-        throw e;
-      });
-    return inflight[key];
-  }
-
-  /* search 响应里的 collections 元数据：顺带 harvest 图标集名称与 license */
-  function harvest(d) {
-    var cols = d && d.collections;
-    if (!cols) return;
-    Object.keys(cols).forEach(function (p) {
-      var c = cols[p] || {};
-      if (c.name && !licName[p]) licName[p] = c.name;
-      if (c.license && typeof c.license === "object" && c.license.title) licCache[p] = c.license;
+    return ensureSet(p).then(function () {
+      var svg = svgOf(p, n);
+      if (!svg) throw new Error("missing " + p + ":" + n);
+      return svg;
     });
   }
 
   /* ---------- 渲染 ---------- */
+  function licName(p) {
+    var s = indexData && indexData.sets ? indexData.sets.find(function (x) { return x.prefix === p; }) : null;
+    return s ? s.name : p;
+  }
+
   function setLabel(p) {
-    return SETS[p] ? SETS[p].label : licName[p] || p;
+    return SETS[p] ? SETS[p].label : licName(p);
+  }
+
+  /** 待机态卡片上的真实计数（来自 index.json） */
+  function renderSetCounts() {
+    (indexData.sets || []).forEach(function (s) {
+      var el = document.querySelector('[data-setcount="' + s.prefix + '"]');
+      if (el) {
+        el.textContent = s.count.toLocaleString ? s.count.toLocaleString() : String(s.count);
+        el.hidden = false;
+      }
+    });
   }
 
   function statusText() {
@@ -162,8 +201,8 @@
     }
     if (state.q && state.total > n) {
       s += lang === "en"
-        ? " · capped at " + SEARCH_LIMIT + ", refine your keyword"
-        : " · 最多显示 " + SEARCH_LIMIT + " 个，可换更精确的关键词";
+        ? " · capped at " + MAX_RENDER + ", refine your keyword"
+        : " · 最多显示 " + MAX_RENDER + " 个，可换更精确的关键词";
     }
     return s;
   }
@@ -255,7 +294,31 @@
     emptyEl.hidden = true;
   }
 
-  /* ---------- 加载入口：搜索走 /search，按集浏览走 /collection ---------- */
+  /* ---------- 加载入口：名字匹配在 index.json 上做，渲染时才懒加载对应 <prefix>.json ---------- */
+  function searchIndex(q, onlySet) {
+    var re = null;
+    try { re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); } catch (e) { re = null; }
+    var lower = q.toLowerCase();
+    function hit(name) {
+      if (re) return re.test(name);
+      return name.toLowerCase().indexOf(lower) !== -1;
+    }
+    var prefixes = onlySet ? [onlySet] : Object.keys(indexData.names);
+    var items = [];
+    var total = 0;
+    for (var pi = 0; pi < prefixes.length; pi++) {
+      var p = prefixes[pi];
+      var names = indexData.names[p] || [];
+      for (var ni = 0; ni < names.length; ni++) {
+        if (hit(names[ni])) {
+          total++;
+          if (items.length < MAX_RENDER) items.push({ p: p, n: names[ni] });
+        }
+      }
+    }
+    return { items: items, total: total };
+  }
+
   function load() {
     var q = $q.value.trim();
     state.q = q;
@@ -264,57 +327,27 @@
     emptyEl.hidden = true;
     grid.hidden = false;
 
-    if (q) {
-      var url = API + "/search?limit=" + SEARCH_LIMIT + "&query=" + encodeURIComponent(q);
-      if (state.set !== "featured") url += "&prefixes=" + encodeURIComponent(state.set);
-      setStatus(t("searching"));
-      fetchJSON(url, function (d) {
-        if (rid !== state.reqId) return;
-        harvest(d);
-        var icons = (d && d.icons) || [];
-        var items = icons.map(function (s) {
-          var i = s.indexOf(":");
-          return { p: s.slice(0, i), n: s.slice(i + 1) };
-        });
-        applyItems(items, (d && d.total) || items.length);
-      }, function () {
-        if (rid !== state.reqId) return;
-        state.loaded = false;
-        grid.hidden = true;
-        setStatus(t("loadFail"));
-      });
-    } else if (state.set !== "featured") {
-      setStatus(t("loading"));
-      fetchJSON(API + "/collection?prefix=" + encodeURIComponent(state.set), function (d) {
-        if (rid !== state.reqId) return;
-        if (d) {
-          if (d.title && !licName[d.prefix || state.set]) licName[d.prefix || state.set] = d.title;
-          if (d.license && typeof d.license === "object" && d.license.title) licCache[state.set] = d.license;
-        }
-        var names = [];
-        var unc = (d && d.uncategorized) || [];
-        for (var i = 0; i < unc.length; i++) names.push(unc[i]);
-        var cats = (d && d.categories) || {};
-        Object.keys(cats).forEach(function (ck) {
-          var arr = cats[ck] || [];
-          for (var j = 0; j < arr.length; j++) {
-            if (names.indexOf(arr[j]) < 0) names.push(arr[j]);
-          }
-        });
-        var items = names.slice(0, MAX_RENDER).map(function (nm) {
-          return { p: state.set, n: nm };
-        });
-        applyItems(items, Math.min((d && d.total) || names.length, names.length));
-      }, function () {
-        if (rid !== state.reqId) return;
-        state.loaded = false;
-        grid.hidden = true;
-        setStatus(t("loadFail"));
-      });
-    } else {
-      /* 精选 + 无关键词：回到首屏待机态，不请求任何图标数据 */
-      showIdle();
-    }
+    ensureIndex().then(function () {
+      if (rid !== state.reqId) return;
+      if (q) {
+        setStatus(t("searching"));
+        var found = searchIndex(q, state.set !== "featured" ? state.set : null);
+        applyItems(found.items, found.total);
+      } else if (state.set !== "featured") {
+        var names = (indexData.names[state.set] || []).slice(0, MAX_RENDER);
+        var meta = indexData.sets.find(function (x) { return x.prefix === state.set; }) || {};
+        var items = names.map(function (nm) { return { p: state.set, n: nm }; });
+        applyItems(items, Math.min(meta.count || names.length, MAX_RENDER));
+      } else {
+        /* 精选 + 无关键词：回到首屏待机态 */
+        showIdle();
+      }
+    }, function () {
+      if (rid !== state.reqId) return;
+      state.loaded = false;
+      grid.hidden = true;
+      setStatus(t("loadFail"));
+    });
   }
 
   function selectSet(id) {
@@ -397,15 +430,13 @@
     var p = cur.p, n = cur.n;
     var set = SETS[p];
     var stylePreset = set ? set.style : null;
+    function buildPrompt(style) {
+      return "Use the " + setLabel(p) + ' "' + n + '" icon (24px, ' + style + " style) in the button.";
+    }
     fetchSvg(p, n).then(function (svg) {
-      var style = stylePreset || detectStyle(svg);
-      var prompt = 'Use the ' + setLabel(p) + ' "' + n + '" icon (24px, ' + style + ' style) in the button.';
-      copyText(prompt, t("copiedPrompt"));
+      copyText(buildPrompt(stylePreset || detectStyle(svg)), t("copiedPrompt"));
     }).catch(function () {
-      /* SVG 拉不到时也允许复制 prompt，风格用预设或默认 stroke */
-      var style = stylePreset || "stroke";
-      var prompt = 'Use the ' + setLabel(p) + ' "' + n + '" icon (24px, ' + style + ' style) in the button.';
-      copyText(prompt, t("copiedPrompt"));
+      copyText(buildPrompt(stylePreset || "stroke"), t("copiedPrompt"));
     });
   });
 
@@ -426,8 +457,9 @@
     applyLang(document.documentElement.dataset.lang === "en" ? "zh" : "en");
   });
 
-  /* 首屏：只应用语言状态，不发任何图标请求 */
+  /* 首屏：只加载同源 index.json（跨集搜索索引用），不点不搜就停在待机态 */
   var saved = "zh";
   try { saved = localStorage.getItem("knowhy-lang") === "en" ? "en" : "zh"; } catch (e) {}
   applyLang(saved);
+  ensureIndex().catch(function () {});
 })();

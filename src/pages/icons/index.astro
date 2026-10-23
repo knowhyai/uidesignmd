@@ -2,7 +2,8 @@
 import Layout from "../../layouts/Layout.astro";
 import Footer from "../../components/Footer.astro";
 
-// 精选图标集：仅文案元数据，图标数据全部运行时来自 Iconify API
+// 精选图标集：仅文案元数据。图标数据由 scripts/fetch-icons.mjs 预生成到 public/icons-data/
+//（随仓库自托管），页面运行时零第三方请求。
 const FEATURED = [
   { id: "lucide", name: "Lucide", zh: "线性风格 · 社区最活跃的通用图标集", en: "Stroke style · the community's favourite UI set" },
   { id: "tabler", name: "Tabler", zh: "线性风格 · 覆盖面极广的通用图标", en: "Stroke style · huge general-purpose coverage" },
@@ -15,7 +16,7 @@ const FEATURED = [
 
 <Layout
   title="图标库 · KNOWHY"
-  description="聚合 Iconify 的 200+ 开源图标集、20 万+ 图标：关键词搜索、按集浏览，点击即可复制 SVG、下载文件，或复制给 AI 的 prompt。"
+  description="精选 Lucide / Tabler / Phosphor / Heroicons / Simple Icons / Material 六大开源图标集，22000+ 图标内置本站：关键词搜索、按集浏览，点击即可复制 SVG、下载文件，或复制给 AI 的 prompt。"
   lang="zh-CN"
   path="/icons/"
 >
@@ -40,8 +41,8 @@ const FEATURED = [
       <span class="kicker">DESIGN · <span class="t-zh">图标库</span><span class="t-en">Icons</span></span>
       <h1><span class="t-zh">开源图标库</span><span class="t-en">Open-Source Icon Library</span></h1>
       <p class="sub">
-        <span class="t-zh">聚合 Iconify 的 200+ 开源图标集、20 万+ 图标。搜索或按集浏览，点击图标即可复制 SVG、下载文件，或复制给 AI 的 prompt。</span>
-        <span class="t-en">200+ open-source icon sets and 200,000+ icons via Iconify. Search or browse by set, then copy the SVG, download the file, or grab an AI prompt.</span>
+        <span class="t-zh">精选 6 大开源图标集、22000+ 图标，数据内置本站、打开即用零外联。搜索或按集浏览，点击图标即可复制 SVG、下载文件，或复制给 AI 的 prompt。</span>
+        <span class="t-en">Six open-source icon sets, 22,000+ icons — self-hosted on this site, zero third-party requests. Search or browse by set, then copy the SVG, download the file, or grab an AI prompt.</span>
       </p>
       <div class="searchbox">
         <input id="icon-q" type="search" placeholder="搜索图标，如 arrow / user / heart…" autocomplete="off" />
@@ -64,7 +65,7 @@ const FEATURED = [
       <div class="icons-setgrid">
         {FEATURED.map((s) => (
           <button class="icon-setcard" data-iconset={s.id} type="button">
-            <b>{s.name}</b>
+            <b>{s.name} <i class="set-count" data-setcount={s.id} hidden></i></b>
             <span class="t-zh">{s.zh}</span>
             <span class="t-en">{s.en}</span>
             <em><span class="t-zh">浏览 →</span><span class="t-en">Browse →</span></em>
@@ -84,8 +85,7 @@ const FEATURED = [
     </div>
 
     <p class="icons-license">
-      Icons via <a href="https://iconify.design" target="_blank" rel="noopener noreferrer">Iconify</a>
-      · <span class="t-zh">各图标集遵循其开源授权（MIT / CC0 等）</span><span class="t-en">Each icon set follows its own open-source license (MIT / CC0, etc.)</span>
+      <span class="t-zh">图标来自 Lucide / Tabler / Phosphor / Heroicons / Simple Icons / MDI 开源图标集，遵循各自开源许可（MIT / ISC / CC0 等）</span><span class="t-en">Icons from the Lucide, Tabler, Phosphor, Heroicons, Simple Icons and MDI open-source sets, each under its own open-source license (MIT / ISC / CC0, etc.)</span>
     </p>
   </main>
 
@@ -143,6 +143,7 @@ const FEATURED = [
     .icons-license { font-size: 12.5px; color: var(--faint); margin: 4px 0 48px; }
     .icons-license a { color: var(--muted); }
     .icons-license a:hover { color: var(--orange); }
+    .set-count { font-style: normal; font-weight: 500; font-size: 11.5px; color: var(--faint); margin-left: 6px; }
     .icon-modal-card { max-width: 420px; text-align: center; }
     .icon-preview { height: 76px; display: flex; align-items: center; justify-content: center; color: var(--ink); margin-bottom: 10px; }
     .icon-preview svg { width: 56px; height: 56px; }
@@ -154,5 +155,5 @@ const FEATURED = [
     }
   </style>
 
-  <script is:inline src="/icons-page.js?v=1" defer></script>
+  <script is:inline src="/icons-page.js?v=2" defer></script>
 </Layout>
