@@ -128,9 +128,35 @@ verticaltext | Vertical Text 竖排文字 | 字体设计 | 竖着的字、从右
 ligature | Ligatures 连字 | 字体设计 | 字母连起来、fi连字、花体连笔
 smallcaps | Small Caps 小型大写 | 字体设计 | 小大写、首字母大、小型 caps
 text3d | 3D Text 立体字 | 字体设计 | 3D字、浮雕字、厚重标题
-type-scale | Type Scale 字阶系统 | 字体设计 | 字号大小、标题正文层级、字体尺寸规范`;
+type-scale | Type Scale 字阶系统 | 字体设计 | 字号大小、标题正文层级、字体尺寸规范
+mg-flat-vector | Flat / Vector MG MG扁平矢量 | 动效 | 扁平动画、矢量动画、企业宣传动画、解释视频、大色块
+mg-cel-boil | Cel Boil Hand-drawn MG逐帧手绘沸腾 | 动效 | 逐帧手绘、线条沸腾、手绘动画、沸腾线条、手作感
+mg-line-art | Line Art Draw-on MG线条生长 | 动效 | 线条动画、一笔画、线条生长、白描、勾线
+mg-isometric | Isometric 2.5D MG等轴2.5D | 动效 | 等轴测、2.5D、等距城市、立体小场景、俯视45度
+mg-3d-render | Soft 3D Render MG 3D渲染系 | 动效 | 3D质感、C4D、Blender、柔软渲染、产品级渲染
+mg-morph | Shape Morph MG形变动画 | 动效 | 形变、变身、图形变换、morphing、一形万象
+mg-sticker | Sticker Explainer MG贴纸科普 | 动效 | 粗描边、贴纸人、科普动画、硬阴影、黑板报
+mg-hud | Cyber HUD / FUI MG赛博HUD | 动效 | 科幻界面、HUD、FUI、瞄准锁定、全息面板
+mg-collage | Collage Cut-out MG拼贴剪贴 | 动效 | 拼贴、剪贴风、撕纸、杂志拼贴、剪纸拼贴
+mg-aurora-glass | Aurora Gradient Glass MG弥散渐变玻璃 | 动效 | 弥散渐变、玻璃拟态、光晕、毛玻璃、梦幻渐变
+mg-bauhaus | Bauhaus Composition MG几何构成 | 动效 | 包豪斯、几何构成、构成主义、红黄蓝、形式主义
+mg-synthwave | 80s Synthwave / VHS MG复古Synthwave | 动效 | 蒸汽波、合成波、80年代、霓虹夜景、VHS质感
+mg-pixel | Pixel Art MG像素风 | 动效 | 像素风、8-bit、像素游戏、马赛克、复古像素
+mg-liquid | Liquid Flow MG液态流动 | 动效 | 液态、流动、水滴、融球、果冻感
+mg-hanazi | Variety-Show Captions MG综艺花字 | 动效 | 综艺花字、花字、字幕特效、弹幕字、9:16竖屏
+film-ink-wash | Ink Wash 水墨晕染 | 动效 | 水墨动画、晕染、水墨风、国风、毛笔
+film-blueprint | Blueprint 工程蓝图 | 动效 | 蓝图、工程图、图纸、标注线、设计稿
+film-risograph | Risograph Riso印刷 | 动效 | riso印刷、孔版印刷、套色错位、双色印刷、zine风
+film-swiss-motion | Swiss Motion 瑞士国际主义动效 | 动效 | 瑞士风格、国际主义、网格排版、helvetica、极简排版动效
+film-paper-popup | Paper Popup Book 立体书弹起 | 动效 | 立体书、弹起、纸雕、翻页、纸质机关
+film-papercut-red | Red Papercut 红色剪纸 | 动效 | 剪纸、红色剪纸、窗花、民间美术、对称剪纸
+film-shadow-puppet | Shadow Puppetry 皮影戏 | 动效 | 皮影、影子戏、剪影动画、皮影戏、光影幕布
+film-whiteboard | Whiteboard Explainer 白板讲解 | 动效 | 白板动画、手绘讲解、马克笔、边画边讲、课程动画
+film-ascii-crt | ASCII / CRT Terminal ASCII终端 | 动效 | ASCII动画、终端风、CRT、绿色代码、命令行美学
+film-dataviz | Data-viz Motion 数据可视化动效 | 动效 | 数据动画、图表动画、柱状图生长、折线绘制、数字滚动
+`;
 
-const VALID_IDS = new Set(`masonry,bento,sticky,split,responsive,breadcrumb,tabs,pagination,drawer,command,dropdown,popover,toast,skeleton,empty,modal,tooltip,popconfirm,loadingbtn,alert,progress,spinner,screenshake,switch,otp,searchbox,rating,stepper,carousel,accordion,timeline,avatars,badge,pricing,testimonial,statcard,countdown,confetti,infscroll,darkmode,fadeup,typewriter,countup,parallax,hoverlift,dialogue,glass,gtext,neon,glitch,marquee,shimmerbtn,float,blob,particles,starfield,colorscheme,typography,iconstyle,illustration,imagetreat,grain,brand,navbar,card,login,formvalid,steps,footer,notfound,backtop,fade-in,slide-in,stagger,blur-reveal,line-reveal,text-scramble,magnetic-btn,cursor-follow,tilt-card,spotlight,easing,reduced-motion,h-scroll,scroll-zoom,scrollytelling,hover-intent,dolly-in,pull-out,pan-shot,orbit-shot,fpv-shot,dolly-zoom,broken-grid,diptych,tri-hierarchy,focal-point,font-personality,didot-serif,grotesque-sans,font-pairing,variable-font,line-height,letter-spacing,font-loading,cjk-mixed,tabular-nums,fluid-type,text-balance,type-scale,dmgnum,healthbar,hitflash,combo,skillcd,xpbar,bosshp,dmgvin,lootspark,floattext,dropcap,pullquote,textgrad,textstroke,verticaltext,ligature,smallcaps,text3d`.split(","));
+const VALID_IDS = new Set(`masonry,bento,sticky,split,responsive,breadcrumb,tabs,pagination,drawer,command,dropdown,popover,toast,skeleton,empty,modal,tooltip,popconfirm,loadingbtn,alert,progress,spinner,screenshake,switch,otp,searchbox,rating,stepper,carousel,accordion,timeline,avatars,badge,pricing,testimonial,statcard,countdown,confetti,infscroll,darkmode,fadeup,typewriter,countup,parallax,hoverlift,dialogue,glass,gtext,neon,glitch,marquee,shimmerbtn,float,blob,particles,starfield,colorscheme,typography,iconstyle,illustration,imagetreat,grain,brand,navbar,card,login,formvalid,steps,footer,notfound,backtop,fade-in,slide-in,stagger,blur-reveal,line-reveal,text-scramble,magnetic-btn,cursor-follow,tilt-card,spotlight,easing,reduced-motion,h-scroll,scroll-zoom,scrollytelling,hover-intent,dolly-in,pull-out,pan-shot,orbit-shot,fpv-shot,dolly-zoom,broken-grid,diptych,tri-hierarchy,focal-point,font-personality,didot-serif,grotesque-sans,font-pairing,variable-font,line-height,letter-spacing,font-loading,cjk-mixed,tabular-nums,fluid-type,text-balance,type-scale,dmgnum,healthbar,hitflash,combo,skillcd,xpbar,bosshp,dmgvin,lootspark,floattext,dropcap,pullquote,textgrad,textstroke,verticaltext,ligature,smallcaps,text3d,mg-flat-vector,mg-cel-boil,mg-line-art,mg-isometric,mg-3d-render,mg-morph,mg-sticker,mg-hud,mg-collage,mg-aurora-glass,mg-bauhaus,mg-synthwave,mg-pixel,mg-liquid,mg-hanazi,film-ink-wash,film-blueprint,film-risograph,film-swiss-motion,film-paper-popup,film-papercut-red,film-shadow-puppet,film-whiteboard,film-ascii-crt,film-dataviz`.split(","));
 
 // 内存级轻量限流池（避免消耗 Cloudflare KV 免费写入配额）
 const rateLimitMap = new Map();

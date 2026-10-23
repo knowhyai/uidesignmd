@@ -438,4 +438,170 @@ export const demos: Record<string, string> = {
       </div>
     </div>
   </div><p class="dm-hint">点击删除体验气泡确认</p>`,
+
+  // ===== MG 风格演示（循环 CSS 动画）=====
+  "mg-flat-vector": `<div class="dm-mgfv">
+    <i class="fv-cloud"></i><i class="fv-dot"></i>
+    <i class="fv-b b1"></i><i class="fv-b b2"></i><i class="fv-b b3"></i>
+    <i class="fv-ground"></i>
+  </div>`,
+
+  "mg-cel-boil": `<div class="dm-mgcel">
+    <i class="cel-fill"></i><i class="cel-line"></i>
+    <span class="cel-face e1"></span><span class="cel-face e2"></span>
+  </div>`,
+
+  "mg-line-art": `<div class="dm-mgline">
+    <svg viewBox="0 0 200 120" fill="none">
+      <path class="la-stroke" d="M20 95 C20 55 45 40 70 48 C85 20 130 16 150 38 C176 42 182 70 168 88 C150 108 40 108 20 95 Z M70 48 C90 60 120 66 168 88" stroke="#1d1b20" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <i class="la-pen"></i>
+  </div>`,
+
+  "mg-isometric": `<div class="dm-mgiso">
+    <i class="iso-b b1"><i class="t"></i><i class="l"></i><i class="r"></i></i>
+    <i class="iso-b b2"><i class="t"></i><i class="l"></i><i class="r"></i></i>
+    <i class="iso-b b3"><i class="t"></i><i class="l"></i><i class="r"></i></i>
+    <i class="iso-ground"></i>
+  </div>`,
+
+  "mg-3d-render": `<div class="dm-mgs3d">
+    <i class="s3d-sphere"></i>
+    <i class="s3d-shadow"></i>
+    <i class="s3d-floor"></i>
+  </div>`,
+
+  "mg-morph": `<div class="dm-mgmorph">
+    <svg viewBox="0 0 120 120">
+      <path fill="#e85d2a">
+        <animate attributeName="d" dur="4.5s" repeatCount="indefinite"
+          values="M60 12 C86 12 104 30 104 58 C104 88 84 108 60 108 C36 108 16 88 16 58 C16 30 34 12 60 12 Z;
+                  M60 10 L110 62 L60 114 L10 62 Z;
+                  M60 20 C95 20 112 44 100 70 C90 96 78 110 60 110 C42 110 24 96 18 70 C10 44 28 20 60 20 Z;
+                  M60 12 C86 12 104 30 104 58 C104 88 84 108 60 108 C36 108 16 88 16 58 C16 30 34 12 60 12 Z" />
+      </path>
+    </svg>
+  </div>`,
+
+  "mg-sticker": `<div class="dm-mgstk">
+    <div class="stk-card"><b>冷知识</b><span>章鱼有 3 颗心脏</span></div>
+    <i class="stk-star">!</i>
+  </div>`,
+
+  "mg-hud": `<div class="dm-mghud">
+    <i class="hud-ring r1"></i><i class="hud-ring r2"></i>
+    <span class="hud-scan"></span>
+    <i class="hud-target"><b></b><b></b><b></b><b></b></i>
+    <span class="hud-readout">TGT_LOCK 98.7%</span>
+  </div>`,
+
+  "mg-collage": `<div class="dm-mgcol">
+    <i class="col-p p1">NO.1</i>
+    <i class="col-p p2"></i>
+    <i class="col-p p3">ZINE</i>
+    <i class="col-tape"></i>
+  </div>`,
+
+  "mg-aurora-glass": `<div class="dm-mgaur">
+    <i class="aur-blob b1"></i><i class="aur-blob b2"></i>
+    <div class="aur-glass"><b>Aurora</b><span>思考，自有光</span></div>
+  </div>`,
+
+  "mg-bauhaus": `<div class="dm-mgbau">
+    <i class="bau-c"></i><i class="bau-t"></i><i class="bau-bar"></i><i class="bau-dot"></i>
+  </div>`,
+
+  "mg-synthwave": `<div class="dm-mgsyn">
+    <i class="syn-sun"></i>
+    <div class="syn-grid"></div>
+    <span class="syn-title">NEON DRIVE</span>
+    <i class="syn-scan"></i>
+  </div>`,
+
+  "mg-pixel": `<div class="dm-mgpx">
+    <div class="px-man"><i class="h"></i><i class="bd"></i><i class="lg l1"></i><i class="lg l2"></i></div>
+    <i class="px-ground"></i>
+    <span class="px-cloud"></span>
+  </div>`,
+
+  "mg-liquid": `<div class="dm-mglq">
+    <i class="lq-drop"></i>
+    <i class="lq-pool"></i>
+    <span class="lq-ripple"></span><span class="lq-ripple r2"></span>
+  </div>`,
+
+  "mg-hanazi": `<div class="dm-mghnz">
+    <i class="hnz-burst"></i>
+    <b class="hnz-word">爆赞</b>
+    <span class="hnz-sub">喵呜日记 EP.07</span>
+  </div>`,
+
+  "film-ink-wash": `<div class="dm-fmink">
+    <i class="ink-m m1"></i><i class="ink-m m2"></i><i class="ink-m m3"></i>
+    <i class="ink-seal"></i>
+  </div>`,
+
+  "film-blueprint": `<div class="dm-fmbp">
+    <svg viewBox="0 0 200 120" fill="none">
+      <rect class="bp-outline" x="55" y="30" width="90" height="60" stroke="#eaf4ff" stroke-width="1.6"/>
+      <path class="bp-dim" d="M55 100 L145 100 M55 96 L55 104 M145 96 L145 104" stroke="#9cc8ff" stroke-width="1"/>
+      <path class="bp-dim2" d="M30 30 L30 90 M26 30 L34 30 M26 90 L34 90" stroke="#9cc8ff" stroke-width="1"/>
+    </svg>
+    <span class="bp-block">KNOWHY · 04</span>
+  </div>`,
+
+  "film-risograph": `<div class="dm-fmriso">
+    <i class="riso-a"></i><i class="riso-b"></i>
+    <b class="riso-word">RISO</b>
+    <i class="riso-grain"></i>
+  </div>`,
+
+  "film-swiss-motion": `<div class="dm-fmswiss">
+    <i class="sw-bar"></i>
+    <b class="sw-type">Gridd</b>
+    <i class="sw-red"></i>
+    <span class="sw-num">01</span>
+  </div>`,
+
+  "film-paper-popup": `<div class="dm-fmpop">
+    <div class="pop-page pl"><i class="pop-fold"></i></div>
+    <div class="pop-page pr"></div>
+    <div class="pop-up"><i class="pu-tab t1"></i><i class="pu-tab t2"></i></div>
+  </div>`,
+
+  "film-papercut-red": `<div class="dm-fmcut">
+    <i class="cut-layer cl1"></i><i class="cut-layer cl2"></i><i class="cut-layer cl3"></i>
+    <i class="cut-core"></i>
+  </div>`,
+
+  "film-shadow-puppet": `<div class="dm-fmshd">
+    <i class="shd-light"></i>
+    <div class="shd-man"><i class="hd"></i><i class="bd"></i><i class="arm a1"></i><i class="arm a2"></i><i class="leg g1"></i><i class="leg g2"></i></div>
+    <i class="shd-rod"></i>
+  </div>`,
+
+  "film-whiteboard": `<div class="dm-fmwb">
+    <svg viewBox="0 0 200 120" fill="none">
+      <rect class="wb-box" x="20" y="30" width="56" height="34" rx="6" stroke="#1d4ed8" stroke-width="3"/>
+      <rect class="wb-box b2" x="126" y="56" width="52" height="34" rx="6" stroke="#1d4ed8" stroke-width="3"/>
+      <path class="wb-arrow" d="M76 47 C100 42 104 60 126 70" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <i class="wb-eraser"></i>
+  </div>`,
+
+  "film-ascii-crt": `<div class="dm-fmcrt">
+    <pre class="crt-text">KNOWHY://init
+loading styles... ok
+render frames  [#### ]
+render audio   [##   ]
+export film    [     ]</pre>
+    <i class="crt-scan"></i>
+    <i class="crt-glow"></i>
+  </div>`,
+
+  "film-dataviz": `<div class="dm-fmdv">
+    <i class="dv-bar b1"></i><i class="dv-bar b2"></i><i class="dv-bar b3"></i><i class="dv-bar b4"></i>
+    <svg viewBox="0 0 180 60" fill="none"><path class="dv-line" d="M6 52 C40 48 52 30 80 28 C110 26 130 12 174 8" stroke="#e85d2a" stroke-width="3" stroke-linecap="round"/></svg>
+    <span class="dv-cap">+38% YoY</span>
+  </div>`,
 };

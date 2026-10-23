@@ -111,6 +111,17 @@ export const skillCats: SkillCat[] = [
         url: "https://github.com/arumwu/design-md-skill",
         stars: "社区",
       },
+      {
+        id: "lemo-opuscar",
+        name: "lemo-opuscar",
+        nameZh: "纯代码短片 51 风格",
+        desc: "不用视频模型也能出短片：51 种影片风格提示词 + 导演与技术指南（DIRECTOR/TECHNIQUE），Claude 直接写代码逐帧渲染成片，含新增的「实证影像」。",
+        descEn: "Short films without a video model: 51 style prompts plus director/technique guides; Claude writes code that renders the film frame by frame.",
+        when: "想要一支有风格的短片/动态演示，但不想开 After Effects 或视频模型",
+        install: "claude plugin marketplace add lemomo-ai/lemo-opuscar && claude plugin install lemo-opuscar@lemolab",
+        url: "https://github.com/lemomo-ai/lemo-opuscar",
+        stars: "4.7k",
+      },
     ],
   },
   {
