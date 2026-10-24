@@ -138,7 +138,7 @@ const { title, description, lang, path } = Astro.props;
         padding: 20px 20px 16px; background: var(--paper);
         display: flex; flex-direction: column; gap: 8px;
         transition: border-color 0.15s, transform 0.15s;
-      }
+       min-width: 0;}
       .card:hover { border-color: #b9c4d4; transform: translateY(-2px); }
       .card h3 { margin: 0; font-size: 16.5px; }
       .card h3 a { text-decoration: none; }
@@ -216,7 +216,7 @@ const { title, description, lang, path } = Astro.props;
         position: relative; height: 190px; border: 1px solid var(--line); border-radius: 10px;
         background: var(--wash); overflow: hidden;
         display: flex; align-items: center; justify-content: center;
-      }
+       min-width: 0;}
       .tech-say { margin: 0; font-size: 13px; color: var(--muted); background: #fdf1ea; border-radius: 8px; padding: 8px 12px; }
       .say-label { display: inline-block; font-size: 11px; color: var(--orange); border: 1px solid var(--orange); border-radius: 999px; padding: 0 8px; margin-right: 8px; }
       .tech-actions { display: flex; gap: 8px; }
@@ -730,7 +730,7 @@ const { title, description, lang, path } = Astro.props;
       .dm-ease .e-spr { animation-timing-function: cubic-bezier(.34,1.8,.4,1); background: #e85d2a; }
       .dm-rmbox { width: 120px; height: 26px; margin-top: 10px; border-radius: 13px; background: linear-gradient(90deg, #2563EB, #7c5cff); animation: dmEaseX 2s ease-in-out infinite alternate; }
       .dm-rmbox.off { animation: none; }
-      .dm-hscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--wash); }
+      .dm-hscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--wash);  min-width: 0;}
       .dm-hs-in { display: flex; gap: 10px; padding: 12px; width: max-content; }
       .dm-hs-in i { width: 90px; height: 90px; border-radius: 10px; background: linear-gradient(135deg, #0b1f3a, #3a5a8c); color: #fff; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 20px; font-weight: 700; flex: none; }
       .dm-sz { position: sticky; top: 12px; margin: 12px; height: 90px; border-radius: 10px; background: linear-gradient(135deg, #e85d2a, #f5a623); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; transform-origin: center; will-change: transform; }
