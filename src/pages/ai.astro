@@ -1,5 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import SharedHeader from "../shared/SharedHeader.astro";
+import SharedFooter from "../shared/SharedFooter.astro";
 import { techniques } from "../data/techniques";
 import { demos } from "../data/demos";
 
@@ -18,14 +20,16 @@ for (const t of techniques) {
 <Layout
   title="✨ AI 设计助手 · KNOWHY"
   description="用大白话描述你想要的效果，AI 帮你找设计技巧、看实时演示、一键复制 Prompt。支持截图识图与网页解析。"
+  lang="zh-CN"
+  path="/ai/"
 >
+  <SharedHeader current="ai">
+    <button id="ai-clear-history" class="ai-clear" slot="actions" title="清空历史 / Clear history">
+      <span class="t-zh">清空</span><span class="t-en">Clear</span>
+    </button>
+  </SharedHeader>
+
   <div class="ai-page">
-    <!-- 顶栏 -->
-    <header class="ai-topbar">
-      <a href="/" class="ai-back">← <span class="t-zh">技巧库</span><span class="t-en">Library</span></a>
-      <div class="ai-title"><span class="t-zh">✨ AI 设计助手</span><span class="t-en">✨ AI Design Assistant</span></div>
-      <button id="ai-clear-history" class="ai-clear" title="清空历史"><span class="t-zh">清空</span><span class="t-en">Clear</span></button>
-    </header>
 
     <!-- 对话 Tab -->
     <div id="ai-tab-chat" class="ai-tabpane">
@@ -54,28 +58,30 @@ for (const t of techniques) {
     <div class="ai-url-hint"><span class="t-zh">🌐 直接粘贴网页链接，我也能分析它用了哪些设计技巧</span><span class="t-en">🌐 Paste a URL and I can analyze its design techniques</span></div>
   </div>
 
+  <SharedFooter />
+
   <script define:vars={{ techMap }}>
     window.KNOWHY_TECHMAP = techMap;
   </script>
-  <script is:inline src="/ai-page.js?v=1"></script>
+  <script is:inline src="/ai-page.js?v=2"></script>
 </Layout>
 
 <style is:global>
-  .ai-page { min-height: 100vh; display: flex; flex-direction: column; max-width: 900px; margin: 0 auto; }
-  .ai-topbar {
-    position: sticky; top: 0; z-index: 100;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 20px; background: var(--paper); border-bottom: 1px solid var(--line);
+  /* 页眉/页脚用共享组件（SharedHeader/SharedFooter）；60px 为页眉高度 */
+  .ai-page { min-height: calc(100vh - 60px); display: flex; flex-direction: column; max-width: 900px; margin: 0 auto; }
+  .ai-clear {
+    background: none; border: 1px solid var(--line); border-radius: 999px;
+    color: var(--muted); cursor: pointer; font-size: 12.5px; font-family: inherit;
+    padding: 5px 12px; line-height: 1.4; flex: 0 0 auto;
+    transition: border-color 0.15s var(--kh-ease, ease-out), color 0.15s var(--kh-ease, ease-out);
   }
-  .ai-back { text-decoration: none; color: inherit; font-size: 14px; }
-  .ai-back:hover { color: #7c5cff; }
+  .ai-clear:hover { border-color: var(--orange); color: var(--orange); }
   .ai-tabs { display: flex; gap: 8px; }
   .ai-tab {
     border: 1px solid var(--line); background: var(--paper); color: inherit;
     border-radius: 999px; padding: 8px 18px; font-size: 14px; cursor: pointer;
   }
   .ai-tab.on { background: linear-gradient(135deg, #7c5cff, #e85d2a); color: #fff; border-color: transparent; }
-  .ai-clear { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; }
   .ai-title { font-size: 15px; font-weight: 700; }
   .ai-url-hint { text-align: center; font-size: 12px; color: var(--muted); padding: 8px 20px 0; }
   .ai-tabpane { flex: 1; display: flex; flex-direction: column; min-height: 0; }

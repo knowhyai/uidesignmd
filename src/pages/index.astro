@@ -1,5 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import SharedHeader from "../shared/SharedHeader.astro";
+import SharedFooter from "../shared/SharedFooter.astro";
 import { categories, techniques } from "../data/techniques";
 import { demos } from "../data/demos";
 
@@ -15,60 +17,44 @@ const searchText = (t: (typeof techniques)[number]) =>
   lang="zh-CN"
   path="/"
 >
-  <header class="site">
-    <div class="wrap bar">
-      <a class="brand" href="/">
-        <span class="wordmark"><b>KNOW</b><span>HY</span></span>
-        <span class="cn">新知无尽</span>
-      </a>
-      <nav class="top">
-        <a href="#cats">技巧分类</a>
-        <a href="https://lab.knowhy.net/" target="_blank" rel="noopener">教程 ↗</a>
-        <a href="https://news.knowhy.net/" target="_blank" rel="noopener">快讯 ↗</a>
-        <a href="https://knowhy.net/" target="_blank" rel="noopener">主站 ↗</a>
-        <a href="/resources/">资源导航</a>
-        <a href="/icons/">图标库</a>
-      </nav>
-    </div>
-  </header>
+  <SharedHeader current="home" />
 
   <div class="hero hero-search">
     <div class="wrap">
-      <span class="kicker">DESIGN · 查询</span>
-      <h1>设计技巧查询</h1>
-      <p class="sub">用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。</p>
+      <span class="kicker"><span class="t-zh">DESIGN · 查询</span><span class="t-en">DESIGN · Lookup</span></span>
+      <h1><span class="t-zh">设计技巧查询</span><span class="t-en">Design Technique Lookup</span></h1>
+      <p class="sub">
+        <span class="t-zh">用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。</span>
+        <span class="t-en">Describe what you want in plain words, find the exact term, watch the live demo, and copy the prompt for your AI coding assistant.</span>
+      </p>
       <div class="searchbox">
-        <input id="q" type="search" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…" autocomplete="off" />
-      </div>
-      <div class="pills" id="cats">
-        <button data-catfilter="all" class="on">全部</button>
-        <a href="/ai/" class="pill-ai">✨ AI 设计</a>
-        {categories.map((c) => (
-          <button data-catfilter={c.id}>{c.name}</button>
-        ))}
+        <input id="q" type="search" data-i18n-ph="search.ph" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…" autocomplete="off" />
+        <a href="/ai/" class="searchbox-ai" title="AI 设计助手">✨<span class="t-zh">AI 设计</span><span class="t-en">Ask AI</span></a>
       </div>
     </div>
   </div>
 
-  <nav class="catnav" aria-label="分类导航">
+  <nav class="catnav" id="cats" aria-label="分类导航 / Category navigation">
     <div class="wrap">
-      <input id="q2" class="catnav-search" type="search" placeholder="搜索技巧…" autocomplete="off" aria-label="搜索技巧" />
+      <input id="q2" class="catnav-search" type="search" data-i18n-ph="catnav.search.ph" placeholder="搜索技巧…" autocomplete="off" aria-label="搜索技巧" />
+      <button data-catfilter="all" class="on"><span class="t-zh">全部</span><span class="t-en">All</span></button>
       {categories.map((c) => (
-        <a href={`#cat-${c.id}`}>{c.name}</a>
+        <button data-catfilter={c.id} data-catname={c.name}>{c.name}</button>
       ))}
-      <a href="/resources/">资源导航 ↗</a>
+      <a href="/resources/"><span class="t-zh">资源导航 ↗</span><span class="t-en">Resources ↗</span></a>
     </div>
   </nav>
 
   <main class="wrap">
     <div id="noresult" class="noresult" hidden>
-      没找到匹配的技巧，换个说法试试（比如"弹窗""加载""菜单"）。
+      <span class="t-zh">没找到匹配的技巧，换个说法试试（比如"弹窗""加载""菜单"）。</span>
+      <span class="t-en">No matches. Try another phrasing (e.g. "modal", "loading", "menu").</span>
     </div>
     {categories.map((c) => (
       <section class="block" id={`cat-${c.id}`} data-catsection>
         <div class="sec-head">
-          <h2><span class="dot">●</span> {c.name} <span class="en-sub">{c.en}</span></h2>
-          <p>{c.blurb} · {byCat(c.id).length} 个技巧</p>
+          <h2><span class="dot">●</span> <span class="t-zh">{c.name}</span><span class="t-en">{c.en}</span> <span class="en-sub t-zh-only">{c.en}</span></h2>
+          <p><span class="t-zh">{c.blurb} · {byCat(c.id).length} 个技巧</span><span class="t-en">{c.en} · {byCat(c.id).length} techniques</span></p>
         </div>
         <div class="grid tech-grid">
           {byCat(c.id).map((t) => (
@@ -79,11 +65,16 @@ const searchText = (t: (typeof techniques)[number]) =>
               </div>
               <p class="tech-desc">{t.desc}</p>
               <div class="demo-box" set:html={demos[t.demo] ?? ""} />
-              <p class="tech-say"><span class="say-label">这样说</span>{t.say}<button class="btn-saycopy" data-copysay={t.id} title="复制这句话">复制</button></p>
+              <p class="tech-say"><span class="say-label"><span class="t-zh">这样说</span><span class="t-en">Say this</span></span>{t.say}<button class="btn-saycopy" data-copysay={t.id} title="复制这句话"><span class="t-zh">复制</span><span class="t-en">Copy</span></button></p>
               <div class="tech-actions">
-                <button class="btn-copy" data-copyprompt={t.id}>复制 Prompt</button>
-                <button class="btn-anim" data-copyanim={t.id}>复制动效版</button>
-                <button class="btn-term" data-copyterm={t.id}>术语</button>
+                <button class="btn-copy" data-copyprompt={t.id}><span class="t-zh">复制 Prompt</span><span class="t-en">Copy Prompt</span></button>
+                <details class="tech-more">
+                  <summary><span class="t-zh">更多 ⌄</span><span class="t-en">More ⌄</span></summary>
+                  <div class="tech-more-menu">
+                    <button data-copyanim={t.id}><span class="t-zh">复制动效版</span><span class="t-en">Copy animated</span></button>
+                    <button data-copyterm={t.id}><span class="t-zh">复制术语</span><span class="t-en">Copy term</span></button>
+                  </div>
+                </details>
               </div>
             </article>
           ))}
@@ -92,14 +83,8 @@ const searchText = (t: (typeof techniques)[number]) =>
     ))}
   </main>
 
-  <footer class="site">
-    <div class="wrap">
-      <span>KNOWHY · 新知无尽</span>
-      <span>knowhy.net 旗下站点 · design.knowhy.net</span>
-      <a href="/privacy/"><span class="t-zh">隐私政策</span><span class="t-en">Privacy Policy</span></a>
-    </div>
-  </footer>
+  <SharedFooter />
 
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
-  <script is:inline src="/demos.js?v=7" defer></script>
+  <script is:inline src="/demos.js?v=8" defer></script>
 </Layout>

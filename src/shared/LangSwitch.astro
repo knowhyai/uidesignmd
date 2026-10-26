@@ -1,0 +1,199 @@
+---
+/**
+ * LangSwitch · knowhy 全站语言切换控件（共享组件）
+ * 交互原型取自 lab.knowhy.net（参照要点 K1）：页眉内「🌐 当前语言 ▾」按钮，
+ * 点击展开、当前项高亮、机翻语言带「AI」角标、Esc / 点外收起。
+ * 本组件为按原型重写的原生实现（button + ul，零依赖），非复制代码。
+ *
+ * Props:
+ *  - langs      语言列表 [{ code, label, ai? }]（ai=true 显示机翻角标）
+ *  - current    当前语言 code（SSR 初始态；运行时以 localStorage[knowhy-lang] 为准）
+ *  - storageKey 持久化键，默认 "knowhy-lang"
+ *
+ * 行为：切换时设置 <html data-lang>、写 localStorage，
+ * 并派发 CustomEvent("knowhy:langchange", { detail: code }) 供页面脚本响应
+ * （本站 demos.js / icons-page.js 均监听该事件）。
+ * 纯 HTML + CSS + 少量原生 JS，可整块移植到任意静态站。
+ */
+interface Lang {
+  code: string;
+  label: string;
+  ai?: boolean;
+}
+interface Props {
+  langs?: Lang[];
+  current?: string;
+  storageKey?: string;
+}
+const {
+  langs = [
+    { code: "zh", label: "中文" },
+    { code: "en", label: "English", ai: true },
+  ],
+  current = "zh",
+  storageKey = "knowhy-lang",
+} = Astro.props;
+const cur = langs.find((l) => l.code === current) ?? langs[0];
+---
+
+<div class="kh-lang" data-khlang data-khlang-storage={storageKey}>
+  <button
+    type="button"
+    class="kh-langbtn"
+    data-khlang-btn
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-label="切换语言 / Language"
+  >
+    <span aria-hidden="true">🌐</span><span class="kh-lang-cur" data-khlang-label>{cur.label}</span><span aria-hidden="true" class="kh-caret">▾</span>
+  </button>
+  <ul class="kh-langmenu" role="listbox" aria-label="Language" hidden data-khlang-menu>
+    {
+      langs.map((l) => (
+        <li role="presentation">
+          <button
+            type="button"
+            role="option"
+            class="kh-langitem"
+            data-khlang-choice={l.code}
+            aria-selected={l.code === current ? "true" : "false"}
+          >
+            <span class="kh-langname">{l.label}</span>
+            {l.ai && <span class="kh-ai" title="AI 机翻 / machine-translated">AI</span>}
+            <span class="kh-check" aria-hidden="true">✓</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .kh-lang { position: relative; display: inline-flex; }
+  .kh-langbtn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; line-height: 1.4; font-family: inherit;
+    color: var(--kh-muted, #475467);
+    background: var(--kh-paper, #fff);
+    border: 1px solid var(--kh-line, #e4e7ec);
+    border-radius: var(--kh-r-ctrl, 8px);
+    padding: 5px 10px; cursor: pointer;
+    transition: border-color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out),
+      color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
+  }
+  .kh-langbtn:hover { border-color: var(--kh-orange, #e85d2a); color: var(--kh-orange, #e85d2a); }
+  .kh-langbtn:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+  .kh-caret { font-size: 10px; opacity: .7; transition: transform var(--kh-t-fast, 150ms) var(--kh-ease, ease-out); }
+  .kh-lang.open .kh-caret { transform: rotate(180deg); }
+  .kh-langmenu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
+    margin: 0; padding: 6px; list-style: none;
+    min-width: 150px;
+    background: var(--kh-paper, #fff);
+    border: 1px solid var(--kh-line, #e4e7ec);
+    border-radius: var(--kh-r-ctrl, 8px);
+    box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+  }
+  .kh-langmenu[hidden] { display: none; }
+  .kh-langitem {
+    display: flex; align-items: center; gap: 6px; width: 100%;
+    font-size: 13px; font-family: inherit; text-align: left;
+    color: var(--kh-ink, #101828);
+    background: none; border: none; border-radius: 6px;
+    padding: 8px 10px; cursor: pointer;
+  }
+  .kh-langitem:hover { background: var(--kh-wash, #f8fafc); }
+  .kh-langitem:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+  .kh-langname { flex: 1; }
+  .kh-ai {
+    font-size: 10px; font-weight: 700; letter-spacing: .04em;
+    color: var(--kh-orange, #e85d2a);
+    border: 1px solid currentColor;
+    border-radius: var(--kh-pill, 9999px);
+    padding: 0 5px; line-height: 1.5;
+  }
+  .kh-check { font-size: 12px; color: var(--kh-orange, #e85d2a); opacity: 0; }
+  .kh-langitem[aria-selected="true"] { color: var(--kh-orange, #e85d2a); font-weight: 600; }
+  .kh-langitem[aria-selected="true"] .kh-check { opacity: 1; }
+</style>
+
+<script is:inline>
+  /* LangSwitch 交互：点击展开 / 选中 / Esc / 点外收起（多实例安全） */
+  (function () {
+    if (window.__khLangInit) return;
+    window.__khLangInit = true;
+
+    function syncUI() {
+      var lang = document.documentElement.dataset.lang || "zh";
+      document.querySelectorAll("[data-khlang]").forEach(function (box) {
+        var langs = Array.prototype.map.call(
+          box.querySelectorAll("[data-khlang-choice]"),
+          function (b) {
+            return { code: b.getAttribute("data-khlang-choice"), label: b.querySelector(".kh-langname").textContent, btn: b };
+          }
+        );
+        var hit = null;
+        for (var i = 0; i < langs.length; i++) if (langs[i].code === lang) hit = langs[i];
+        if (!hit) hit = langs[0];
+        var label = box.querySelector("[data-khlang-label]");
+        if (label) label.textContent = hit.label;
+        box.querySelectorAll("[data-khlang-choice]").forEach(function (b) {
+          b.setAttribute("aria-selected", b.getAttribute("data-khlang-choice") === hit.code ? "true" : "false");
+        });
+      });
+    }
+    function choose(code, storageKey) {
+      document.documentElement.dataset.lang = code;
+      try { localStorage.setItem(storageKey, code); } catch (e) {}
+      syncUI();
+      document.dispatchEvent(new CustomEvent("knowhy:langchange", { detail: code }));
+    }
+    document.addEventListener("click", function (e) {
+      var choice = e.target.closest("[data-khlang-choice]");
+      if (choice) {
+        var box = choice.closest("[data-khlang]");
+        var menu = box.querySelector("[data-khlang-menu]");
+        menu.hidden = true;
+        box.classList.remove("open");
+        box.querySelector("[data-khlang-btn]").setAttribute("aria-expanded", "false");
+        choose(choice.getAttribute("data-khlang-choice"), box.getAttribute("data-khlang-storage") || "knowhy-lang");
+        return;
+      }
+      var btn = e.target.closest("[data-khlang-btn]");
+      if (btn) {
+        var b2 = btn.closest("[data-khlang]");
+        var m2 = b2.querySelector("[data-khlang-menu]");
+        var open = m2.hidden;
+        document.querySelectorAll("[data-khlang].open").forEach(function (o) {
+          o.classList.remove("open");
+          o.querySelector("[data-khlang-menu]").hidden = true;
+          o.querySelector("[data-khlang-btn]").setAttribute("aria-expanded", "false");
+        });
+        if (open) {
+          m2.hidden = false;
+          b2.classList.add("open");
+          btn.setAttribute("aria-expanded", "true");
+        }
+        return;
+      }
+      if (!e.target.closest("[data-khlang]")) {
+        document.querySelectorAll("[data-khlang].open").forEach(function (o) {
+          o.classList.remove("open");
+          o.querySelector("[data-khlang-menu]").hidden = true;
+          o.querySelector("[data-khlang-btn]").setAttribute("aria-expanded", "false");
+        });
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      document.querySelectorAll("[data-khlang].open").forEach(function (o) {
+        o.classList.remove("open");
+        o.querySelector("[data-khlang-menu]").hidden = true;
+        o.querySelector("[data-khlang-btn]").setAttribute("aria-expanded", "false");
+      });
+    });
+    /* SSR 默认 zh；启动时按 <html data-lang> 纠正标签（该属性由 Layout 头部脚本按 localStorage 设置） */
+    document.addEventListener("DOMContentLoaded", syncUI);
+    syncUI();
+  })();
+</script>

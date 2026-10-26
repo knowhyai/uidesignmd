@@ -1,0 +1,122 @@
+/* ============================================================
+ * knowhy 全站设计 tokens（design.knowhy.net 母版基准）
+ * 依据 docs/REFERENCE-NOTES.md：
+ *   A1/A2 字阶（正文 4 级 + 展示级，标题行高更紧）
+ *   A4/L6 圆角三档：控件 8 / 卡片 12 / 大容器 16，pill 9999
+ *   A5/L1/L4 层级靠「底色台阶 + 1px 边框」，不靠阴影
+ *   L1 深色 = 表面阶梯 + 发丝线（保留本站深蓝黑基调）
+ *   L5 间距 4px 基数
+ * 纯 CSS、零依赖；深色模式用 [data-theme="dark"] 翻转。
+ * 其它站移植：整文件复制，页面根元素支持 data-theme 即可。
+ * ============================================================ */
+
+:root {
+  /* ---- 品牌色 ---- */
+  --kh-blue: #0b1f3a;          /* 深蓝：Hero、主按钮、主图形 */
+  --kh-blue-2: #16305a;        /* 深蓝 hover */
+  --kh-blue-deep: #101724;     /* 深色模式底（表面阶梯第 1 级） */
+  --kh-orange: #e85d2a;        /* 唯一强调色：当前项、主 CTA、悬停点睛 */
+  --kh-orange-tint: #fdf1ea;   /* 强调色浅底（浅色模式） */
+
+  /* ---- 表面与线条（浅色） ---- */
+  --kh-paper: #ffffff;         /* 页面底 */
+  --kh-wash: #f8fafc;          /* 浅灰底（次级面板/输入底） */
+  --kh-line: #e4e7ec;          /* 1px 发丝线 */
+  --kh-line-strong: #b9c4d4;   /* hover 边框 */
+
+  /* ---- 文字四级（浅色） ---- */
+  --kh-ink: #101828;           /* 标题/正文 */
+  --kh-muted: #475467;         /* 说明 */
+  --kh-faint: #667085;         /* 辅助/占位 */
+
+  /* ---- 圆角三档 + pill ---- */
+  --kh-r-ctrl: 8px;            /* 控件（按钮/输入框） */
+  --kh-r-card: 12px;           /* 卡片 */
+  --kh-r-box: 16px;            /* 大容器（弹窗/大区块） */
+  --kh-pill: 9999px;
+
+  /* ---- 字阶（展示 1 级 + 标题 2 级 + 正文 4 级） ---- */
+  --kh-fs-display: clamp(30px, 5vw, 46px); /* Hero H1 */
+  --kh-fs-h2: 24px;
+  --kh-fs-h3: 17px;
+  --kh-fs-body: 15px;
+  --kh-fs-sm: 13.5px;
+  --kh-fs-caption: 12px;       /* 标签/角标/版权 */
+  --kh-lh-title: 1.3;          /* 字号越大行高越紧（A1） */
+  --kh-lh-body: 1.7;
+
+  /* ---- 间距（4px 基数，A3/L5） ---- */
+  --kh-sp-1: 4px;
+  --kh-sp-2: 8px;
+  --kh-sp-3: 16px;
+  --kh-sp-4: 24px;
+  --kh-sp-5: 32px;
+  --kh-sp-6: 56px;
+
+  /* ---- 动效（A6/L4：hover ≤150ms，弹层 200–300ms） ---- */
+  --kh-ease: ease-out;
+  --kh-t-fast: 150ms;
+  --kh-t-pop: 200ms;
+
+  /* ---- 焦点环（L4a） ---- */
+  --kh-ring: 0 0 0 2px rgba(232, 93, 42, 0.55);
+
+  color-scheme: light;
+}
+
+/* ---- 深色模式：表面阶梯 + 发丝线，不用阴影（L1） ---- */
+[data-theme="dark"] {
+  --kh-paper: #101724;         /* 阶梯 1：页面底 */
+  --kh-wash: #17202f;          /* 阶梯 2：抬升面板 */
+  --kh-line: #263043;          /* 发丝线 */
+  --kh-line-strong: #3b4a63;   /* hover 边框 */
+  --kh-ink: #e9edf5;           /* 正文保持高对比（L2） */
+  --kh-muted: #9aa5b8;
+  --kh-faint: #7d8799;
+  --kh-orange-tint: rgba(232, 93, 42, 0.12);
+
+  color-scheme: dark;
+}
+
+/* ---- 语义别名：对接本站既有全局 CSS（老规则零改动） ---- */
+:root,
+[data-theme="dark"] {
+  --ink: var(--kh-ink);
+  --muted: var(--kh-muted);
+  --faint: var(--kh-faint);
+  --line: var(--kh-line);
+  --paper: var(--kh-paper);
+  --wash: var(--kh-wash);
+  --blue: var(--kh-blue);
+  --orange: var(--kh-orange);
+}
+
+/* ---- 日期 / 标签 pill（含 .kh-pill 与本站沿用类名） ---- */
+.kh-pill,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kh-sp-1);
+  font-size: var(--kh-fs-caption);
+  line-height: 1.4;
+  color: var(--kh-faint);
+  background: var(--kh-wash);
+  border: 1px solid var(--kh-line);
+  padding: 2px 9px;
+  border-radius: var(--kh-pill);
+  white-space: nowrap;
+}
+a.kh-pill,
+a.tag {
+  text-decoration: none;
+  color: var(--kh-ink);
+  transition: border-color var(--kh-t-fast) var(--kh-ease), color var(--kh-t-fast) var(--kh-ease);
+}
+a.kh-pill:hover,
+a.tag:hover {
+  border-color: var(--kh-orange);
+  color: var(--kh-orange);
+}
+.kh-date {
+  font-variant-numeric: tabular-nums;
+}

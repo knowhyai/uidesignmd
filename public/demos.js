@@ -26,10 +26,11 @@
   }
   function copyText(text, btn) {
     function done() {
+      var isEn = document.documentElement.dataset.lang === "en";
       var old = btn.innerHTML;
-      btn.innerHTML = "已复制 ✓";
+      btn.innerHTML = isEn ? "Copied ✓" : "已复制 ✓";
       setTimeout(function () { btn.innerHTML = old; }, 1600);
-      showToast("已复制到剪贴板");
+      showToast(isEn ? "Copied to clipboard" : "已复制到剪贴板");
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(done);
@@ -168,7 +169,18 @@
       p.classList.add("on");
       activeCat = p.getAttribute("data-catfilter");
       applyFilter();
+      /* 分类条即筛选器：选中某分类后滚到该区（滚动锚点由 scroll-margin-top 处理） */
+      if (activeCat && activeCat !== "all") {
+        var sec = document.getElementById("cat-" + activeCat);
+        if (sec && sec.style.display !== "none") sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
+  });
+  /* 点击页面其它区域时收起打开的「更多」下拉 */
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".tech-more")) {
+      document.querySelectorAll("details.tech-more[open]").forEach(function (d) { d.open = false; });
+    }
   });
 
   /* ===== Scroll-spy：滚动到哪个分类，顶部 pill 高亮 ===== */
@@ -978,6 +990,10 @@ if (action === "pickup") {
     b.addEventListener("click", function () {
       applyLang(document.documentElement.dataset.lang === "en" ? "zh" : "en");
     });
+  });
+  /* 响应共享语言控件（src/shared/LangSwitch.astro）派发的事件 */
+  document.addEventListener("knowhy:langchange", function (e) {
+    applyLang(e.detail === "en" ? "en" : "zh");
   });
 
   // ---------- related techniques ----------

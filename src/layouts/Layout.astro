@@ -1,4 +1,6 @@
 ---
+import "../shared/tokens.css";
+
 interface Props {
   title: string;
   description: string;
@@ -19,7 +21,7 @@ const { title, description, lang, path } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={`https://design.knowhy.net${path}`} />
     <script is:inline>
-      /* 主题初始化：localStorage > 系统偏好，提前执行避免闪烁 */
+      /* 主题 + 语言初始化：localStorage > 系统偏好，提前执行避免闪烁 */
       (function () {
         try {
           var t = localStorage.getItem("knowhy-theme");
@@ -28,32 +30,14 @@ const { title, description, lang, path } = Astro.props;
           }
           document.documentElement.dataset.theme = t;
         } catch (e) {}
+        try {
+          var l = localStorage.getItem("knowhy-lang");
+          if (l === "en" || l === "zh") document.documentElement.dataset.lang = l;
+        } catch (e) {}
       })();
     </script>
     <style is:global>
-      :root {
-        --ink: #101828;
-        --muted: #475467;
-        --faint: #667085;
-        --line: #e4e7ec;
-        --paper: #ffffff;
-        --wash: #f8fafc;
-        --blue: #0b1f3a;
-        --orange: #e85d2a;
-        color-scheme: light;
-      }
-      /* 深色模式：变量翻转 + 零散硬编码浅色修正 */
-      [data-theme="dark"] {
-        --ink: #e9edf5;
-        --muted: #9aa5b8;
-        --faint: #7d8799;
-        --line: #263043;
-        --paper: #101724;
-        --wash: #17202f;
-        --blue: #0b1f3a;
-        --orange: #e85d2a;
-        color-scheme: dark;
-      }
+      /* 设计 token（--kh-*）与语义别名（--ink 等）统一在 src/shared/tokens.css 定义 */
       [data-theme="dark"] .catnav { background: rgba(16,23,36,.92); }
       [data-theme="dark"] .catnav-search:focus { background: var(--paper); }
       [data-theme="dark"] .tech-say { background: rgba(232,93,42,.10); }
@@ -75,44 +59,38 @@ const { title, description, lang, path } = Astro.props;
       }
       a { color: inherit; }
       .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-      header.site {
-        border-bottom: 1px solid var(--line);
-        background: var(--paper);
-        position: sticky; top: 0; z-index: 10;
-      }
-      .bar {
-        display: flex; align-items: center; justify-content: space-between;
-        height: 60px;
-      }
-      .brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; }
-      .brand .wordmark { font-weight: 800; letter-spacing: 0.08em; font-size: 17px; }
-      .brand .wordmark b { font-weight: 800; }
-      .brand .wordmark span { font-weight: 300; color: var(--faint); }
-      .brand .cn { font-size: 12px; color: var(--faint); letter-spacing: 0.2em; }
-      nav.top { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-      nav.top a {
-        text-decoration: none; font-size: 13.5px; color: var(--muted);
-        padding: 6px 10px; border-radius: 8px;
-      }
-      nav.top a:hover { background: var(--wash); color: var(--ink); }
-      .lang-switch {
-        font-size: 13px; border: 1px solid var(--line); border-radius: 8px;
-        padding: 5px 12px; text-decoration: none; color: var(--muted); margin-left: 8px;
-      }
-      .lang-switch:hover { border-color: var(--ink); color: var(--ink); }
+      /* 页眉/页脚由 src/shared/SharedHeader.astro 与 SharedFooter.astro 渲染（kh-* 样式自带） */
       .hero {
         background: var(--blue);
         color: #fff;
         padding: 72px 0 64px;
         position: relative;
         overflow: hidden;
+        isolation: isolate;
+      }
+      /* Hero 装饰：细点阵纹理 + 收纳在容器内的「?」水印（A5/L4：不依赖溢出裁切） */
+      .hero::before {
+        content: "";
+        position: absolute; inset: 0; z-index: -1;
+        background-image:
+          radial-gradient(ellipse 80% 90% at 88% 8%, rgba(58,90,140,.35), transparent 60%),
+          radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.4px);
+        background-size: 100% 100%, 22px 22px;
+        pointer-events: none;
       }
       .hero::after {
         content: "?";
-        position: absolute; right: 4%; top: -40px;
-        font-size: 340px; font-weight: 800; line-height: 1;
-        color: rgba(255,255,255,0.045);
+        position: absolute;
+        right: 5%;
+        bottom: -0.08em;
+        font-size: clamp(120px, 18vw, 240px);
+        font-weight: 800;
+        line-height: 1;
+        color: rgba(255,255,255,0.05);
         pointer-events: none;
+      }
+      @media (max-width: 640px) {
+        .hero::after { right: 4%; font-size: clamp(110px, 30vw, 160px); }
       }
       .hero .kicker {
         display: inline-block; font-size: 13px; letter-spacing: 0.12em;
@@ -134,23 +112,19 @@ const { title, description, lang, path } = Astro.props;
         margin-bottom: 40px;
       }
       .card {
-        border: 1px solid var(--line); border-radius: 14px;
+        border: 1px solid var(--line); border-radius: var(--kh-r-card, 12px);
         padding: 20px 20px 16px; background: var(--paper);
         display: flex; flex-direction: column; gap: 8px;
-        transition: border-color 0.15s, transform 0.15s;
+        transition: border-color 0.15s var(--kh-ease, ease-out);
        min-width: 0;}
-      .card:hover { border-color: #b9c4d4; transform: translateY(-2px); }
+      .card:hover { border-color: var(--kh-line-strong, #b9c4d4); }
       .card h3 { margin: 0; font-size: 16.5px; }
       .card h3 a { text-decoration: none; }
       .card h3 a:hover { color: var(--orange); }
       .card h3 a::after { content: " ↗"; font-size: 13px; color: var(--faint); }
       .card p { margin: 0; font-size: 14px; color: var(--muted); flex: 1; }
       .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-      .tag {
-        font-size: 12px; color: var(--faint);
-        background: var(--wash); border: 1px solid var(--line);
-        padding: 2px 9px; border-radius: 999px;
-      }
+      /* .tag 样式统一走 tokens.css 的 .tag/.kh-pill（A4/L6） */
       .path {
         background: var(--wash); border: 1px solid var(--line);
         border-radius: 16px; padding: 28px 28px 20px; margin-bottom: 56px;
@@ -170,25 +144,7 @@ const { title, description, lang, path } = Astro.props;
         font-size: 14px; font-weight: 700;
         display: flex; align-items: center; justify-content: center;
       }
-      footer.site {
-        border-top: 1px solid var(--line);
-        padding: 44px 0 30px; color: var(--faint); font-size: 13px;
-      }
-      .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 32px; }
-      .footer-brand { font-weight: 800; font-size: 15px; color: var(--ink); letter-spacing: .05em; }
-      .footer-tag { margin: 10px 0 0; font-size: 13px; color: var(--muted); max-width: 320px; line-height: 1.7; }
-      .footer-h { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--faint); }
-      .footer-links { display: flex; flex-direction: column; gap: 9px; }
-      .footer-links a { font-size: 13.5px; color: var(--muted); text-decoration: none; }
-      .footer-links a:hover { color: var(--orange); }
-      .footer-bottom {
-        margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line);
-        display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-        font-size: 12.5px; color: var(--faint);
-      }
-      @media (max-width: 720px) {
-        .footer-grid { grid-template-columns: 1fr; gap: 24px; }
-      }
+      /* 页脚样式由 SharedFooter.astro 自带（kh-footer-*） */
       /* ===== 技巧查询：搜索 / 卡片 / 演示 ===== */
       .hero-search { padding: 56px 0 44px; }
       .searchbox { margin-top: 24px; max-width: 640px; display: flex; gap: 10px; align-items: stretch; }
@@ -200,6 +156,14 @@ const { title, description, lang, path } = Astro.props;
       }
       .searchbox input::placeholder { color: #8fa0b8; }
       .searchbox input:focus { border-color: var(--orange); background: rgba(255,255,255,.12); }
+      .searchbox-ai {
+        flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+        font-size: 13.5px; text-decoration: none; color: #c3cfdf; cursor: pointer;
+        background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25);
+        border-radius: 12px; padding: 0 16px; white-space: nowrap;
+        transition: border-color 0.15s var(--kh-ease, ease-out), color 0.15s var(--kh-ease, ease-out);
+      }
+      .searchbox-ai:hover { border-color: var(--orange); color: #fff; }
       .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
       .pills button {
         background: rgba(255,255,255,.08); color: #c3cfdf; border: 1px solid rgba(255,255,255,.18);
@@ -219,7 +183,42 @@ const { title, description, lang, path } = Astro.props;
        min-width: 0;}
       .tech-say { margin: 0; font-size: 13px; color: var(--muted); background: #fdf1ea; border-radius: 8px; padding: 8px 12px; }
       .say-label { display: inline-block; font-size: 11px; color: var(--orange); border: 1px solid var(--orange); border-radius: 999px; padding: 0 8px; margin-right: 8px; }
-      .tech-actions { display: flex; gap: 8px; }
+      /* ===== 技巧卡操作区：1 主 + 1 次（更多收纳动效版/术语） ===== */
+      .tech-actions { display: flex; gap: 8px; align-items: center; position: relative; }
+      .tech-actions .btn-copy { flex: 0 0 auto; }
+      .tech-more { position: relative; flex: 0 0 auto; }
+      .tech-more summary {
+        list-style: none; cursor: pointer; user-select: none;
+        font-size: 13px; color: var(--muted);
+        background: var(--wash); border: 1px solid var(--line);
+        border-radius: 8px; padding: 8px 14px; line-height: 1.4;
+        display: inline-flex; align-items: center; gap: 4px;
+        transition: border-color 0.15s var(--kh-ease, ease-out);
+      }
+      .tech-more summary::-webkit-details-marker { display: none; }
+      .tech-more summary:hover { border-color: var(--orange); color: var(--orange); }
+      .tech-more summary:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+      .tech-more[open] summary { border-color: var(--orange); color: var(--orange); }
+      .tech-more-menu {
+        position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+        display: flex; flex-direction: column; min-width: 150px; padding: 6px;
+        background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(16,24,40,.12);
+      }
+      .tech-more-menu button {
+        font-size: 13px; font-family: inherit; text-align: left; cursor: pointer;
+        color: var(--muted); background: none; border: none; border-radius: 6px; padding: 8px 12px;
+        white-space: nowrap;
+      }
+      .tech-more-menu button:hover { background: var(--wash); color: var(--ink); }
+      .tech-more-menu button:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+      /* 演示位占位：无演示的卡统一高度与文案，不留空块 */
+      .demo-box:empty { position: relative; }
+      .demo-box:empty::before {
+        content: "演示制作中";
+        font-size: 12.5px; color: var(--faint); letter-spacing: .08em;
+      }
+      [data-lang="en"] .demo-box:empty::before { content: "Demo coming soon"; }
       .btn-copy { background: #0b1f3a; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
       .btn-copy:hover { background: #16305a; }
       .btn-anim { background: #fdf1ea; color: var(--orange); border: 1px solid #f0b58c; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
@@ -613,19 +612,24 @@ const { title, description, lang, path } = Astro.props;
       .catnav-search:focus { border-color: var(--orange); background: #fff; width: 190px; transition: width .2s; }
       .catnav a { white-space: nowrap; font-size: 13.5px; color: var(--muted); text-decoration: none; padding: 6px 14px; border-radius: 999px; }
       .catnav a:hover { background: var(--wash); color: var(--ink); }
+      /* 分类筛选按钮（原 Hero 药丸收敛至此，全局唯一一套分类导航） */
+      .catnav button[data-catfilter] {
+        white-space: nowrap; font-size: 13.5px; color: var(--muted); cursor: pointer;
+        background: transparent; border: none; padding: 6px 14px; border-radius: 999px;
+        font-family: inherit; flex: 0 0 auto;
+      }
+      .catnav button[data-catfilter]:hover { background: var(--wash); color: var(--ink); }
+      .catnav button[data-catfilter].on { background: var(--blue); color: #fff; }
+      .catnav button[data-catfilter]:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
       section.block { scroll-margin-top: 120px; }
       @media (max-width: 640px) {
-        nav.top a { padding: 6px 6px; font-size: 12.5px; }
         .hero { padding: 52px 0 44px; }
-        .brand .cn { display: none; }
       }
       @media (max-width: 640px) {
         .wrap { padding: 0 16px; }
         .grid, .tech-grid { grid-template-columns: 1fr; }
         .tech-actions { flex-wrap: wrap; }
         .demo-box { height: 170px; }
-        nav.top { overflow-x: auto; max-width: 62vw; scrollbar-width: none; }
-        nav.top::-webkit-scrollbar { display: none; }
         .dm-fv { width: 200px; }
         .dm-login { width: 190px; }
         .fu-item { flex-wrap: wrap; }
@@ -652,8 +656,7 @@ const { title, description, lang, path } = Astro.props;
       [data-lang="en"] .t-en { display: inline; }
       [data-lang="en"] .t-zh { display: none; }
       [data-lang="en"] .t-zh-only { display: none; }
-      .lang-toggle { margin-left: 4px; font-size: 12px; border: 1px solid var(--line); background: var(--wash); color: var(--muted); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
-      .lang-toggle:hover { border-color: var(--orange); color: var(--orange); }
+      /* 语言/主题切换控件由 SharedHeader + LangSwitch 自带（kh-* 样式） */
       .tech-title { cursor: pointer; }
       .tech-title:hover { color: var(--orange); }
       .scn-steps { margin: 0 0 14px; padding-left: 22px; font-size: 13.5px; color: var(--ink); display: flex; flex-direction: column; gap: 6px; }
@@ -679,9 +682,7 @@ const { title, description, lang, path } = Astro.props;
       .faq-list summary::after { content: "+"; color: var(--orange); font-size: 22px; font-weight: 400; line-height: 1; flex: 0 0 auto; }
       .faq-list details[open] summary::after { content: "–"; }
       .faq-list .faq-a { margin: 10px 0 2px; font-size: 14px; color: var(--muted); line-height: 1.75; }
-      /* ===== 主题切换按钮 ===== */
-      .theme-toggle { margin-left: 4px; font-size: 13px; border: 1px solid var(--line); background: var(--wash); color: var(--muted); border-radius: 999px; padding: 4px 11px; cursor: pointer; line-height: 1.4; }
-      .theme-toggle:hover { border-color: var(--orange); }
+      /* ===== 主题切换按钮（由 SharedHeader 渲染 kh-theme） ===== */
       .tech-plain { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.6; }
       .tech-plain::before { content: ""; }
       .spec-toggles { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }

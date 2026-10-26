@@ -14,7 +14,7 @@
     ph: { label: "Phosphor", style: "stroke" },
     heroicons: { label: "Heroicons", style: "stroke" },
     "simple-icons": { label: "Simple Icons", style: "fill" },
-    mdi: { label: "Material", style: "fill" }
+    mdi: { label: "Material (MDI)", style: "fill" }
   };
 
   var T = {
@@ -453,8 +453,15 @@
     });
   });
 
-  document.querySelector("[data-langtoggle]").addEventListener("click", function () {
-    applyLang(document.documentElement.dataset.lang === "en" ? "zh" : "en");
+  var langBtn = document.querySelector("[data-langtoggle]");
+  if (langBtn) {
+    langBtn.addEventListener("click", function () {
+      applyLang(document.documentElement.dataset.lang === "en" ? "zh" : "en");
+    });
+  }
+  /* 响应共享语言控件（src/shared/LangSwitch.astro）派发的事件 */
+  document.addEventListener("knowhy:langchange", function (e) {
+    applyLang(e.detail === "en" ? "en" : "zh");
   });
 
   /* 首屏：只加载同源 index.json（跨集搜索索引用），不点不搜就停在待机态 */

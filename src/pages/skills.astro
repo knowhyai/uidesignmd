@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Footer from "../components/Footer.astro";
+import SharedHeader from "../shared/SharedHeader.astro";
+import SharedFooter from "../shared/SharedFooter.astro";
 import { skillCats } from "../data/skills";
 ---
 
@@ -10,34 +11,24 @@ import { skillCats } from "../data/skills";
   lang="zh-CN"
   path="/skills/"
 >
-  <header class="site">
-    <div class="wrap bar">
-      <a class="brand" href="/">
-        <span class="wordmark"><b>KNOW</b><span>HY</span></span>
-        <span class="cn">新知无尽</span>
-      </a>
-      <nav class="top">
-        <a href="/">技巧查询</a>
-        <a href="/resources/">资源导航</a>
-        <a href="/icons/">图标库</a>
-        <button class="theme-toggle" data-themetoggle title="切换深色模式" aria-pressed="false">🌙</button>
-      </nav>
-    </div>
-  </header>
+  <SharedHeader current="skills" />
 
   <div class="hero">
     <div class="wrap">
-      <span class="kicker">DESIGN · Skill 空间</span>
-      <h1>设计 Skill 精选</h1>
-      <p class="sub">Skill 是给 AI 助手用的"设计外挂"：一份 SKILL.md 或 DESIGN.md，让 AI 生成界面时遵循资深设计师的规则，而不是套紫色渐变模板。</p>
-      <p class="meta">12 个精选 · 4 大类 · 复制命令即装</p>
+      <span class="kicker">DESIGN · <span class="t-zh">Skill 空间</span><span class="t-en">Skills</span></span>
+      <h1><span class="t-zh">设计 Skill 精选</span><span class="t-en">Curated Design Skills</span></h1>
+      <p class="sub">
+        <span class="t-zh">Skill 是给 AI 助手用的"设计外挂"：一份 SKILL.md 或 DESIGN.md，让 AI 生成界面时遵循资深设计师的规则，而不是套紫色渐变模板。</span>
+        <span class="t-en">Skills are design plug-ins for AI coding assistants: a SKILL.md or DESIGN.md that makes the AI follow a senior designer's rules instead of defaulting to purple-gradient templates.</span>
+      </p>
+      <p class="meta"><span class="t-zh">12 个精选 · 4 大类 · 复制命令即装</span><span class="t-en">12 picks · 4 categories · install with one copied command</span></p>
     </div>
   </div>
 
   <main class="wrap">
     <section class="block" id="how">
       <div class="sec-head">
-        <h2><span class="dot">●</span> 怎么用</h2>
+        <h2><span class="dot">●</span> <span class="t-zh">怎么用</span><span class="t-en">How to Use</span></h2>
       </div>
       <div class="grid">
         <article class="card">
@@ -74,10 +65,10 @@ import { skillCats } from "../data/skills";
                   <span class="tech-en">{s.name}</span>
                 </div>
                 <p class="tech-desc">{s.desc}</p>
-                <p class="tech-plain">适用：{s.when}</p>
+                <p class="tech-plain"><span class="t-zh">适用：</span><span class="t-en">Use when:</span>{s.when}</p>
                 <div class="skill-install">
                   <code>{s.install}</code>
-                  <button class="btn-copy" data-copyinstall={s.id}>复制命令</button>
+                  <button class="btn-copy" data-copyinstall={s.id}><span class="t-zh">复制命令</span><span class="t-en">Copy command</span></button>
                 </div>
                 <div class="tags">
                   <span class="tag">★ {s.stars}</span>
@@ -91,7 +82,7 @@ import { skillCats } from "../data/skills";
     }
   </main>
 
-  <Footer />
+  <SharedFooter />
 
   <script id="skilldata" type="application/json" set:html={JSON.stringify(skillCats.flatMap(c => c.skills).map(s => ({ id: s.id, install: s.install })))} />
   <script is:inline src="/demos.js?v=12" defer></script>

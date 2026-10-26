@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Footer from "../components/Footer.astro";
+import SharedHeader from "../shared/SharedHeader.astro";
+import SharedFooter from "../shared/SharedFooter.astro";
 import { site, categories, learningPath } from "../data/zh";
 ---
 
@@ -10,26 +11,13 @@ import { site, categories, learningPath } from "../data/zh";
   lang="zh-CN"
   path="/resources/"
 >
-  <header class="site">
-    <div class="wrap bar">
-      <a class="brand" href="/">
-        <span class="wordmark"><b>KNOW</b><span>HY</span></span>
-        <span class="cn">新知无尽</span>
-      </a>
-      <nav class="top">
-        <a href="/">技巧查询</a>
-        <a href="/icons/">图标库</a>
-        <a href="#path">学习顺序</a>
-        <button class="theme-toggle" data-themetoggle title="切换深色模式" aria-pressed="false">🌙</button>
-      </nav>
-    </div>
-  </header>
+  <SharedHeader current="resources" />
 
   <div class="hero">
     <div class="wrap">
-      <span class="kicker">DESIGN · 资源导航</span>
-      <h1>{site.title}</h1>
-      <p class="sub">{site.subtitle}</p>
+      <span class="kicker">DESIGN · <span class="t-zh">资源导航</span><span class="t-en">Resources</span></span>
+      <h1><span class="t-zh">{site.title}</span><span class="t-en">Design Resources</span></h1>
+      <p class="sub"><span class="t-zh">{site.subtitle}</span><span class="t-en">Curated design resources: tools, references and links, picked for AI-era UI work.</span></p>
       <p class="meta">{site.meta}</p>
     </div>
   </div>
@@ -77,5 +65,5 @@ import { site, categories, learningPath } from "../data/zh";
     </section>
   </main>
 
-  <Footer />
+  <SharedFooter />
 </Layout>

@@ -1,0 +1,122 @@
+---
+/**
+ * SharedHeader · knowhy 全站页眉（共享组件）
+ * 结构（参照要点 A7）：60px 吸顶、半透明底 + backdrop blur、底边框发丝线；
+ * 左 KNOWHY 字标 + 站名，右站内导航 + 语言控件（LangSwitch）+ 深色切换。
+ * 主题切换复用全站 [data-themetoggle] 委托（Layout 内联脚本）。
+ *
+ * Props:
+ *  - current 当前页 id（home|icons|resources|skills|ai|privacy），用于导航高亮
+ *  - home    站点首页 href（跨站移植时可指到其它域名/路径）
+ * Slot "actions"：右侧扩展控件（如 /ai/ 页的「清空」按钮）。
+ */
+import LangSwitch from "./LangSwitch.astro";
+
+interface NavItem {
+  id: string;
+  href: string;
+  zh: string;
+  en: string;
+}
+interface Props {
+  current?: string;
+  home?: string;
+}
+const { current = "", home = "/" } = Astro.props;
+
+const NAV: NavItem[] = [
+  { id: "home", href: "/", zh: "技巧查询", en: "Techniques" },
+  { id: "icons", href: "/icons/", zh: "图标库", en: "Icons" },
+  { id: "resources", href: "/resources/", zh: "资源导航", en: "Resources" },
+  { id: "skills", href: "/skills/", zh: "Skill 空间", en: "Skills" },
+  { id: "ai", href: "/ai/", zh: "AI 助手", en: "AI" },
+];
+---
+
+<header class="kh-header">
+  <div class="kh-header-bar">
+    <a class="kh-brand" href={home}>
+      <span class="kh-wordmark"><b>KNOW</b><span>HY</span></span>
+      <span class="kh-brand-cn"><span class="t-zh">新知无尽</span><span class="t-en">Design</span></span>
+    </a>
+    <nav class="kh-nav" aria-label="主导航 / Main navigation">
+      {
+        NAV.map((n) => (
+          <a href={n.href} class={n.id === current ? "on" : ""} aria-current={n.id === current ? "page" : undefined}>
+            <span class="t-zh">{n.zh}</span>
+            <span class="t-en">{n.en}</span>
+          </a>
+        ))
+      }
+    </nav>
+    <div class="kh-header-actions">
+      <slot name="actions" />
+      <LangSwitch />
+      <button
+        type="button"
+        class="kh-theme"
+        data-themetoggle
+        title="切换深色模式 / Toggle dark mode"
+        aria-pressed="false"
+      >🌙</button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .kh-header {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--kh-paper, #fff) 92%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--kh-line, #e4e7ec);
+  }
+  .kh-header-bar {
+    max-width: 1080px; margin: 0 auto; padding: 0 var(--kh-sp-3, 16px);
+    display: flex; align-items: center; justify-content: space-between; gap: var(--kh-sp-2, 8px);
+    height: 60px;
+  }
+  .kh-brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: inherit; flex: 0 0 auto; }
+  .kh-wordmark { font-weight: 800; letter-spacing: 0.08em; font-size: 17px; }
+  .kh-wordmark b { font-weight: 800; }
+  .kh-wordmark span { font-weight: 300; color: var(--kh-faint, #667085); }
+  .kh-brand-cn { font-size: var(--kh-fs-caption, 12px); color: var(--kh-faint, #667085); letter-spacing: 0.2em; }
+  .kh-nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
+  .kh-nav > a {
+    text-decoration: none; font-size: var(--kh-fs-sm, 13.5px); color: var(--kh-muted, #475467);
+    padding: 6px 10px; border-radius: var(--kh-r-ctrl, 8px); white-space: nowrap;
+    transition: background var(--kh-t-fast, 150ms) var(--kh-ease, ease-out),
+      color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
+  }
+  .kh-nav > a:hover { background: var(--kh-wash, #f8fafc); color: var(--kh-ink, #101828); }
+  .kh-nav > a.on { color: var(--kh-orange, #e85d2a); font-weight: 600; }
+  .kh-nav > a:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+  .kh-header-actions { display: flex; align-items: center; gap: var(--kh-sp-1, 4px); flex: 0 0 auto; }
+  .kh-theme {
+    font-size: 13px; line-height: 1.4; cursor: pointer;
+    background: var(--kh-wash, #f8fafc);
+    border: 1px solid var(--kh-line, #e4e7ec);
+    border-radius: var(--kh-pill, 9999px);
+    padding: 5px 11px; color: var(--kh-muted, #475467);
+    transition: border-color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
+  }
+  .kh-theme:hover { border-color: var(--kh-orange, #e85d2a); }
+  .kh-theme:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+  :global(.t-en) { display: none; }
+  :global([data-lang="en"]) :global(.t-en) { display: inline; }
+  :global([data-lang="en"]) :global(.t-zh) { display: none; }
+  @media (max-width: 720px) {
+    .kh-brand-cn { display: none; }
+    .kh-wordmark { font-size: 15.5px; }
+    .kh-nav { overflow-x: auto; scrollbar-width: none; }
+    .kh-nav::-webkit-scrollbar { display: none; }
+    .kh-nav > a { padding: 6px 5px; font-size: var(--kh-fs-caption, 12.5px); }
+    .kh-header-actions { gap: 2px; }
+  }
+  @media (max-width: 480px) {
+    /* 小屏语言按钮收紧为 🌐 + 箭头，给导航留空间（LangSwitch 内部类需 :global 跨组件作用） */
+    :global(.kh-langbtn) { padding: 5px 7px; }
+    :global(.kh-langbtn) :global(.kh-lang-cur) { display: none; }
+    .kh-theme { padding: 5px 8px; }
+  }
+</style>
