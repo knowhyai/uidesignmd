@@ -253,6 +253,32 @@ export const demos: Record<string, string> = {
   scrolly: `<div class="dm-scn"><div class="dm-scn-s"><b>1</b><p>文字固定，背景换</p></div><div class="dm-scn-s"><b>2</b><p>滚一段，讲一步</p></div><div class="dm-scn-s"><b>3</b><p>别排太密</p></div></div>`,
 
   hoverintent: `<div class="dm-hi"><div class="dm-hi-m"><button class="dm-btn dm-mini">即时展开</button><div class="dm-hi-d"><a>菜单一</a><a>菜单二</a></div></div><div class="dm-hi-m hi-delay"><button class="dm-btn dm-mini">意图展开</button><div class="dm-hi-d"><a>菜单一</a><a>菜单二</a></div></div></div>`,
+  introloader: `<div class="dm-intro" data-demo="introloader">
+    <div class="dm-intro-page"><strong>欢迎来到首页</strong><i></i><i></i></div>
+    <div class="dm-intro-curtain"><span>◆ LOGO</span><b>0%</b><i></i></div>
+    <button type="button" class="dm-btn dm-mini dm-intro-replay" data-action="mo-replay">重播</button>
+  </div>`,
+  clipreveal: `<div class="dm-clip" data-demo="clipreveal" role="button" tabindex="0" aria-label="切换夜间模式" aria-pressed="false">
+    <span class="dm-clip-base">白天</span>
+    <span class="dm-clip-top" aria-hidden="true"><span>夜间</span></span>
+    <span class="dm-hint">点任意位置</span>
+  </div>`,
+  megamenu: `<div class="dm-mega" data-demo="megamenu">
+    <div class="dm-mega-nav">
+      <strong>LOGO</strong>
+      <div class="dm-mega-items">
+        <button type="button" aria-expanded="false">产品</button>
+        <button type="button" aria-expanded="false">方案</button>
+        <button type="button" aria-expanded="false">资源</button>
+        <i class="dm-mega-ul" aria-hidden="true"></i>
+      </div>
+    </div>
+    <div class="dm-mega-panel" aria-hidden="true" inert>
+      <div><strong>产品概览</strong><a>功能介绍</a><a>最新发布</a></div>
+      <div><strong>快速开始</strong><a>入门指南</a><a>常见问题</a></div>
+      <div class="dm-mega-feature"><strong>推荐</strong><a>精选案例</a><a>查看示例</a></div>
+    </div>
+  </div>`,
 
   // ===== 新增：运镜 demos =====
   camdollyin: `<div class="dm-cam"><div class="dm-cam-vp"><div class="dm-cam-sc cam-push"></div><span class="dm-cam-tag">PUSH IN</span></div><div class="dm-formula"><b>推镜</b> · 慢速 3s · 主体居中 · 停在特写</div></div>`,

@@ -37,7 +37,7 @@ for (const t of techniques) {
         <div class="ai-welcome">
           <div class="ai-welcome-icon">✨</div>
           <h2><span class="t-zh">用大白话描述你想要的效果</span><span class="t-en">Describe the effect you want</span></h2>
-          <p><span class="t-zh">我会从 153 个设计技巧里找最合适的，直接展示实时演示，并生成可复制的 Prompt</span><span class="t-en">I'll find the best techniques from 153, show live demos, and generate copy-ready prompts</span></p>
+          <p><span class="t-zh">我会从 156 个设计技巧里找最合适的，直接展示实时演示，并生成可复制的 Prompt</span><span class="t-en">I'll find the best techniques from 156, show live demos, and generate copy-ready prompts</span></p>
           <div class="ai-suggests">
             <button class="ai-suggest" data-query="按下去QQ弹弹的按钮" data-query-en="Bouncy button press effect"><span class="t-zh">按下去 QQ 弹弹的按钮</span><span class="t-en">Bouncy button press effect</span></button>
             <button class="ai-suggest" data-query="高级感深色模式" data-query-en="Premium dark mode"><span class="t-zh">高级感深色模式</span><span class="t-en">Premium dark mode</span></button>
@@ -63,6 +63,7 @@ for (const t of techniques) {
   <script define:vars={{ techMap }}>
     window.KNOWHY_TECHMAP = techMap;
   </script>
+  <script is:inline src="/demos.js?v=9" data-motion-only defer></script>
   <script is:inline src="/ai-page.js?v=2"></script>
 </Layout>
 

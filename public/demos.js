@@ -1,6 +1,12 @@
 // design.knowhy.net 演示交互 + 搜索 + 复制
+const motionOnly = document.currentScript?.hasAttribute("data-motion-only");
 (function () {
   "use strict";
+
+  if (motionOnly) {
+    initMotionBatch(document);
+    return;
+  }
 
 
   // ---------- 通用：复制 ----------
@@ -1263,6 +1269,7 @@ if (action === "pickup") {
     });
   }
   initNewDemos(document);
+  initMotionBatch(document);
 })();
 
   // 字体实验室
@@ -1378,9 +1385,214 @@ if (action === "pickup") {
     } catch (err) {}
   });
 
+/* ===== 开场动画、遮罩展开、悬停菜单 ===== */
+function initMotionBatch(root = document) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const selector = '[data-demo="introloader"], [data-demo="clipreveal"], [data-demo="megamenu"]';
+  const demos = [...root.querySelectorAll(selector)];
+  if (root.matches?.(selector)) demos.unshift(root);
+
+  demos.forEach(function (el) {
+    if (el._moInit) return;
+    el._moInit = true;
+
+    let visible = false;
+    let timer;
+    let frame;
+    let start;
+    function stop() {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    }
+
+    if (el.dataset.demo === "introloader") {
+      const counter = el.querySelector(".dm-intro-curtain b");
+      function progress(value) {
+        counter.textContent = Math.round(value * 100) + "%";
+        el.style.setProperty("--progress", value);
+      }
+      function replay() {
+        stop();
+        if (reduced) {
+          progress(1);
+          el.classList.add("revealed");
+          return;
+        }
+        el.classList.remove("playing", "revealed");
+        progress(0);
+        if (!visible) return;
+        // Commit the reset before restarting the entrance transition.
+        void el.offsetWidth;
+        el.classList.add("playing");
+        const began = performance.now();
+        function tick(now) {
+          const elapsed = now - began;
+          const fraction = Math.max(0, Math.min(1, (elapsed - 300) / 1300));
+          progress(1 - Math.pow(1 - fraction, 3));
+          if (fraction < 1) {
+            frame = requestAnimationFrame(tick);
+          } else {
+            el.classList.add("revealed");
+            timer = setTimeout(replay, 1700);
+          }
+        }
+        frame = requestAnimationFrame(tick);
+      }
+      start = el._moReplay = replay;
+      if (reduced) replay();
+    } else if (el.dataset.demo === "clipreveal") {
+      const top = el.querySelector(".dm-clip-top");
+      const base = el.querySelector(".dm-clip-base");
+      const positions = [[22, 36], [78, 65], [62, 25], [35, 74]];
+      let position = 0;
+      function show(open) {
+        el.classList.toggle("open", open);
+        el.setAttribute("aria-pressed", String(open));
+        top.setAttribute("aria-hidden", String(!open));
+        base.setAttribute("aria-hidden", String(open));
+        top.inert = !open;
+        base.inert = open;
+      }
+      function toggle(x, y) {
+        el.style.setProperty("--x", x + "%");
+        el.style.setProperty("--y", y + "%");
+        show(!el.classList.contains("open"));
+      }
+      start = function () {
+        if (el.hasAttribute("data-touched")) return;
+        timer = setTimeout(function () {
+          toggle(...positions[position]);
+          position = (position + 1) % positions.length;
+          start();
+        }, 2600);
+      };
+      function activate(x, y) {
+        el.dataset.touched = "";
+        stop();
+        toggle(x, y);
+      }
+      el.addEventListener("click", function (event) {
+        const rect = el.getBoundingClientRect();
+        activate(event.detail ? (event.clientX - rect.left) / rect.width * 100 : 50,
+          event.detail ? (event.clientY - rect.top) / rect.height * 100 : 50);
+      });
+      el.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        if (!event.repeat) activate(50, 50);
+      });
+      show(reduced);
+    } else {
+      const buttons = [...el.querySelectorAll(".dm-mega-items button")];
+      const panel = el.querySelector(".dm-mega-panel");
+      const heading = panel.querySelector("strong");
+      const headings = ["产品概览", "方案概览", "资源概览"];
+      let active = -1;
+      let step = 0;
+      let manual = false;
+      let restoringFocus = false;
+      initMotionBatch.menuCount = (initMotionBatch.menuCount || 0) + 1;
+      panel.id = "dm-mega-panel-" + initMotionBatch.menuCount;
+
+      function show(index) {
+        clearTimeout(timer);
+        active = index;
+        const open = index >= 0;
+        el.classList.toggle("open", open);
+        panel.inert = !open;
+        panel.setAttribute("aria-hidden", String(!open));
+        buttons.forEach(function (button, i) {
+          button.setAttribute("aria-expanded", String(i === index));
+        });
+        if (open) {
+          heading.textContent = headings[index];
+          el.style.setProperty("--underline", buttons[index].offsetLeft + "px");
+        }
+      }
+      function takeControl() {
+        manual = true;
+        stop();
+        clearTimeout(timer);
+      }
+      function closeSoon() {
+        clearTimeout(timer);
+        timer = setTimeout(function () { show(-1); }, 150);
+      }
+      start = function () {
+        if (manual) return;
+        show(step === buttons.length ? -1 : step);
+        step = (step + 1) % (buttons.length + 1);
+        timer = setTimeout(start, 2200);
+      };
+      el.addEventListener("pointerenter", function (event) {
+        if (event.pointerType === "mouse") takeControl();
+      });
+      el.addEventListener("pointerleave", function (event) {
+        if (event.pointerType === "mouse") closeSoon();
+      });
+      const nav = el.querySelector(".dm-mega-nav");
+      [nav, panel].forEach(function (region) {
+        region.addEventListener("pointerenter", function (event) {
+          if (event.pointerType === "mouse") clearTimeout(timer);
+        });
+        region.addEventListener("pointerleave", function (event) {
+          if (event.pointerType === "mouse") closeSoon();
+        });
+      });
+      el.addEventListener("focusout", function (event) {
+        if (!el.contains(event.relatedTarget)) closeSoon();
+      });
+      el.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape" || active < 0) return;
+        const button = buttons[active];
+        takeControl();
+        show(-1);
+        restoringFocus = true;
+        button.focus();
+        restoringFocus = false;
+      });
+      buttons.forEach(function (button, index) {
+        button.setAttribute("aria-controls", panel.id);
+        button.addEventListener("pointerenter", function (event) {
+          if (event.pointerType !== "mouse") return;
+          takeControl();
+          show(index);
+        });
+        button.addEventListener("focus", function () {
+          if (restoringFocus || !button.matches(":focus-visible")) return;
+          takeControl();
+          show(index);
+        });
+        button.addEventListener("click", function (event) {
+          takeControl();
+          if (event.pointerType !== "mouse" || event.detail === 0) show(active === index ? -1 : index);
+          else show(index);
+        });
+      });
+      if (reduced) show(0);
+    }
+
+    if (!reduced) {
+      const observer = new IntersectionObserver(function ([entry]) {
+        if (visible === entry.isIntersecting) return;
+        visible = entry.isIntersecting;
+        if (visible) start();
+        else stop();
+      });
+      observer.observe(el);
+    }
+  });
+}
+
+document.addEventListener("click", function (event) {
+  const button = event.target.closest('[data-action="mo-replay"]');
+  if (button) button.closest(".dm-intro")?._moReplay?.();
+});
+
 /* ===== KNOWHY_initDemos: 为动态注入的 demo 重新初始化 ===== */
 window.KNOWHY_initDemos = function (container) {
   if (!container) container = document;
+  if (motionOnly) return initMotionBatch(container);
   var q = function (sel) { return Array.prototype.slice.call(container.querySelectorAll(sel)); };
 
   // countup: 数字滚动
@@ -1459,4 +1671,5 @@ window.KNOWHY_initDemos = function (container) {
       if (pop2) pop2.classList.remove("show");
     }
   });
+  initMotionBatch(container);
 };

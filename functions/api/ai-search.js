@@ -12,6 +12,7 @@ pagination | Pagination 分页 | 导航 | 页码、翻页、每页条数、长�
 drawer | Drawer 抽屉导航 | 导航 | 汉堡菜单、侧边栏、滑出、移动端导航
 command | Command Palette 命令面板 | 导航 | cmd+k、快捷键、效率、搜功能
 dropdown | Dropdown Menu 下拉菜单 | 导航 | 头像菜单、更多按钮、弹出菜单、右上角
+mega-menu | Mega Menu / Hover Dropdown 悬停菜单 | 导航 | 悬停菜单、大菜单、mega menu、鼠标放上去展开、多列菜单、官网导航、hover dropdown
 popover | Popover 弹出层 | 导航 | 小卡片、悬浮卡、详情、关注按钮
 toast | Toast 轻提示 | 反馈提示 | 小提示条、已复制、保存成功、自动消失
 skeleton | Skeleton Screen 骨架屏 | 反馈提示 | 加载占位、灰色块、首屏、占位
@@ -88,6 +89,8 @@ h-scroll | Horizontal Scroll 横向滚动 | 动效 | 横向滚动、横滑、hor
 scroll-zoom | Scroll Zoom 滚动缩放 | 动效 | 滚动缩放、scroll zoom、滚着放大、推进感
 scrollytelling | Scrollytelling 滚动叙事 | 动效 | 滚动叙事、scrollytelling、滚着讲故事、分步
 hover-intent | Hover Intent 悬停意图 | 动效 | 悬停意图、hover intent、防误触、菜单延迟
+intro-loader | Intro / Preloader Animation 开场动画 | 动效 | 开场动画、加载动画、preloader、进站动画、品牌开屏、幕布拉开、载入页
+clip-reveal | Mask / Clip-path Reveal 遮罩展开 | 动效 | 遮罩展开、点击展开、圆形扩散、clip-path、揭开、擦除转场、reveal
 dolly-in | Dolly In 推镜 | 动效 | 推镜、dolly、推进、镜头推进
 pull-out | Dolly Out 拉镜 | 动效 | 拉镜、dolly out、拉远、揭示全景
 pan-shot | Pan 摇镜 | 动效 | 摇镜、pan、横摇、左右扫
@@ -156,7 +159,7 @@ film-ascii-crt | ASCII / CRT Terminal ASCII终端 | 动效 | ASCII动画、终�
 film-dataviz | Data-viz Motion 数据可视化动效 | 动效 | 数据动画、图表动画、柱状图生长、折线绘制、数字滚动
 `;
 
-const VALID_IDS = new Set(`masonry,bento,sticky,split,responsive,breadcrumb,tabs,pagination,drawer,command,dropdown,popover,toast,skeleton,empty,modal,tooltip,popconfirm,loadingbtn,alert,progress,spinner,screenshake,switch,otp,searchbox,rating,stepper,carousel,accordion,timeline,avatars,badge,pricing,testimonial,statcard,countdown,confetti,infscroll,darkmode,fadeup,typewriter,countup,parallax,hoverlift,dialogue,glass,gtext,neon,glitch,marquee,shimmerbtn,float,blob,particles,starfield,colorscheme,typography,iconstyle,illustration,imagetreat,grain,brand,navbar,card,login,formvalid,steps,footer,notfound,backtop,fade-in,slide-in,stagger,blur-reveal,line-reveal,text-scramble,magnetic-btn,cursor-follow,tilt-card,spotlight,easing,reduced-motion,h-scroll,scroll-zoom,scrollytelling,hover-intent,dolly-in,pull-out,pan-shot,orbit-shot,fpv-shot,dolly-zoom,broken-grid,diptych,tri-hierarchy,focal-point,font-personality,didot-serif,grotesque-sans,font-pairing,variable-font,line-height,letter-spacing,font-loading,cjk-mixed,tabular-nums,fluid-type,text-balance,type-scale,dmgnum,healthbar,hitflash,combo,skillcd,xpbar,bosshp,dmgvin,lootspark,floattext,dropcap,pullquote,textgrad,textstroke,verticaltext,ligature,smallcaps,text3d,mg-flat-vector,mg-cel-boil,mg-line-art,mg-isometric,mg-3d-render,mg-morph,mg-sticker,mg-hud,mg-collage,mg-aurora-glass,mg-bauhaus,mg-synthwave,mg-pixel,mg-liquid,mg-hanazi,film-ink-wash,film-blueprint,film-risograph,film-swiss-motion,film-paper-popup,film-papercut-red,film-shadow-puppet,film-whiteboard,film-ascii-crt,film-dataviz`.split(","));
+const VALID_IDS = new Set(`masonry,bento,sticky,split,responsive,breadcrumb,tabs,pagination,drawer,command,dropdown,mega-menu,popover,toast,skeleton,empty,modal,tooltip,popconfirm,loadingbtn,alert,progress,spinner,screenshake,switch,otp,searchbox,rating,stepper,carousel,accordion,timeline,avatars,badge,pricing,testimonial,statcard,countdown,confetti,infscroll,darkmode,fadeup,typewriter,countup,parallax,hoverlift,dialogue,glass,gtext,neon,glitch,marquee,shimmerbtn,float,blob,particles,starfield,colorscheme,typography,iconstyle,illustration,imagetreat,grain,brand,navbar,card,login,formvalid,steps,footer,notfound,backtop,fade-in,slide-in,stagger,blur-reveal,line-reveal,text-scramble,magnetic-btn,cursor-follow,tilt-card,spotlight,easing,reduced-motion,h-scroll,scroll-zoom,scrollytelling,hover-intent,intro-loader,clip-reveal,dolly-in,pull-out,pan-shot,orbit-shot,fpv-shot,dolly-zoom,broken-grid,diptych,tri-hierarchy,focal-point,font-personality,didot-serif,grotesque-sans,font-pairing,variable-font,line-height,letter-spacing,font-loading,cjk-mixed,tabular-nums,fluid-type,text-balance,type-scale,dmgnum,healthbar,hitflash,combo,skillcd,xpbar,bosshp,dmgvin,lootspark,floattext,dropcap,pullquote,textgrad,textstroke,verticaltext,ligature,smallcaps,text3d,mg-flat-vector,mg-cel-boil,mg-line-art,mg-isometric,mg-3d-render,mg-morph,mg-sticker,mg-hud,mg-collage,mg-aurora-glass,mg-bauhaus,mg-synthwave,mg-pixel,mg-liquid,mg-hanazi,film-ink-wash,film-blueprint,film-risograph,film-swiss-motion,film-paper-popup,film-papercut-red,film-shadow-puppet,film-whiteboard,film-ascii-crt,film-dataviz`.split(","));
 
 // 内存级轻量限流池（避免消耗 Cloudflare KV 免费写入配额）
 const rateLimitMap = new Map();
