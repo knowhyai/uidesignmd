@@ -82,17 +82,18 @@ const cur = langs.find((l) => l.code === current) ?? langs[0];
       color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
   }
   .kh-langbtn:hover { border-color: var(--kh-orange, #e85d2a); color: var(--kh-orange, #e85d2a); }
+  .kh-langbtn:active { transform: scale(0.97); }
   .kh-langbtn:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
   .kh-caret { font-size: 10px; opacity: .7; transition: transform var(--kh-t-fast, 150ms) var(--kh-ease, ease-out); }
   .kh-lang.open .kh-caret { transform: rotate(180deg); }
   .kh-langmenu {
-    position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 70;
     margin: 0; padding: 6px; list-style: none;
     min-width: 150px;
     background: var(--kh-paper, #fff);
     border: 1px solid var(--kh-line, #e4e7ec);
     border-radius: var(--kh-r-ctrl, 8px);
-    box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+    box-shadow: var(--kh-shadow-pop, 0 10px 28px rgba(11, 31, 58, 0.12));
   }
   .kh-langmenu[hidden] { display: none; }
   .kh-langitem {
@@ -144,6 +145,7 @@ const cur = langs.find((l) => l.code === current) ?? langs[0];
     }
     function choose(code, storageKey) {
       document.documentElement.dataset.lang = code;
+      document.documentElement.lang = code === "en" ? "en" : "zh-CN";
       try { localStorage.setItem(storageKey, code); } catch (e) {}
       syncUI();
       document.dispatchEvent(new CustomEvent("knowhy:langchange", { detail: code }));
@@ -168,6 +170,13 @@ const cur = langs.find((l) => l.code === current) ?? langs[0];
           o.classList.remove("open");
           o.querySelector("[data-khlang-menu]").hidden = true;
           o.querySelector("[data-khlang-btn]").setAttribute("aria-expanded", "false");
+        });
+        document.querySelectorAll("[data-khnet].open").forEach(function (o) {
+          o.classList.remove("open");
+          var nm = o.querySelector("[data-khnet-menu]");
+          var nb = o.querySelector("[data-khnet-btn]");
+          if (nm) nm.hidden = true;
+          if (nb) nb.setAttribute("aria-expanded", "false");
         });
         if (open) {
           m2.hidden = false;

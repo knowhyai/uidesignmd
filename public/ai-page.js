@@ -17,6 +17,51 @@
   var conversation = loadHistory();         // [{role, content, data?}]
 
   function isEn() { return document.documentElement.dataset.lang === "en"; }
+  function syncPlaceholder() {
+    input.placeholder = isEn()
+      ? "Describe a UI effect, or paste a screenshot / URL…"
+      : "描述想要的界面效果，或粘贴截图 / 链接…";
+  }
+  syncPlaceholder();
+  document.addEventListener("knowhy:langchange", syncPlaceholder);
+
+  function showToast(msg) {
+    var toast = document.getElementById("global-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "global-toast";
+      toast.className = "global-toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toast.classList.remove("show"); }, 1600);
+  }
+  function copyPrompt(text, btn) {
+    function done() {
+      var en = isEn();
+      if (btn) {
+        var orig = btn.innerHTML;
+        btn.textContent = en ? "Copied ✓" : "已复制 ✓";
+        setTimeout(function () { btn.innerHTML = orig; }, 1600);
+      }
+      showToast(en ? "Copied to clipboard" : "已复制到剪贴板");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+  }
   function escapeHtml(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
@@ -117,8 +162,7 @@
   function bindCopyButtons(root) {
     root.querySelectorAll("[data-aiprompt]").forEach(function (b) {
       b.addEventListener("click", function () {
-        if (typeof copyText === "function") copyText(b.getAttribute("data-aiprompt"), b);
-        else if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute("data-aiprompt"));
+        copyPrompt(b.getAttribute("data-aiprompt") || "", b);
       });
     });
   }

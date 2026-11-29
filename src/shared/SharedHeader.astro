@@ -1,14 +1,13 @@
 ---
 /**
  * SharedHeader · knowhy 全站页眉（共享组件）
- * 结构（参照要点 A7）：60px 吸顶、半透明底 + backdrop blur、底边框发丝线；
- * 左 KNOWHY 字标 + 站名，右站内导航 + 语言控件（LangSwitch）+ 深色切换。
- * 主题切换复用全站 [data-themetoggle] 委托（Layout 内联脚本）。
- *
- * Props:
- *  - current 当前页 id（home|icons|resources|skills|ai|privacy），用于导航高亮
- *  - home    站点首页 href（跨站移植时可指到其它域名/路径）
- * Slot "actions"：右侧扩展控件（如 /ai/ 页的「清空」按钮）。
+ * 结构：
+ * - 桌面端（>720px）：60px 单行吸顶 + 半透明毛玻璃 + 发丝底线；
+ *   左：KNOWHY 字标 + 全家桶站群切换（含一键回 knowhy.net 主站）
+ *   中：站内导航（5 项）
+ *   右：扩展 slot + LangSwitch + 深色切换
+ * - 移动端（≤720px）：双行吸顶（上行品牌+站群+控件，下行完整站内导航），
+ *   避免 390px 窄屏折行错位、导航被藏起或与操作按钮挤压。
  */
 import LangSwitch from "./LangSwitch.astro";
 
@@ -17,6 +16,15 @@ interface NavItem {
   href: string;
   zh: string;
   en: string;
+}
+interface FamilySite {
+  href: string;
+  domain: string;
+  zh: string;
+  en: string;
+  descZh: string;
+  descEn: string;
+  current?: boolean;
 }
 interface Props {
   current?: string;
@@ -31,14 +39,102 @@ const NAV: NavItem[] = [
   { id: "skills", href: "/skills/", zh: "Skill 空间", en: "Skills" },
   { id: "ai", href: "/ai/", zh: "AI 助手", en: "AI" },
 ];
+
+/* 仅收录经实测验证 HTTP 200 的公开 KNOWHY 全家桶站点 */
+const FAMILY_SITES: FamilySite[] = [
+  { href: "https://design.knowhy.net/", domain: "design.knowhy.net", zh: "Design · 设计", en: "Design", descZh: "技巧演示、图标库与 Prompt", descEn: "UI techniques, icons & prompts", current: true },
+  { href: "https://pixjuice.knowhy.net/", domain: "pixjuice.knowhy.net", zh: "PixJuice · 像素", en: "PixJuice", descZh: "像素特效与游戏手感配方", descEn: "Pixel effects & game-feel recipes" },
+  { href: "https://lab.knowhy.net/", domain: "lab.knowhy.net", zh: "Lab · 教程", en: "Lab", descZh: "AI 教程、研究与工作流", descEn: "AI guides, research & workflows" },
+  { href: "https://news.knowhy.net/", domain: "news.knowhy.net", zh: "News · 快讯", en: "News", descZh: "AI 行业快讯与 RSS 订阅", descEn: "AI industry news & RSS" },
+  { href: "https://apps.knowhy.net/", domain: "apps.knowhy.net", zh: "Apps · 小工具", en: "Apps", descZh: "自研效率软件与浏览器插件", descEn: "Handcrafted apps & extensions" },
+  { href: "https://models.knowhy.net/", domain: "models.knowhy.net", zh: "Models · 模型库", en: "Models", descZh: "AI 模型规格、价格与评分", descEn: "AI model directory & benchmarks" },
+  { href: "https://scope.knowhy.net/", domain: "scope.knowhy.net", zh: "Scope · 雷达", en: "Scope", descZh: "全球新项目与融资策展雷达", descEn: "Global indie & startup radar" },
+];
 ---
+
+<a class="kh-skip" href="#main">
+  <span class="t-zh">跳至正文</span><span class="t-en">Skip to content</span>
+</a>
 
 <header class="kh-header">
   <div class="kh-header-bar">
-    <a class="kh-brand" href={home}>
-      <span class="kh-wordmark"><b>KNOW</b><span>HY</span></span>
-      <span class="kh-brand-cn"><span class="t-zh">新知无尽</span><span class="t-en">Design</span></span>
-    </a>
+    <div class="kh-brand-group">
+      <a class="kh-brand" href={home}>
+        <span class="kh-wordmark"><b>KNOW</b><span>HY</span></span>
+        <span class="kh-brand-sub"><span class="t-zh">设计</span><span class="t-en">Design</span></span>
+      </a>
+
+      <div class="kh-net" data-khnet>
+        <button
+          type="button"
+          class="kh-netbtn"
+          data-khnet-btn
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label="KNOWHY 站群与主站入口 / KNOWHY Network"
+          title="KNOWHY 站群切换 / KNOWHY Network"
+        >
+          <svg class="kh-net-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="currentColor">
+            <rect x="1.5" y="1.5" width="5" height="5" rx="1.2" />
+            <rect x="9.5" y="1.5" width="5" height="5" rx="1.2" />
+            <rect x="1.5" y="9.5" width="5" height="5" rx="1.2" />
+            <rect x="9.5" y="9.5" width="5" height="5" rx="1.2" />
+          </svg>
+          <span class="kh-net-label"><span class="t-zh">站群</span><span class="t-en">Sites</span></span>
+          <span class="kh-net-caret" aria-hidden="true">▾</span>
+        </button>
+
+        <div class="kh-netmenu" role="menu" aria-label="KNOWHY 全家桶 / KNOWHY Network" hidden data-khnet-menu>
+          <a class="kh-net-home" href="https://knowhy.net/" target="_blank" rel="noopener" role="menuitem">
+            <span class="kh-net-home-title">
+              <span class="t-zh">← 返回 KNOWHY 主站</span>
+              <span class="t-en">← Back to KNOWHY Home</span>
+            </span>
+            <span class="kh-net-domain">knowhy.net ↗</span>
+          </a>
+          <div class="kh-net-sep" role="separator"></div>
+          <div class="kh-net-head">
+            <span class="t-zh">KNOWHY 全家桶</span>
+            <span class="t-en">KNOWHY Network</span>
+          </div>
+          <div class="kh-net-list">
+            {
+              FAMILY_SITES.map((s) => (
+                <a
+                  href={s.href}
+                  class={s.current ? "kh-net-item is-current" : "kh-net-item"}
+                  role="menuitem"
+                  aria-current={s.current ? "location" : undefined}
+                  {...(!s.current ? { target: "_blank", rel: "noopener" } : {})}
+                >
+                  <span class="kh-net-row">
+                    <strong>
+                      <span class="t-zh">{s.zh}</span>
+                      <span class="t-en">{s.en}</span>
+                    </strong>
+                    <span class="kh-net-badge">
+                      {s.current ? (
+                        <>
+                          <span class="t-zh">本站 ✓</span>
+                          <span class="t-en">Here ✓</span>
+                        </>
+                      ) : (
+                        `${s.domain} ↗`
+                      )}
+                    </span>
+                  </span>
+                  <span class="kh-net-desc">
+                    <span class="t-zh">{s.descZh}</span>
+                    <span class="t-en">{s.descEn}</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
     <nav class="kh-nav" aria-label="主导航 / Main navigation">
       {
         NAV.map((n) => (
@@ -49,6 +145,7 @@ const NAV: NavItem[] = [
         ))
       }
     </nav>
+
     <div class="kh-header-actions">
       <slot name="actions" />
       <LangSwitch />
@@ -57,6 +154,7 @@ const NAV: NavItem[] = [
         class="kh-theme"
         data-themetoggle
         title="切换深色模式 / Toggle dark mode"
+        aria-label="切换深色模式 / Toggle dark mode"
         aria-pressed="false"
       >🌙</button>
     </div>
@@ -64,6 +162,15 @@ const NAV: NavItem[] = [
 </header>
 
 <style>
+  .kh-skip {
+    position: fixed; left: 12px; top: -60px; z-index: 200;
+    background: var(--kh-blue, #0b1f3a); color: #fff;
+    padding: 8px 14px; border-radius: var(--kh-r-ctrl, 8px);
+    font-size: 13px; font-weight: 600; text-decoration: none;
+    transition: top var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
+  }
+  .kh-skip:focus { top: 10px; outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+
   .kh-header {
     position: sticky; top: 0; z-index: 50;
     background: color-mix(in srgb, var(--kh-paper, #fff) 92%, transparent);
@@ -76,11 +183,90 @@ const NAV: NavItem[] = [
     display: flex; align-items: center; justify-content: space-between; gap: var(--kh-sp-2, 8px);
     height: 60px;
   }
-  .kh-brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: inherit; flex: 0 0 auto; }
-  .kh-wordmark { font-weight: 800; letter-spacing: 0.08em; font-size: 17px; }
+  .kh-brand-group { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-width: 0; }
+  .kh-brand {
+    display: inline-flex; align-items: baseline; gap: 7px;
+    text-decoration: none; color: inherit; flex: 0 0 auto;
+    border-radius: 6px; padding: 3px 2px;
+  }
+  .kh-brand:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+  .kh-wordmark { font-weight: 800; letter-spacing: 0.08em; font-size: 17px; color: var(--kh-ink, #101828); }
   .kh-wordmark b { font-weight: 800; }
   .kh-wordmark span { font-weight: 300; color: var(--kh-faint, #667085); }
-  .kh-brand-cn { font-size: var(--kh-fs-caption, 12px); color: var(--kh-faint, #667085); letter-spacing: 0.2em; }
+  .kh-brand-sub {
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--kh-orange, #e85d2a);
+    background: var(--kh-orange-tint, #fdf1ea);
+    padding: 1px 7px; border-radius: var(--kh-pill, 9999px);
+    line-height: 1.5;
+  }
+
+  /* ---- KNOWHY 站群切换器 ---- */
+  .kh-net { position: relative; display: inline-flex; }
+  .kh-netbtn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12.5px; line-height: 1.4; font-family: inherit;
+    color: var(--kh-muted, #475467);
+    background: var(--kh-wash, #f8fafc);
+    border: 1px solid var(--kh-line, #e4e7ec);
+    border-radius: var(--kh-r-ctrl, 8px);
+    padding: 5px 9px; cursor: pointer; white-space: nowrap;
+    transition: border-color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out),
+      color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out),
+      transform 80ms ease-out;
+  }
+  .kh-netbtn:hover { border-color: var(--kh-orange, #e85d2a); color: var(--kh-orange, #e85d2a); }
+  .kh-netbtn:active { transform: scale(0.97); }
+  .kh-netbtn:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+  .kh-net-ico { opacity: 0.8; flex-shrink: 0; }
+  .kh-net-caret { font-size: 10px; opacity: 0.7; transition: transform var(--kh-t-fast, 150ms) var(--kh-ease, ease-out); }
+  .kh-net.open .kh-net-caret { transform: rotate(180deg); }
+  .kh-net.open .kh-netbtn { border-color: var(--kh-orange, #e85d2a); color: var(--kh-orange, #e85d2a); }
+
+  .kh-netmenu {
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 70;
+    width: min(320px, calc(100vw - 24px));
+    padding: 8px;
+    background: var(--kh-paper, #fff);
+    border: 1px solid var(--kh-line, #e4e7ec);
+    border-radius: var(--kh-r-card, 12px);
+    box-shadow: var(--kh-shadow-pop, 0 10px 28px rgba(11, 31, 58, 0.12));
+  }
+  .kh-netmenu[hidden] { display: none; }
+  .kh-net-home {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 11px; border-radius: var(--kh-r-ctrl, 8px);
+    text-decoration: none;
+    background: var(--kh-blue, #0b1f3a); color: #fff;
+    font-size: 13px; font-weight: 600;
+    transition: background var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
+  }
+  .kh-net-home:hover { background: var(--kh-blue-2, #16305a); }
+  .kh-net-home:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+  .kh-net-domain { font-size: 11.5px; font-weight: 500; opacity: 0.78; white-space: nowrap; }
+  .kh-net-sep { height: 1px; background: var(--kh-line, #e4e7ec); margin: 8px 0 6px; }
+  .kh-net-head {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--kh-faint, #667085); padding: 2px 10px 4px;
+  }
+  .kh-net-list { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow-y: auto; }
+  .kh-net-item {
+    display: flex; flex-direction: column; gap: 1px;
+    padding: 7px 10px; border-radius: var(--kh-r-ctrl, 8px);
+    text-decoration: none; color: var(--kh-ink, #101828);
+    transition: background var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
+  }
+  .kh-net-item:hover { background: var(--kh-wash, #f8fafc); }
+  .kh-net-item:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+  .kh-net-item.is-current { background: var(--kh-orange-tint, #fdf1ea); }
+  .kh-net-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .kh-net-row strong { font-size: 13px; font-weight: 600; color: var(--kh-ink, #101828); }
+  .kh-net-item.is-current .kh-net-row strong { color: var(--kh-orange, #e85d2a); }
+  .kh-net-badge { font-size: 11px; color: var(--kh-faint, #667085); white-space: nowrap; }
+  .kh-net-item.is-current .kh-net-badge { color: var(--kh-orange, #e85d2a); font-weight: 600; }
+  .kh-net-desc { font-size: 11.5px; color: var(--kh-muted, #475467); line-height: 1.4; }
+
+  /* ---- 站内主导航 ---- */
   .kh-nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
   .kh-nav > a {
     text-decoration: none; font-size: var(--kh-fs-sm, 13.5px); color: var(--kh-muted, #475467);
@@ -89,34 +275,122 @@ const NAV: NavItem[] = [
       color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
   }
   .kh-nav > a:hover { background: var(--kh-wash, #f8fafc); color: var(--kh-ink, #101828); }
-  .kh-nav > a.on { color: var(--kh-orange, #e85d2a); font-weight: 600; }
+  .kh-nav > a:active { background: var(--kh-line, #e4e7ec); }
+  .kh-nav > a.on { color: var(--kh-orange, #e85d2a); font-weight: 600; background: var(--kh-orange-tint, #fdf1ea); }
   .kh-nav > a:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
-  .kh-header-actions { display: flex; align-items: center; gap: var(--kh-sp-1, 4px); flex: 0 0 auto; }
+
+  .kh-header-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
   .kh-theme {
     font-size: 13px; line-height: 1.4; cursor: pointer;
     background: var(--kh-wash, #f8fafc);
     border: 1px solid var(--kh-line, #e4e7ec);
     border-radius: var(--kh-pill, 9999px);
-    padding: 5px 11px; color: var(--kh-muted, #475467);
-    transition: border-color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
+    padding: 5px 10px; color: var(--kh-muted, #475467);
+    min-width: 34px; min-height: 30px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: border-color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out), transform 80ms ease-out;
   }
   .kh-theme:hover { border-color: var(--kh-orange, #e85d2a); }
+  .kh-theme:active { transform: scale(0.95); }
   .kh-theme:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+
   :global(.t-en) { display: none; }
   :global([data-lang="en"]) :global(.t-en) { display: inline; }
   :global([data-lang="en"]) :global(.t-zh) { display: none; }
-  @media (max-width: 720px) {
-    .kh-brand-cn { display: none; }
-    .kh-wordmark { font-size: 15.5px; }
-    .kh-nav { overflow-x: auto; scrollbar-width: none; }
-    .kh-nav::-webkit-scrollbar { display: none; }
-    .kh-nav > a { padding: 6px 5px; font-size: var(--kh-fs-caption, 12.5px); }
-    .kh-header-actions { gap: 2px; }
+
+  @media (max-width: 900px) {
+    .kh-brand-sub { display: none; }
+    .kh-nav > a { padding: 6px 8px; font-size: 13px; }
   }
-  @media (max-width: 480px) {
-    /* 小屏语言按钮收紧为 🌐 + 箭头，给导航留空间（LangSwitch 内部类需 :global 跨组件作用） */
-    :global(.kh-langbtn) { padding: 5px 7px; }
+
+  /* 移动端双行精排版：上行品牌+站群+控件，下行完整站内导航不折行、不遮挡 */
+  @media (max-width: 720px) {
+    .kh-header-bar {
+      height: auto;
+      flex-wrap: wrap;
+      padding: 8px 14px 0;
+      row-gap: 0;
+    }
+    .kh-brand-group { order: 1; gap: 8px; }
+    .kh-header-actions { order: 2; gap: 5px; }
+    .kh-wordmark { font-size: 16px; }
+    .kh-netmenu { left: -8px; }
+    .kh-nav {
+      order: 3;
+      flex: 1 0 100%;
+      width: calc(100% + 28px);
+      margin: 8px -14px 0;
+      padding: 4px 12px 6px;
+      border-top: 1px solid var(--kh-line, #e4e7ec);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      gap: 4px;
+    }
+    .kh-nav::-webkit-scrollbar { display: none; }
+    .kh-nav > a {
+      padding: 6px 9px;
+      font-size: 12.5px;
+      flex: 0 0 auto;
+    }
+  }
+  @media (max-width: 420px) {
+    .kh-net-label { display: none; }
+    .kh-netbtn { padding: 5px 8px; }
+    :global(.kh-langbtn) { padding: 5px 8px; }
     :global(.kh-langbtn) :global(.kh-lang-cur) { display: none; }
     .kh-theme { padding: 5px 8px; }
   }
 </style>
+
+<script is:inline>
+  /* KNOWHY 站群下拉交互：点击展开 / Esc / 点外收起（多实例安全，与 LangSwitch 互斥） */
+  (function () {
+    if (window.__khNetInit) return;
+    window.__khNetInit = true;
+
+    function closeAllNet(returnFocus) {
+      document.querySelectorAll("[data-khnet].open").forEach(function (box) {
+        box.classList.remove("open");
+        var m = box.querySelector("[data-khnet-menu]");
+        var b = box.querySelector("[data-khnet-btn]");
+        if (m) m.hidden = true;
+        if (b) {
+          b.setAttribute("aria-expanded", "false");
+          if (returnFocus) b.focus();
+        }
+      });
+    }
+
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-khnet-btn]");
+      if (btn) {
+        var box = btn.closest("[data-khnet]");
+        var menu = box.querySelector("[data-khnet-menu]");
+        var willOpen = menu.hidden;
+        closeAllNet(false);
+        /* 同步关闭已展开的语言下拉 */
+        document.querySelectorAll("[data-khlang].open").forEach(function (o) {
+          o.classList.remove("open");
+          var lm = o.querySelector("[data-khlang-menu]");
+          var lb = o.querySelector("[data-khlang-btn]");
+          if (lm) lm.hidden = true;
+          if (lb) lb.setAttribute("aria-expanded", "false");
+        });
+        if (willOpen) {
+          menu.hidden = false;
+          box.classList.add("open");
+          btn.setAttribute("aria-expanded", "true");
+        }
+        return;
+      }
+      if (!e.target.closest("[data-khnet]")) {
+        closeAllNet(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeAllNet(true);
+    });
+  })();
+</script>

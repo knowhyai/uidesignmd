@@ -3,6 +3,22 @@ import Layout from "../layouts/Layout.astro";
 import SharedHeader from "../shared/SharedHeader.astro";
 import SharedFooter from "../shared/SharedFooter.astro";
 import { site, categories, learningPath } from "../data/zh";
+
+const totalResources = categories.reduce((sum, c) => sum + c.resources.length, 0);
+const shortLabels: Record<string, { zh: string; en: string }> = {
+  glossary: { zh: "术语词典", en: "Glossary" },
+  courses: { zh: "系统教程", en: "Courses" },
+  inspiration: { zh: "灵感库", en: "Inspiration" },
+  components: { zh: "组件模板", en: "Components" },
+  frontend: { zh: "前端教程", en: "Frontend" },
+};
+function hostOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
 ---
 
 <Layout
@@ -17,29 +33,50 @@ import { site, categories, learningPath } from "../data/zh";
     <div class="wrap">
       <span class="kicker">DESIGN · <span class="t-zh">资源导航</span><span class="t-en">Resources</span></span>
       <h1><span class="t-zh">{site.title}</span><span class="t-en">Design Resources</span></h1>
-      <p class="sub"><span class="t-zh">{site.subtitle}</span><span class="t-en">Curated design resources: tools, references and links, picked for AI-era UI work.</span></p>
-      <p class="meta">{site.meta}</p>
+      <p class="sub">
+        <span class="t-zh">{site.subtitle}</span>
+        <span class="t-en">Curated design resources: tools, references and links, picked for AI-era UI work.</span>
+      </p>
+      <p class="meta">
+        <span class="t-zh">{site.meta}</span>
+        <span class="t-en">Updated 2026-10-17 · {totalResources} curated links · {categories.length} categories</span>
+      </p>
     </div>
   </div>
 
-  <main class="wrap">
+  <nav class="catnav" aria-label="资源分类 / Resource categories">
+    <div class="wrap">
+      {categories.map((cat) => (
+        <a href={`#${cat.id}`}>
+          <span class="t-zh">{shortLabels[cat.id]?.zh ?? cat.title}</span>
+          <span class="t-en">{shortLabels[cat.id]?.en ?? cat.id}</span>
+        </a>
+      ))}
+      <a href="#path"><span class="t-zh">学习顺序</span><span class="t-en">Learning Path</span></a>
+    </div>
+  </nav>
+
+  <main id="main" class="wrap">
     {
       categories.map((cat) => (
         <section class="block" id={cat.id}>
           <div class="sec-head">
             <h2>
-              <span class="dot">●</span> {cat.title}
+              <span class="dot" aria-hidden="true">●</span> {cat.title}
             </h2>
             <p>{cat.subtitle}</p>
           </div>
           <div class="grid">
             {cat.resources.map((r) => (
-              <article class="card">
-                <h3>
-                  <a href={r.url} target="_blank" rel="noopener noreferrer">
-                    {r.name}
-                  </a>
-                </h3>
+              <article class="card res-card">
+                <div class="res-head">
+                  <h3>
+                    <a href={r.url} target="_blank" rel="noopener noreferrer">
+                      {r.name}
+                    </a>
+                  </h3>
+                  <span class="res-host">{hostOf(r.url)}</span>
+                </div>
                 <p>{r.desc}</p>
                 <div class="tags">
                   {r.tags.map((t) => (
@@ -67,3 +104,17 @@ import { site, categories, learningPath } from "../data/zh";
 
   <SharedFooter />
 </Layout>
+
+<style>
+  .res-head {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .res-host {
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--kh-faint);
+    overflow-wrap: anywhere;
+  }
+</style>

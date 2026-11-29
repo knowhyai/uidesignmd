@@ -8,7 +8,7 @@ import { demos } from "../data/demos";
 const copyData = techniques.map((t) => ({ id: t.id, name: t.name, nameEn: t.nameEn, prompt: t.prompt, promptAnim: t.promptAnim, say: t.say }));
 const byCat = (id: string) => techniques.filter((t) => t.cat === id);
 const searchText = (t: (typeof techniques)[number]) =>
-  `${t.name} ${t.nameEn} ${t.plain.join(" ")} ${t.desc}`;
+  `${t.name} ${t.nameEn} ${t.plain.join(" ")} ${t.desc} ${t.descEn || ""}`;
 ---
 
 <Layout
@@ -28,51 +28,102 @@ const searchText = (t: (typeof techniques)[number]) =>
         <span class="t-en">Describe what you want in plain words, find the exact term, watch the live demo, and copy the prompt for your AI coding assistant.</span>
       </p>
       <div class="searchbox">
-        <input id="q" type="search" data-i18n-ph="search.ph" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…" autocomplete="off" />
-        <a href="/ai/" class="searchbox-ai" title="AI 设计助手">✨<span class="t-zh">AI 设计</span><span class="t-en">Ask AI</span></a>
+        <input
+          id="q"
+          type="search"
+          data-i18n-ph="search.ph"
+          placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…"
+          aria-label="搜索设计技巧 / Search design techniques"
+          autocomplete="off"
+        />
+        <a href="/ai/" class="searchbox-ai" title="AI 设计助手 / AI Design Assistant">
+          <span aria-hidden="true">✨</span><span class="t-zh">AI 设计</span><span class="t-en">Ask AI</span>
+        </a>
       </div>
     </div>
   </div>
 
   <nav class="catnav" id="cats" aria-label="分类导航 / Category navigation">
     <div class="wrap">
-      <input id="q2" class="catnav-search" type="search" data-i18n-ph="catnav.search.ph" placeholder="搜索技巧…" autocomplete="off" aria-label="搜索技巧" />
-      <button data-catfilter="all" class="on"><span class="t-zh">全部</span><span class="t-en">All</span></button>
+      <input
+        id="q2"
+        class="catnav-search"
+        type="search"
+        data-i18n-ph="catnav.search.ph"
+        placeholder="搜索技巧…"
+        autocomplete="off"
+        aria-label="筛选设计技巧 / Filter techniques"
+      />
+      <button type="button" data-catfilter="all" class="on"><span class="t-zh">全部</span><span class="t-en">All</span></button>
       {categories.map((c) => (
-        <button data-catfilter={c.id} data-catname={c.name}>{c.name}</button>
+        <button type="button" data-catfilter={c.id} data-catname={c.name}>
+          <span class="t-zh">{c.name}</span><span class="t-en">{c.en}</span>
+        </button>
       ))}
       <a href="/resources/"><span class="t-zh">资源导航 ↗</span><span class="t-en">Resources ↗</span></a>
     </div>
   </nav>
 
-  <main class="wrap">
+  <main id="main" class="wrap">
     <div id="noresult" class="noresult" hidden>
-      <span class="t-zh">没找到匹配的技巧，换个说法试试（比如"弹窗""加载""菜单"）。</span>
-      <span class="t-en">No matches. Try another phrasing (e.g. "modal", "loading", "menu").</span>
+      <div>
+        <span class="t-zh">没找到匹配的技巧，换个说法试试（比如“弹窗”“加载”“菜单”）。</span>
+        <span class="t-en">No matches. Try another phrasing (e.g. "modal", "loading", "menu").</span>
+      </div>
+      <button id="noresult-clear" type="button" class="btn-term">
+        <span class="t-zh">清空筛选</span><span class="t-en">Reset filter</span>
+      </button>
     </div>
     {categories.map((c) => (
-      <section class="block" id={`cat-${c.id}`} data-catsection>
+      <section class="block" id={`cat-${c.id}`} data-catsection={c.id}>
         <div class="sec-head">
-          <h2><span class="dot">●</span> <span class="t-zh">{c.name}</span><span class="t-en">{c.en}</span> <span class="en-sub t-zh-only">{c.en}</span></h2>
-          <p><span class="t-zh">{c.blurb} · {byCat(c.id).length} 个技巧</span><span class="t-en">{c.en} · {byCat(c.id).length} techniques</span></p>
+          <h2>
+            <span class="dot" aria-hidden="true">●</span>
+            {" "}
+            <span class="t-zh">{c.name}</span><span class="t-en">{c.en}</span>
+            {" "}
+            <span class="en-sub t-zh-only">{c.en}</span>
+          </h2>
+          <p>
+            <span class="t-zh">{c.blurb} · {byCat(c.id).length} 个技巧</span>
+            <span class="t-en">{c.en} · {byCat(c.id).length} techniques</span>
+          </p>
         </div>
         <div class="grid tech-grid">
           {byCat(c.id).map((t) => (
-            <article class="card tech" data-tech data-cat={t.cat} data-search={searchText(t)}>
+            <article class="card tech" id={`t-${t.id}`} data-tech data-cat={t.cat} data-search={searchText(t)}>
               <div class="tech-head">
-                <h3>{t.name}</h3>
-                <span class="tech-en">{t.nameEn}</span>
+                <h3>
+                  <span class="t-zh">{t.name}</span>
+                  <span class="t-en">{t.nameEn}</span>
+                </h3>
+                <span class="tech-en">
+                  <span class="t-zh">{t.nameEn}</span>
+                  <span class="t-en">{t.name}</span>
+                </span>
               </div>
-              <p class="tech-desc">{t.desc}</p>
+              <p class="tech-desc">
+                <span class="t-zh">{t.desc}</span>
+                <span class="t-en">{t.descEn || t.desc}</span>
+              </p>
               <div class="demo-box" set:html={demos[t.demo] ?? ""} />
-              <p class="tech-say"><span class="say-label"><span class="t-zh">这样说</span><span class="t-en">Say this</span></span>{t.say}<button class="btn-saycopy" data-copysay={t.id} title="复制这句话"><span class="t-zh">复制</span><span class="t-en">Copy</span></button></p>
+              <p class="tech-say">
+                <span class="say-label"><span class="t-zh">这样说</span><span class="t-en">Say this</span></span>
+                <span class="t-zh">{t.say}</span>
+                <span class="t-en">{t.prompt}</span>
+                <button type="button" class="btn-saycopy" data-copysay={t.id} title="复制这句话 / Copy phrase">
+                  <span class="t-zh">复制</span><span class="t-en">Copy</span>
+                </button>
+              </p>
               <div class="tech-actions">
-                <button class="btn-copy" data-copyprompt={t.id}><span class="t-zh">复制 Prompt</span><span class="t-en">Copy Prompt</span></button>
+                <button type="button" class="btn-copy" data-copyprompt={t.id}>
+                  <span class="t-zh">复制 Prompt</span><span class="t-en">Copy Prompt</span>
+                </button>
                 <details class="tech-more">
                   <summary><span class="t-zh">更多 ⌄</span><span class="t-en">More ⌄</span></summary>
                   <div class="tech-more-menu">
-                    <button data-copyanim={t.id}><span class="t-zh">复制动效版</span><span class="t-en">Copy animated</span></button>
-                    <button data-copyterm={t.id}><span class="t-zh">复制术语</span><span class="t-en">Copy term</span></button>
+                    <button type="button" data-copyanim={t.id}><span class="t-zh">复制动效版</span><span class="t-en">Copy animated</span></button>
+                    <button type="button" data-copyterm={t.id}><span class="t-zh">复制术语</span><span class="t-en">Copy term</span></button>
                   </div>
                 </details>
               </div>
@@ -86,5 +137,5 @@ const searchText = (t: (typeof techniques)[number]) =>
   <SharedFooter />
 
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
-  <script is:inline src="/demos.js?v=9" defer></script>
+  <script is:inline src="/demos.js?v=14" defer></script>
 </Layout>

@@ -12,12 +12,70 @@ import SharedFooter from "../shared/SharedFooter.astro";
 >
   <SharedHeader />
 
-  <main class="wrap" style="text-align:center; padding: 96px 24px;">
-    <div style="font-size: 96px; font-weight: 800; color: #0b1f3a; line-height: 1;">404</div>
-    <p style="font-size: 18px; color: #475467; margin: 16px 0 8px;">这个页面不存在，可能是链接错了，或者内容搬家了。</p>
-    <p style="font-size: 14px; color: #667085; margin: 0 0 28px;">The page you're looking for doesn't exist.</p>
-    <a href="/" style="display:inline-block; background:#0b1f3a; color:#fff; text-decoration:none; padding: 10px 28px; border-radius: 10px; font-size: 15px;">回首页</a>
+  <main id="main" class="wrap notfound-wrap">
+    <div class="notfound-code" aria-hidden="true">404</div>
+    <h1>
+      <span class="t-zh">这个页面不存在</span>
+      <span class="t-en">Page Not Found</span>
+    </h1>
+    <p class="notfound-sub">
+      <span class="t-zh">可能是链接输错了，或者内容已经搬家。你可以回到首页继续查找设计技巧与图标。</span>
+      <span class="t-en">The link may be outdated or the page has moved. Head back home to browse UI techniques and icons.</span>
+    </p>
+    <div class="notfound-actions">
+      <a href="/" class="btn-copy notfound-btn">
+        <span class="t-zh">返回设计首页</span>
+        <span class="t-en">Back to Home</span>
+      </a>
+      <a href="https://knowhy.net/" target="_blank" rel="noopener" class="btn-term notfound-btn">
+        <span class="t-zh">前往 KNOWHY 主站 ↗</span>
+        <span class="t-en">Visit knowhy.net ↗</span>
+      </a>
+    </div>
   </main>
 
   <SharedFooter />
 </Layout>
+
+<style>
+  .notfound-wrap {
+    text-align: center;
+    padding: 88px 20px 96px;
+    max-width: 600px;
+  }
+  .notfound-code {
+    font-size: clamp(72px, 14vw, 108px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--kh-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .notfound-wrap h1 {
+    font-size: var(--kh-fs-h2, 24px);
+    margin: 16px 0 10px;
+    color: var(--kh-ink);
+  }
+  .notfound-sub {
+    font-size: var(--kh-fs-body, 15px);
+    color: var(--kh-muted);
+    margin: 0 auto 28px;
+    max-width: 440px;
+    text-wrap: balance;
+  }
+  .notfound-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .notfound-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    padding: 10px 22px;
+    font-size: 14.5px;
+    border-radius: var(--kh-r-ctrl, 8px);
+  }
+</style>

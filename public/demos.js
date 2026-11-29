@@ -23,6 +23,8 @@ const motionOnly = document.currentScript?.hasAttribute("data-motion-only");
       toast = document.createElement("div");
       toast.id = "global-toast";
       toast.className = "global-toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
       document.body.appendChild(toast);
     }
     toast.textContent = msg;
@@ -158,7 +160,10 @@ const motionOnly = document.currentScript?.hasAttribute("data-motion-only");
       });
       sec.style.display = any ? "" : "none";
     });
-    if (empty) empty.style.display = shown ? "none" : "";
+    if (empty) {
+      empty.hidden = shown > 0;
+      empty.style.display = shown ? "none" : "";
+    }
   }
   if (q) q.addEventListener("input", function () { if (q2 && q2.value !== q.value) q2.value = q.value; applyFilter(); });
   if (q2) q2.addEventListener("input", function () { if (q && q.value !== q2.value) q.value = q2.value; applyFilter(); });
@@ -166,6 +171,8 @@ const motionOnly = document.currentScript?.hasAttribute("data-motion-only");
   if (noresultClear) noresultClear.addEventListener("click", function () {
     if (q) q.value = "";
     if (q2) q2.value = "";
+    activeCat = "all";
+    pills.forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-catfilter") === "all"); });
     applyFilter();
     if (q) q.focus();
   });
@@ -385,6 +392,22 @@ if (action === "pickup") {
   el.textContent = texts[Math.floor(Math.random() * texts.length)];
   zone.appendChild(el);
   setTimeout(function () { el.remove(); }, 1050);
+}
+if (action === "alert-close") {
+  var alertEl = el.closest(".dm-alert");
+  if (alertEl) {
+    alertEl.style.transition = "opacity .25s ease";
+    alertEl.style.opacity = "0";
+    setTimeout(function () { alertEl.remove(); }, 260);
+  }
+}
+if (action === "pop-toggle") {
+  var pop = scope.querySelector(".dm-pop");
+  if (pop) pop.classList.toggle("show");
+}
+if (action === "pop-cancel" || action === "pop-ok") {
+  var pop2 = el.closest(".dm-pop");
+  if (pop2) pop2.classList.remove("show");
 }
   });
 
@@ -1376,11 +1399,36 @@ if (action === "pickup") {
       var skills = JSON.parse(dataEl.textContent);
       var s = skills.find(function (x) { return x.id === skillId; });
       if (s && s.install) {
-        navigator.clipboard.writeText(s.install).then(function () {
-          var orig = el.textContent;
-          el.textContent = "✓ 已复制";
-          setTimeout(function () { el.textContent = orig; }, 1500);
-        });
+        var isEn = document.documentElement.dataset.lang === "en";
+        var orig = el.innerHTML;
+        function done() {
+          el.textContent = isEn ? "Copied ✓" : "已复制 ✓";
+          setTimeout(function () { el.innerHTML = orig; }, 1600);
+          var toast = document.getElementById("global-toast");
+          if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "global-toast";
+            toast.className = "global-toast";
+            toast.setAttribute("role", "status");
+            toast.setAttribute("aria-live", "polite");
+            document.body.appendChild(toast);
+          }
+          toast.textContent = isEn ? "Install command copied" : "安装命令已复制";
+          toast.classList.add("show");
+          clearTimeout(toast._t);
+          toast._t = setTimeout(function () { toast.classList.remove("show"); }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(s.install).then(done).catch(done);
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = s.install;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e2) {}
+          document.body.removeChild(ta);
+          done();
+        }
       }
     } catch (err) {}
   });
@@ -1658,18 +1706,6 @@ window.KNOWHY_initDemos = function (container) {
       if (i < text.length) setTimeout(type, 60);
       else setTimeout(function () { i = 0; type(); }, 2000);
     })();
-    if (action === "alert-close") {
-      var alertEl = el.closest(".dm-alert");
-      if (alertEl) { alertEl.style.opacity = "0"; setTimeout(function(){ alertEl.remove(); }, 300); }
-    }
-    if (action === "pop-toggle") {
-      var pop = scope.querySelector(".dm-pop");
-      if (pop) pop.classList.toggle("show");
-    }
-    if (action === "pop-cancel" || action === "pop-ok") {
-      var pop2 = el.closest(".dm-pop");
-      if (pop2) pop2.classList.remove("show");
-    }
   });
   initMotionBatch(container);
 };

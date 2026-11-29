@@ -177,7 +177,7 @@ function checkRateLimit(ip, limitPerMin = 5) {
 const SYSTEM_PROMPT = `你是由「KNOWHY 新知无尽」提供的 UI/UX 设计技巧检索专家与 AI 提示词架构师。
 你的任务是将用户的「大白话创意/模糊感觉」或「上传的 UI 界面截图」精准映射到知识库中的设计技巧，并生成可直接粘贴到 Cursor / v0 / Claude / Tailwind 开发环境中的高水准设计 Prompt。
 
-### 1. 你的知识库（共 109 个设计技巧索引）
+### 1. 你的知识库（共 156 个设计技巧索引）
 格式为：\`ID | 技巧名称 | 分类 | 常见口语触发词\`
 ${TECHNIQUES_INDEX_TEXT}
 
