@@ -3,28 +3,19 @@
  * SharedHeader · knowhy 全站页眉（共享组件）
  * 结构：
  * - 桌面端（>720px）：60px 单行吸顶 + 半透明毛玻璃 + 发丝底线；
- *   左：KNOWHY 字标 + 全家桶站群切换（含一键回 knowhy.net 主站）
+ *   左：KNOWHY 字标 + 13 站功能化站群切换（含一键回 knowhy.net 精选导航主站）
  *   中：站内导航（5 项）
  *   右：扩展 slot + LangSwitch + 深色切换
- * - 移动端（≤720px）：双行吸顶（上行品牌+站群+控件，下行完整站内导航），
- *   避免 390px 窄屏折行错位、导航被藏起或与操作按钮挤压。
+ * - 移动端（≤720px）：双行吸顶（上行品牌+站群+控件，下行完整站内导航）。
  */
 import LangSwitch from "./LangSwitch.astro";
+import { KNOWHY_SITES } from "../data/network";
 
 interface NavItem {
   id: string;
   href: string;
   zh: string;
   en: string;
-}
-interface FamilySite {
-  href: string;
-  domain: string;
-  zh: string;
-  en: string;
-  descZh: string;
-  descEn: string;
-  current?: boolean;
 }
 interface Props {
   current?: string;
@@ -40,16 +31,8 @@ const NAV: NavItem[] = [
   { id: "ai", href: "/ai/", zh: "AI 助手", en: "AI" },
 ];
 
-/* 仅收录经实测验证 HTTP 200 的公开 KNOWHY 全家桶站点 */
-const FAMILY_SITES: FamilySite[] = [
-  { href: "https://design.knowhy.net/", domain: "design.knowhy.net", zh: "Design · 设计", en: "Design", descZh: "技巧演示、图标库与 Prompt", descEn: "UI techniques, icons & prompts", current: true },
-  { href: "https://pixjuice.knowhy.net/", domain: "pixjuice.knowhy.net", zh: "PixJuice · 像素", en: "PixJuice", descZh: "像素特效与游戏手感配方", descEn: "Pixel effects & game-feel recipes" },
-  { href: "https://lab.knowhy.net/", domain: "lab.knowhy.net", zh: "Lab · 教程", en: "Lab", descZh: "AI 教程、研究与工作流", descEn: "AI guides, research & workflows" },
-  { href: "https://news.knowhy.net/", domain: "news.knowhy.net", zh: "News · 快讯", en: "News", descZh: "AI 行业快讯与 RSS 订阅", descEn: "AI industry news & RSS" },
-  { href: "https://apps.knowhy.net/", domain: "apps.knowhy.net", zh: "Apps · 小工具", en: "Apps", descZh: "自研效率软件与浏览器插件", descEn: "Handcrafted apps & extensions" },
-  { href: "https://models.knowhy.net/", domain: "models.knowhy.net", zh: "Models · 模型库", en: "Models", descZh: "AI 模型规格、价格与评分", descEn: "AI model directory & benchmarks" },
-  { href: "https://scope.knowhy.net/", domain: "scope.knowhy.net", zh: "Scope · 雷达", en: "Scope", descZh: "全球新项目与融资策展雷达", descEn: "Global indie & startup radar" },
-];
+const HOME_SITE = KNOWHY_SITES.find((s) => s.isHome) ?? KNOWHY_SITES[0];
+const OTHER_SITES = KNOWHY_SITES.filter((s) => !s.isHome);
 ---
 
 <a class="kh-skip" href="#main">
@@ -71,8 +54,8 @@ const FAMILY_SITES: FamilySite[] = [
           data-khnet-btn
           aria-haspopup="menu"
           aria-expanded="false"
-          aria-label="KNOWHY 站群与主站入口 / KNOWHY Network"
-          title="KNOWHY 站群切换 / KNOWHY Network"
+          aria-label="KNOWHY 站群与工具导航 / KNOWHY Network"
+          title="KNOWHY 站群工具切换 / KNOWHY Network"
         >
           <svg class="kh-net-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="currentColor">
             <rect x="1.5" y="1.5" width="5" height="5" rx="1.2" />
@@ -84,22 +67,22 @@ const FAMILY_SITES: FamilySite[] = [
           <span class="kh-net-caret" aria-hidden="true">▾</span>
         </button>
 
-        <div class="kh-netmenu" role="menu" aria-label="KNOWHY 全家桶 / KNOWHY Network" hidden data-khnet-menu>
-          <a class="kh-net-home" href="https://knowhy.net/" target="_blank" rel="noopener" role="menuitem">
+        <div class="kh-netmenu" role="menu" aria-label="KNOWHY 站群导航 / KNOWHY Network" hidden data-khnet-menu>
+          <a class="kh-net-home" href={HOME_SITE.href} target="_blank" rel="noopener" role="menuitem">
             <span class="kh-net-home-title">
-              <span class="t-zh">← 返回 KNOWHY 主站</span>
-              <span class="t-en">← Back to KNOWHY Home</span>
+              <span class="t-zh">← {HOME_SITE.zh}</span>
+              <span class="t-en">← {HOME_SITE.en}</span>
             </span>
-            <span class="kh-net-domain">knowhy.net ↗</span>
+            <span class="kh-net-domain">{HOME_SITE.domain} ↗</span>
           </a>
           <div class="kh-net-sep" role="separator"></div>
           <div class="kh-net-head">
-            <span class="t-zh">KNOWHY 全家桶</span>
-            <span class="t-en">KNOWHY Network</span>
+            <span class="t-zh">KNOWHY 站群工具（共 {KNOWHY_SITES.length} 站）</span>
+            <span class="t-en">KNOWHY Network ({KNOWHY_SITES.length} Sites)</span>
           </div>
           <div class="kh-net-list">
             {
-              FAMILY_SITES.map((s) => (
+              OTHER_SITES.map((s) => (
                 <a
                   href={s.href}
                   class={s.current ? "kh-net-item is-current" : "kh-net-item"}
@@ -112,20 +95,15 @@ const FAMILY_SITES: FamilySite[] = [
                       <span class="t-zh">{s.zh}</span>
                       <span class="t-en">{s.en}</span>
                     </strong>
-                    <span class="kh-net-badge">
-                      {s.current ? (
-                        <>
-                          <span class="t-zh">本站 ✓</span>
-                          <span class="t-en">Here ✓</span>
-                        </>
-                      ) : (
-                        `${s.domain} ↗`
-                      )}
-                    </span>
+                    {s.current && (
+                      <span class="kh-net-here">
+                        <span class="t-zh">本站</span>
+                        <span class="t-en">Here</span>
+                      </span>
+                    )}
                   </span>
-                  <span class="kh-net-desc">
-                    <span class="t-zh">{s.descZh}</span>
-                    <span class="t-en">{s.descEn}</span>
+                  <span class="kh-net-subdomain">
+                    {s.domain}{!s.current ? " ↗" : ""}
                   </span>
                 </a>
               ))
@@ -201,7 +179,7 @@ const FAMILY_SITES: FamilySite[] = [
     line-height: 1.5;
   }
 
-  /* ---- KNOWHY 站群切换器 ---- */
+  /* ---- KNOWHY 站群切换器（13 站双列功能名网格） ---- */
   .kh-net { position: relative; display: inline-flex; }
   .kh-netbtn {
     display: inline-flex; align-items: center; gap: 5px;
@@ -225,8 +203,8 @@ const FAMILY_SITES: FamilySite[] = [
 
   .kh-netmenu {
     position: absolute; top: calc(100% + 8px); left: 0; z-index: 70;
-    width: min(320px, calc(100vw - 24px));
-    padding: 8px;
+    width: min(468px, calc(100vw - 24px));
+    padding: 9px;
     background: var(--kh-paper, #fff);
     border: 1px solid var(--kh-line, #e4e7ec);
     border-radius: var(--kh-r-card, 12px);
@@ -243,28 +221,51 @@ const FAMILY_SITES: FamilySite[] = [
   }
   .kh-net-home:hover { background: var(--kh-blue-2, #16305a); }
   .kh-net-home:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
-  .kh-net-domain { font-size: 11.5px; font-weight: 500; opacity: 0.78; white-space: nowrap; }
+  .kh-net-domain { font-size: 11px; font-weight: 500; opacity: 0.78; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .kh-net-sep { height: 1px; background: var(--kh-line, #e4e7ec); margin: 8px 0 6px; }
   .kh-net-head {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--kh-faint, #667085); padding: 2px 10px 4px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    color: var(--kh-faint, #667085); padding: 2px 8px 6px;
   }
-  .kh-net-list { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow-y: auto; }
+  .kh-net-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 6px;
+    max-height: 62vh;
+    overflow-y: auto;
+  }
   .kh-net-item {
     display: flex; flex-direction: column; gap: 1px;
-    padding: 7px 10px; border-radius: var(--kh-r-ctrl, 8px);
+    padding: 7px 9px; border-radius: var(--kh-r-ctrl, 8px);
     text-decoration: none; color: var(--kh-ink, #101828);
+    min-width: 0;
     transition: background var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
   }
   .kh-net-item:hover { background: var(--kh-wash, #f8fafc); }
   .kh-net-item:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
   .kh-net-item.is-current { background: var(--kh-orange-tint, #fdf1ea); }
-  .kh-net-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .kh-net-row strong { font-size: 13px; font-weight: 600; color: var(--kh-ink, #101828); }
+  .kh-net-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .kh-net-row strong {
+    font-size: 12.5px; font-weight: 600; color: var(--kh-ink, #101828);
+    line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .kh-net-item:hover .kh-net-row strong { color: var(--kh-orange, #e85d2a); }
   .kh-net-item.is-current .kh-net-row strong { color: var(--kh-orange, #e85d2a); }
-  .kh-net-badge { font-size: 11px; color: var(--kh-faint, #667085); white-space: nowrap; }
-  .kh-net-item.is-current .kh-net-badge { color: var(--kh-orange, #e85d2a); font-weight: 600; }
-  .kh-net-desc { font-size: 11.5px; color: var(--kh-muted, #475467); line-height: 1.4; }
+  .kh-net-here {
+    font-size: 10px; font-weight: 700; color: var(--kh-orange, #e85d2a);
+    border: 1px solid rgba(232, 93, 42, 0.35);
+    border-radius: var(--kh-pill, 9999px);
+    padding: 0 5px; line-height: 1.5; flex-shrink: 0; white-space: nowrap;
+  }
+  .kh-net-subdomain {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--kh-faint, #667085);
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   /* ---- 站内主导航 ---- */
   .kh-nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
@@ -332,6 +333,11 @@ const FAMILY_SITES: FamilySite[] = [
       padding: 6px 9px;
       font-size: 12.5px;
       flex: 0 0 auto;
+    }
+  }
+  @media (max-width: 520px) {
+    .kh-net-list {
+      grid-template-columns: 1fr;
     }
   }
   @media (max-width: 420px) {

@@ -8,9 +8,10 @@ interface Props {
   path: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
+  ogType?: "website" | "article";
 }
 
-const { title, description, lang, path, jsonLd, noindex = false } = Astro.props;
+const { title, description, lang, path, jsonLd, noindex = false, ogType = "website" } = Astro.props;
 const SITE_URL = "https://design.knowhy.net";
 const canonicalUrl = new URL(path, SITE_URL).href;
 const defaultJsonLd = {
@@ -42,7 +43,7 @@ const ldItems = noindex
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonicalUrl} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="KNOWHY Design" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:locale:alternate" content="en_US" />
@@ -287,9 +288,29 @@ const ldItems = noindex
       }
       .pills button.on, .pills button:hover { background: var(--orange); border-color: var(--orange); color: #fff; }
       .tech-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
-      .tech-head { display: flex; align-items: baseline; gap: 8px; }
+      .tech-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
       .tech-head h3 { margin: 0; font-size: 17px; }
       .tech-en { font-size: 12.5px; color: var(--faint); }
+      .tech-detail-link {
+        margin-left: auto;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--faint);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 2px 7px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        transition: color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out),
+          border-color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out),
+          background var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
+      }
+      .tech-detail-link:hover {
+        color: var(--orange);
+        border-color: rgba(232, 93, 42, 0.35);
+        background: var(--kh-orange-tint, #fdf1ea);
+      }
       .en-sub { font-size: 14px; color: var(--faint); font-weight: 400; }
       .tech-desc { margin: 0; font-size: 13.5px; color: var(--muted); }
       .demo-box {
@@ -321,13 +342,19 @@ const ldItems = noindex
         background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
         box-shadow: 0 8px 24px rgba(16,24,40,.12);
       }
-      .tech-more-menu button {
+      .tech-more-menu button,
+      .tech-more-menu a {
+        display: block;
         font-size: 13px; font-family: inherit; text-align: left; cursor: pointer;
         color: var(--muted); background: none; border: none; border-radius: 6px; padding: 8px 12px;
-        white-space: nowrap;
+        white-space: nowrap; text-decoration: none;
       }
-      .tech-more-menu button:hover { background: var(--wash); color: var(--ink); }
-      .tech-more-menu button:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+      .tech-more-menu button:hover,
+      .tech-more-menu a:hover { background: var(--wash); color: var(--ink); }
+      .tech-more-menu a:hover { color: var(--orange); }
+      .tech-more-menu button:focus-visible,
+      .tech-more-menu a:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+      .tech-more-sep { height: 1px; background: var(--line); margin: 4px 6px; }
       /* 演示位占位：无演示的卡统一高度与文案，不留空块 */
       .demo-box:empty { position: relative; }
       .demo-box:empty::before {

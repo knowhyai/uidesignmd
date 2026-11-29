@@ -1,12 +1,13 @@
 # KNOWHY Design (design.knowhy.net)
 
-> Bilingual (ZH / EN) UI design workbench by KNOWHY: look up UI terminology with 156 live interactive demos, browse 22,461 self-hosted open-source SVG icons, explore 29 curated design resources, and install 12 AI Design Skills — all designed so AI coding assistants nail UI implementation on the first try.
+> Bilingual (ZH / EN) UI design workbench by KNOWHY: look up UI terminology with 156 live interactive demos (each with its own dedicated detail page), browse 22,461 self-hosted open-source SVG icons, explore 29 curated design resources, and install 12 AI Design Skills — all built so AI coding assistants nail UI implementation on the first try.
 
-## Core Pages (7 Routes)
+## Core Pages (162 Indexable URLs + 404)
 
-- [Design Technique Lookup](https://design.knowhy.net/): Interactive catalog of 156 UI techniques across 10 categories (Layout, Navigation, Feedback, Forms, Content Display, Motion, Visual Effects, Visual, Typography, Game FX). Each card includes a live interactive demo, plain-language phrasing, static AI prompt, animated AI prompt, and term copy controls. Supports instant search (`/?q=...`).
+- [UI Design Techniques Catalog](https://design.knowhy.net/): Interactive single-page catalog of 156 UI techniques across 10 categories (Layout, Navigation, Feedback, Forms, Content Display, Motion, Visual Effects, Visual, Typography, Game FX). Each card includes a live interactive demo, plain-language phrasing, static AI prompt, animated AI prompt, term copy controls, and a link to its dedicated detail page. Supports instant search (`/?q=...`).
+- [156 Technique Detail Pages](https://design.knowhy.net/techniques/masonry/): Programmatically generated static detail pages at `/techniques/<id>/` for every technique in the catalog, each featuring breadcrumbs, bilingual explanations, a live interactive demo, plain-language phrasing, static & animated AI prompts, use-case guidance, related technique links, and `TechArticle` + `BreadcrumbList` JSON-LD.
 - [Open-Source Icon Library](https://design.knowhy.net/icons/): 22,461 self-hosted open-source SVG icons across 6 sets — Lucide (1,978), Tabler (6,286), Phosphor (1,532), Heroicons (1,288), Simple Icons (3,739), and Material Design Icons / MDI (7,638). Zero third-party runtime requests; copy SVG, download `.svg`, or copy an AI prompt.
-- [Curated Design Resources](https://design.knowhy.net/resources/): 29 curated design references across 5 categories (UI Glossaries, Vibe Coding Courses, Design Inspiration, AI-Ready Components & Templates, Frontend Craft) plus a 4-step recommended learning path.
+- [Curated Design Resources](https://design.knowhy.net/resources/): 29 curated design references across 5 categories (UI Glossaries, Vibe Coding Courses, Design Inspiration, AI-Ready Components & Templates, Frontend Craft), a 4-step learning path, and companion KNOWHY tools.
 - [AI Design Skills Directory](https://design.knowhy.net/skills/): 12 curated AI Design Skills across 4 categories (Official, Community, Brand Library, Specialized) with one-click install commands for Claude Code and AI coding assistants.
 - [AI Design Assistant](https://design.knowhy.net/ai/): Describe desired UI effects in plain language, paste UI screenshots, or paste a webpage URL to match relevant techniques from the 156-item catalog and generate copy-ready prompts.
 - [Privacy Policy](https://design.knowhy.net/privacy/): Bilingual disclosure covering analytics, local browser storage, AI assistant queries, and third-party services.
@@ -16,15 +17,20 @@
 
 - Static site built with Astro and hosted on Cloudflare Pages (`functions/api/ai-search.js` powers `/ai/`).
 - Full Chinese (`zh-CN`) and English (`en`) UI support plus light and dark themes.
-- Sitemap: https://design.knowhy.net/sitemap.xml
+- Sitemap (162 URLs): https://design.knowhy.net/sitemap.xml
 
-## KNOWHY Network
+## KNOWHY Network (13 Public Sites)
 
-- [KNOWHY Home](https://knowhy.net/): Main portal & directory
-- [KNOWHY Design](https://design.knowhy.net/): UI techniques, icons & AI design skills (this site)
-- [PixJuice](https://pixjuice.knowhy.net/): Pixel effects & game-feel recipes
-- [Knowhy Lab](https://lab.knowhy.net/): AI guides, research & workflows
-- [KNOWHY News](https://news.knowhy.net/): AI industry news & RSS
-- [KNOWHY Apps](https://apps.knowhy.net/): Handcrafted apps & browser extensions
-- [Knowhy Models](https://models.knowhy.net/): AI model directory & benchmarks
-- [Knowhy Scope](https://scope.knowhy.net/): Global indie & startup radar
+- [Curated Directory / 精选导航主站](https://knowhy.net/) (`knowhy.net`)
+- [UI Design Techniques / UI 设计技巧查询](https://design.knowhy.net/) (`design.knowhy.net`, this site)
+- [Pixel VFX Recolor / 像素特效换色工具](https://pixjuice.knowhy.net/) (`pixjuice.knowhy.net`)
+- [AI News Flashes / AI 每日快讯](https://news.knowhy.net/) (`news.knowhy.net`)
+- [AI Tutorials / AI 实战教程](https://lab.knowhy.net/) (`lab.knowhy.net`)
+- [AI Model Specs & Pricing / AI 模型比价与参数库](https://models.knowhy.net/) (`models.knowhy.net`)
+- [Startup & Funding Radar / 全球项目与融资雷达](https://scope.knowhy.net/) (`scope.knowhy.net`)
+- [Extensions & Utility Apps / 浏览器插件与效率工具](https://apps.knowhy.net/) (`apps.knowhy.net`)
+- [Video Transcript Parser / 视频解析与文稿提取](https://parse.knowhy.net/) (`parse.knowhy.net`)
+- [Quota Reset Monitor / AI 额度重置监控](https://reset.knowhy.net/) (`reset.knowhy.net`)
+- [AI Text Cleaner / AI 文本去痕清理](https://noaitell.com/) (`noaitell.com`)
+- [Mini Web Games / 轻量网页小游戏](https://game.knowhy.net/) (`game.knowhy.net`)
+- [Temp Mail Service / 临时邮箱工具](https://mail.knowhy.net/) (`mail.knowhy.net`)

@@ -1,9 +1,10 @@
 import type { APIRoute } from "astro";
+import { techniques } from "../data/techniques";
 
 const SITE = "https://design.knowhy.net";
 const LASTMOD = "2026-11-29";
 
-const ROUTES = [
+const CORE_ROUTES = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/icons/", changefreq: "monthly", priority: "0.9" },
   { path: "/resources/", changefreq: "monthly", priority: "0.9" },
@@ -11,6 +12,14 @@ const ROUTES = [
   { path: "/ai/", changefreq: "monthly", priority: "0.8" },
   { path: "/privacy/", changefreq: "yearly", priority: "0.3" },
 ];
+
+const TECHNIQUE_ROUTES = techniques.map((t) => ({
+  path: `/techniques/${t.id}/`,
+  changefreq: "monthly",
+  priority: "0.7",
+}));
+
+const ROUTES = [...CORE_ROUTES, ...TECHNIQUE_ROUTES];
 
 export const GET: APIRoute = () => {
   const urls = ROUTES.map(

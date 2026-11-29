@@ -1,0 +1,1158 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SharedHeader from "../../shared/SharedHeader.astro";
+import SharedFooter from "../../shared/SharedFooter.astro";
+import { categories, techniques, type Category, type Technique } from "../../data/techniques";
+import { demos } from "../../data/demos";
+
+interface Props {
+  tech: Technique;
+  category: Category;
+  related: Technique[];
+  prevTech: Technique | null;
+  nextTech: Technique | null;
+  catIndex: number;
+  catTotal: number;
+}
+
+export function getStaticPaths() {
+  const RELATED_MANUAL: Record<string, string[]> = {
+    modal: ["drawer", "popover", "toast", "alert"],
+    drawer: ["modal", "tabs", "mega-menu", "breadcrumb"],
+    toast: ["modal", "alert", "empty", "tooltip"],
+    tooltip: ["popover", "toast", "badge"],
+    popover: ["tooltip", "modal", "dropdown"],
+    tabs: ["accordion", "drawer", "pagination"],
+    accordion: ["tabs", "timeline", "steps"],
+    pagination: ["infscroll", "breadcrumb", "tabs"],
+    infscroll: ["pagination", "skeleton", "backtop"],
+    breadcrumb: ["steps", "pagination", "tabs"],
+    steps: ["breadcrumb", "progress", "formvalid"],
+    searchbox: ["cmdk", "dropdown", "pagination"],
+    cmdk: ["searchbox", "modal", "dropdown"],
+    masonry: ["bento", "responsive", "card"],
+    bento: ["masonry", "card", "split"],
+    card: ["bento", "hoverlift", "pricing"],
+    carousel: ["marquee", "tabs", "fadeup"],
+    marquee: ["carousel", "shimmer", "gradtext"],
+    skeleton: ["spinner", "progress", "loadingbtn"],
+    spinner: ["skeleton", "progress", "loadingbtn"],
+    progress: ["spinner", "skeleton", "steps"],
+    empty: ["notfound", "toast", "skeleton"],
+    notfound: ["empty", "breadcrumb"],
+    login: ["otp", "formvalid", "split"],
+    otp: ["login", "formvalid", "stepper"],
+    formvalid: ["login", "steps", "toast"],
+    darkmode: ["colorscheme", "glass", "responsive"],
+    colorscheme: ["darkmode", "visual", "gradtext"],
+    screenshake: ["particles", "dmgnum", "hitflash"],
+    particles: ["confetti", "screenshake", "starfield"],
+    confetti: ["particles", "toast", "combo"],
+    dialogue: ["typewriter", "floattext"],
+    typewriter: ["dialogue", "scramble"],
+  };
+
+  const catMap = new Map(categories.map((c) => [c.id, c]));
+  const techMap = new Map(techniques.map((t) => [t.id, t]));
+  const byCat = new Map<string, Technique[]>();
+
+  for (const t of techniques) {
+    const list = byCat.get(t.cat) ?? [];
+    list.push(t);
+    byCat.set(t.cat, list);
+  }
+
+  return techniques.map((tech, idx) => {
+    const category = catMap.get(tech.cat) ?? categories[0];
+    const sameCat = byCat.get(tech.cat) ?? [];
+    const posInCat = sameCat.findIndex((x) => x.id === tech.id);
+
+    const seen = new Set<string>([tech.id]);
+    const related: Technique[] = [];
+
+    // 1) 手动精选强相关技巧（跨分类互补或易混淆）
+    for (const rid of RELATED_MANUAL[tech.id] ?? []) {
+      const hit = techMap.get(rid);
+      if (hit && !seen.has(hit.id) && related.length < 6) {
+        seen.add(hit.id);
+        related.push(hit);
+      }
+    }
+
+    // 2) 同分类前后相邻技巧循环补齐至 6 条，形成均衡内链网
+    for (let offset = 1; offset < sameCat.length && related.length < 6; offset++) {
+      const candidate = sameCat[(posInCat + offset) % sameCat.length];
+      if (candidate && !seen.has(candidate.id)) {
+        seen.add(candidate.id);
+        related.push(candidate);
+      }
+    }
+
+    // 3) 兜底确保至少 4–6 条
+    for (let offset = 1; offset < techniques.length && related.length < 4; offset++) {
+      const candidate = techniques[(idx + offset) % techniques.length];
+      if (candidate && !seen.has(candidate.id)) {
+        seen.add(candidate.id);
+        related.push(candidate);
+      }
+    }
+
+    return {
+      params: { id: tech.id },
+      props: {
+        tech,
+        category,
+        related,
+        prevTech: idx > 0 ? techniques[idx - 1] : null,
+        nextTech: idx < techniques.length - 1 ? techniques[idx + 1] : null,
+        catIndex: posInCat + 1,
+        catTotal: sameCat.length,
+      },
+    };
+  });
+}
+
+const { tech, category, related, prevTech, nextTech, catIndex, catTotal } = Astro.props;
+
+const CATEGORY_GUIDE: Record<
+  string,
+  {
+    blurbEn: string;
+    whenZh: string[];
+    whenEn: string[];
+  }
+> = {
+  layout: {
+    blurbEn: "Page skeletons, grids, and responsive spatial structure",
+    whenZh: [
+      "搭建页面主体信息骨架、响应式多栏排布或首屏结构时",
+      "告诉 AI 桌面端/移动端断点列数与间距（如 3 列 / 手机 1 列 / 16px 间距）",
+      "可搭配「响应式布局」「吸顶定位」一起描述，减少跨端返工",
+    ],
+    whenEn: [
+      "Structuring page skeletons, responsive multi-column grids, or hero sections",
+      "Specify desktop/mobile column counts and spacing explicitly (e.g. 3 cols / 1 col on mobile / 16px gap)",
+      "Pair with Responsive Layout or Sticky Positioning rules to prevent mobile overflow",
+    ],
+  },
+  navigation: {
+    blurbEn: "Wayfinding, menus, hierarchy cues, and view switching",
+    whenZh: [
+      "页面层级较深、分组较多，或需要同时兼顾桌面导航与移动端收起态时",
+      "向 AI 补充当前激活态高亮、键盘可达性（Esc / 焦点）与无刷新切换要求",
+      "配合清晰的信息层级，能显著降低用户迷路与跳出率",
+    ],
+    whenEn: [
+      "Deep hierarchies, grouped settings, or navigation shared across desktop and mobile",
+      "Mention active-state styling, keyboard accessibility (Esc / focus ring), and client-side transitions",
+      "Clear wayfinding reduces bounce rate and keeps multi-section apps scannable",
+    ],
+  },
+  feedback: {
+    blurbEn: "Timely system responses, loading states, and status alerts",
+    whenZh: [
+      "提交、删除、加载、空数据或异常状态需要清晰回应用户操作时",
+      "按打扰程度挑选合适组件：低打扰用 Tooltip/Toast，高风险确认再用 Modal",
+      "记得提醒 AI 加上无障碍角色（role=\"status\" / aria-live）与自动回收时长",
+    ],
+    whenEn: [
+      "Communicating submit status, loading progress, empty states, or destructive confirmations",
+      "Match interruption level to risk: Tooltip/Toast for low friction, Modal for irreversible actions",
+      "Ask AI to include ARIA live regions and clear dismiss / auto-hide timings",
+    ],
+  },
+  forms: {
+    blurbEn: "Inputs, validation, quick pickers, and low-friction data entry",
+    whenZh: [
+      "登录注册、搜索筛选、评分计数或需要降低输入门槛的交互环节",
+      "向 AI 明确错误提示位置、禁用态、自动聚焦与移动端触控区域（≥44px）",
+      "把大表单拆小并加上即时校验，能明显提升填写完成率",
+    ],
+    whenEn: [
+      "Auth flows, instant search, ratings, steppers, and frictionless user input",
+      "Specify inline validation placement, disabled states, auto-focus, and ≥44px touch targets",
+      "Instant feedback and sensible defaults significantly improve completion rates",
+    ],
+  },
+  display: {
+    blurbEn: "Readable data presentation, pricing, feeds, and structured cards",
+    whenZh: [
+      "展示指标数据、定价方案、时间线、评价背书或高频浏览的信息流时",
+      "让 AI 控制单卡信息密度、数字等宽对齐（tabular-nums）与主次对比",
+      "统一卡片边框、圆角与留白节奏，信息多也不显杂乱",
+    ],
+    whenEn: [
+      "Presenting KPIs, pricing tiers, timelines, testimonials, or dense content feeds",
+      "Ask AI for tabular-nums alignment, balanced card density, and clear visual hierarchy",
+      "Consistent borders, radii, and spacing keep content-heavy views calm and scannable",
+    ],
+  },
+  motion: {
+    blurbEn: "Purposeful choreography, micro-interactions, and smooth transitions",
+    whenZh: [
+      "需要引导视线、衔接状态变化或提升点击与滚动手感的界面场景",
+      "向 AI 注明时长（微交互 150–300ms）、缓动曲线与 prefers-reduced-motion 降级",
+      "优先用 transform 与 opacity 驱动动画，保持 60fps 流畅度",
+    ],
+    whenEn: [
+      "Guiding visual attention, smoothing state changes, and elevating tactile interaction feel",
+      "Specify durations (150–300ms for micro-interactions), easing curves, and prefers-reduced-motion",
+      "Animate transform and opacity rather than layout properties to keep 60fps performance",
+    ],
+  },
+  effects: {
+    blurbEn: "High-impact visual flourishes, shaders, glass, and focal accents",
+    whenZh: [
+      "落地页首屏、品牌展示区、核心按钮强调或需要一眼记忆点的视觉焦段",
+      "特效宜克制使用：全页聚焦 1–2 处亮点，同时兼顾浅/深色背景对比度",
+      "提醒 AI 为弱性能设备保留静态回退，不影响正文可读性",
+    ],
+    whenEn: [
+      "Landing page heroes, brand highlights, primary CTAs, or memorable focal sections",
+      "Use sparingly: 1–2 hero accents per page while maintaining readable text contrast",
+      "Ask AI to preserve legible fallbacks on low-power devices and dark/light themes",
+    ],
+  },
+  visual: {
+    blurbEn: "Color discipline, surface hierarchy, dark mode, and brand polish",
+    whenZh: [
+      "建立整站视觉气质、深浅色主题切换、配色比例与表面层次系统时",
+      "向 AI 约束色板数量（如主色+点缀色）与语义 Token，避免页面变花",
+      "先定设计 Token 再写组件，后续全站改版与换肤成本最低",
+    ],
+    whenEn: [
+      "Defining overall aesthetic direction, light/dark themes, palettes, and surface elevation",
+      "Constrain AI to semantic CSS tokens and a tight 2-color brand palette to avoid visual noise",
+      "Establishing tokens before components makes site-wide theming effortless",
+    ],
+  },
+  font: {
+    blurbEn: "Type scale, line-height, tracking, and CJK/Latin typography craft",
+    whenZh: [
+      "优化长文阅读舒适度、标题视觉张力、数字表格对齐或中英混排细节时",
+      "明确给出字号阶梯、行高（正文 1.6–1.7 / 标题 1.2–1.3）与字重对比",
+      "搭配 text-wrap: balance 与 tabular-nums 可快速拉高页面精致度",
+    ],
+    whenEn: [
+      "Polishing long-form readability, display headings, numeric tables, and bilingual copy",
+      "Specify type scale, line-height (1.6–1.7 body / 1.2–1.3 headings), and weight contrast",
+      "Pairing text-wrap: balance with tabular-nums immediately sharpens typographic craft",
+    ],
+  },
+  gamefx: {
+    blurbEn: "Game-feel juice, hit feedback, HUD meters, and pixel VFX polish",
+    whenZh: [
+      "Web 小游戏、互动营销页、任务成就反馈或需要强打击感的交互场景",
+      "将视觉反馈（闪白/震屏/飘字）与时长节奏组合（50–150ms 瞬时响应）效果更爽快",
+      "若你在制作像素风特效或精灵图配色变体，可搭配 KNOWHY 自研的「像素特效换色工具」一键换色",
+    ],
+    whenEn: [
+      "Browser games, gamified milestones, HUD meters, and tactile impact feedback",
+      "Layer brief visual cues (50–150ms hit flash, micro-shake, floating numbers) for crisp game feel",
+      "Working on pixel VFX spritesheets? Recolor palettes in one click with KNOWHY Pixel VFX Recolor",
+    ],
+  },
+};
+
+const guide = CATEGORY_GUIDE[category.id] ?? CATEGORY_GUIDE.layout;
+const demoHtml = demos[tech.demo] ?? "";
+const canonicalUrl = `https://design.knowhy.net/techniques/${tech.id}/`;
+const pageTitle = `${tech.name} (${tech.nameEn}) · ${category.name}设计技巧与 AI Prompt · KNOWHY Design`;
+const pageDesc = `${tech.name}（${tech.nameEn}）：${tech.desc} 含实时交互演示、一句话需求描述与静态/动效版 AI Prompt，一键复制给 AI 编程助手。`;
+
+const copyItem = {
+  id: tech.id,
+  name: tech.name,
+  nameEn: tech.nameEn,
+  prompt: tech.prompt,
+  promptAnim: tech.promptAnim,
+  say: tech.say,
+};
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: `${tech.name} (${tech.nameEn})`,
+    alternativeHeadline: tech.nameEn,
+    description: tech.desc,
+    url: canonicalUrl,
+    mainEntityOfPage: canonicalUrl,
+    inLanguage: ["zh-CN", "en"],
+    articleSection: `${category.name} (${category.en})`,
+    keywords: [tech.name, tech.nameEn, category.name, category.en, ...tech.plain].join(", "),
+    author: {
+      "@type": "Organization",
+      name: "KNOWHY",
+      url: "https://knowhy.net/",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "KNOWHY Design",
+      url: "https://design.knowhy.net/",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "技巧查询",
+        item: "https://design.knowhy.net/",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: category.name,
+        item: `https://design.knowhy.net/#cat-${category.id}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: tech.name,
+        item: canonicalUrl,
+      },
+    ],
+  },
+];
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDesc}
+  lang="zh-CN"
+  path={`/techniques/${tech.id}/`}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <SharedHeader current="home" />
+
+  <section class="hero td-hero">
+    <div class="wrap">
+      <nav class="td-crumb" aria-label="面包屑导航 / Breadcrumb">
+        <a href="/">
+          <span class="t-zh">技巧查询</span>
+          <span class="t-en">Techniques</span>
+        </a>
+        <span class="td-crumb-sep" aria-hidden="true">›</span>
+        <a href={`/#cat-${category.id}`}>
+          <span class="t-zh">{category.name}</span>
+          <span class="t-en">{category.en}</span>
+        </a>
+        <span class="td-crumb-sep" aria-hidden="true">›</span>
+        <span class="td-crumb-cur" aria-current="page">
+          <span class="t-zh">{tech.name}</span>
+          <span class="t-en">{tech.nameEn}</span>
+        </span>
+      </nav>
+
+      <div class="td-hero-row">
+        <div class="td-hero-copy">
+          <div class="td-meta-pills">
+            <a class="td-cat-badge" href={`/#cat-${category.id}`}>
+              <span class="t-zh">{category.name}</span>
+              <span class="t-en">{category.en}</span>
+              <span class="td-cat-idx">{catIndex}/{catTotal}</span>
+            </a>
+            <span class="td-id-badge">#{tech.id}</span>
+          </div>
+
+          <h1>
+            <span class="t-zh">{tech.name}</span>
+            <span class="t-en">{tech.nameEn}</span>
+            <span class="td-title-sub">
+              <span class="t-zh">{tech.nameEn}</span>
+              <span class="t-en">{tech.name}</span>
+            </span>
+          </h1>
+
+          <p class="sub td-lead">
+            <span class="t-zh">{tech.desc}</span>
+            <span class="t-en">{tech.descEn || tech.desc}</span>
+          </p>
+        </div>
+
+        <div class="td-hero-actions">
+          <button type="button" class="td-hero-primary" data-copyprompt={tech.id}>
+            <span class="t-zh">复制完整 Prompt</span>
+            <span class="t-en">Copy Full Prompt</span>
+          </button>
+          <a class="td-hero-back" href={`/#t-${tech.id}`}>
+            <span class="t-zh">← 返回首页定位</span>
+            <span class="t-en">← View in Catalog</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="wrap td-main">
+    <div class="td-grid">
+      <!-- 主列：实时交互演示 + 这样说 + 完整 Prompt + 适用场景 -->
+      <div class="td-primary">
+        <section class="td-panel td-demo-panel" aria-labelledby="td-demo-h">
+          <div class="td-panel-head">
+            <h2 id="td-demo-h">
+              <span class="dot" aria-hidden="true">●</span>
+              <span class="t-zh">实时交互演示</span>
+              <span class="t-en">Live Interactive Demo</span>
+            </h2>
+            <span class="td-panel-hint">
+              <span class="t-zh">可直接点击、悬停或滚动体验</span>
+              <span class="t-en">Click, hover, or scroll to test live</span>
+            </span>
+          </div>
+          <div class="demo-box td-demo-box" set:html={demoHtml} />
+        </section>
+
+        <!-- 一句话描述（这样说） -->
+        <section class="td-panel td-say-panel" aria-labelledby="td-say-h">
+          <div class="td-panel-head">
+            <h2 id="td-say-h">
+              <span class="td-badge-orange">
+                <span class="t-zh">这样说</span>
+                <span class="t-en">Say This</span>
+              </span>
+              <span class="t-zh">一句话描述需求</span>
+              <span class="t-en">Plain-Language Phrasing</span>
+            </h2>
+            <button type="button" class="btn-saycopy td-inline-copy" data-copysay={tech.id}>
+              <span class="t-zh">复制短句</span>
+              <span class="t-en">Copy Line</span>
+            </button>
+          </div>
+          <p class="td-say-quote">
+            <span class="t-zh">{tech.say}</span>
+            <span class="t-en">{tech.prompt}</span>
+          </p>
+        </section>
+
+        <!-- 完整 AI Prompt（静态版 + 动效版） -->
+        <section class="td-panel" aria-labelledby="td-prompt-h">
+          <div class="td-panel-head">
+            <h2 id="td-prompt-h">
+              <span class="dot" aria-hidden="true">●</span>
+              <span class="t-zh">完整 AI Prompt</span>
+              <span class="t-en">Complete AI Prompts</span>
+            </h2>
+            <button type="button" class="btn-term td-term-btn" data-copyterm={tech.id}>
+              <span class="t-zh">复制术语：{tech.name} / {tech.nameEn}</span>
+              <span class="t-en">Copy Term: {tech.nameEn}</span>
+            </button>
+          </div>
+
+          <div class="td-prompt-block">
+            <div class="td-prompt-bar">
+              <span class="td-prompt-label">
+                <span class="t-zh">标准版（直接实现核心交互与样式）</span>
+                <span class="t-en">Standard Prompt (Core layout & behavior)</span>
+              </span>
+              <button type="button" class="btn-copy td-copy-sm" data-copyprompt={tech.id}>
+                <span class="t-zh">复制完整 Prompt</span>
+                <span class="t-en">Copy Full Prompt</span>
+              </button>
+            </div>
+            <pre class="td-code"><code>{tech.prompt}</code></pre>
+          </div>
+
+          {tech.promptAnim && (
+            <div class="td-prompt-block td-prompt-anim">
+              <div class="td-prompt-bar">
+                <span class="td-prompt-label">
+                  <span class="t-zh">动效增强版（含过渡节奏与微交互细节）</span>
+                  <span class="t-en">Animated Prompt (With transitions & motion feel)</span>
+                </span>
+                <button type="button" class="btn-anim td-copy-sm" data-copyanim={tech.id}>
+                  <span class="t-zh">复制动效版</span>
+                  <span class="t-en">Copy Animated</span>
+                </button>
+              </div>
+              <pre class="td-code"><code>{tech.promptAnim}</code></pre>
+            </div>
+          )}
+        </section>
+
+        <!-- 适用场景与大白话别名 -->
+        <section class="td-panel" aria-labelledby="td-when-h">
+          <div class="td-panel-head">
+            <h2 id="td-when-h">
+              <span class="dot" aria-hidden="true">●</span>
+              <span class="t-zh">适用场景与提示词要点</span>
+              <span class="t-en">When to Use & Prompt Tips</span>
+            </h2>
+          </div>
+
+          <ul class="td-tips">
+            {guide.whenZh.map((tip, i) => (
+              <li>
+                <span class="t-zh">{tip}</span>
+                <span class="t-en">{guide.whenEn[i] ?? tip}</span>
+              </li>
+            ))}
+          </ul>
+
+          {tech.plain.length > 0 && (
+            <div class="td-aliases">
+              <span class="td-alias-title">
+                <span class="t-zh">常见大白话叫法：</span>
+                <span class="t-en">Everyday search cues:</span>
+              </span>
+              <div class="td-alias-list">
+                {tech.plain.map((p) => (
+                  <a class="kh-pill" href={`/?q=${encodeURIComponent(p)}`}>
+                    {p}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {category.id === "gamefx" && (
+            <div class="td-gamefx-note">
+              <div class="td-gamefx-copy">
+                <span class="td-gamefx-tag">
+                  <span class="t-zh">KNOWHY 自研工具</span>
+                  <span class="t-en">KNOWHY Tool</span>
+                </span>
+                <p>
+                  <span class="t-zh">正在做像素风特效或精灵图配色变体？试试 <strong>像素特效换色工具</strong>，浏览器内一键调色预览并导出。</span>
+                  <span class="t-en">Building pixel VFX or sprite palette variants? Try <strong>Pixel VFX Recolor</strong> right in your browser.</span>
+                </p>
+              </div>
+              <a class="td-gamefx-cta" href="https://pixjuice.knowhy.net/" target="_blank" rel="noopener">
+                <span class="t-zh">前往体验 ↗</span>
+                <span class="t-en">Try Tool ↗</span>
+              </a>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <!-- 右侧辅助栏：快捷定位 + 分类上下文 + 配套工具 -->
+      <aside class="td-aside" aria-label="技巧速览与站内导航 / Quick info & links">
+        <section class="td-aside-card">
+          <h3 class="td-aside-h">
+            <span class="t-zh">术语档案</span>
+            <span class="t-en">Quick Reference</span>
+          </h3>
+          <dl class="td-dl">
+            <div>
+              <dt><span class="t-zh">中文术语</span><span class="t-en">Chinese</span></dt>
+              <dd>{tech.name}</dd>
+            </div>
+            <div>
+              <dt><span class="t-zh">英文术语</span><span class="t-en">English</span></dt>
+              <dd>{tech.nameEn}</dd>
+            </div>
+            <div>
+              <dt><span class="t-zh">所属分类</span><span class="t-en">Category</span></dt>
+              <dd>
+                <a href={`/#cat-${category.id}`}>
+                  <span class="t-zh">{category.name}</span>
+                  <span class="t-en">{category.en}</span>
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt><span class="t-zh">分类说明</span><span class="t-en">Focus</span></dt>
+              <dd>
+                <span class="t-zh">{category.blurb}</span>
+                <span class="t-en">{guide.blurbEn}</span>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="td-aside-card">
+          <h3 class="td-aside-h">
+            <span class="t-zh">继续探索</span>
+            <span class="t-en">Keep Exploring</span>
+          </h3>
+          <div class="td-aside-links">
+            <a href={`/#t-${tech.id}`}>
+              <span><span class="t-zh">返回首页此卡片位置</span><span class="t-en">Jump to card on home</span></span>
+              <span>→</span>
+            </a>
+            <a href={`/#cat-${category.id}`}>
+              <span><span class="t-zh">浏览全部「{category.name}」({catTotal})</span><span class="t-en">All {category.en} ({catTotal})</span></span>
+              <span>→</span>
+            </a>
+            <a href="/ai/">
+              <span><span class="t-zh">用 AI 助手组合多个技巧</span><span class="t-en">Combine with AI Assistant</span></span>
+              <span>→</span>
+            </a>
+            <a href="/skills/">
+              <span><span class="t-zh">安装 AI Design Skills</span><span class="t-en">Install AI Design Skills</span></span>
+              <span>→</span>
+            </a>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 同类技巧推荐（4-6 条内链） -->
+    <section class="td-related" aria-labelledby="td-related-h">
+      <div class="td-related-head">
+        <h2 id="td-related-h">
+          <span class="dot" aria-hidden="true">●</span>
+          <span class="t-zh">同类与相关技巧推荐</span>
+          <span class="t-en">Related Techniques</span>
+        </h2>
+        <a class="td-related-all" href={`/#cat-${category.id}`}>
+          <span class="t-zh">查看全部 {category.name} →</span>
+          <span class="t-en">All {category.en} →</span>
+        </a>
+      </div>
+
+      <div class="td-related-grid">
+        {related.map((r) => (
+          <a class="td-rel-card" href={`/techniques/${r.id}/`}>
+            <div class="td-rel-top">
+              <strong>
+                <span class="t-zh">{r.name}</span>
+                <span class="t-en">{r.nameEn}</span>
+              </strong>
+              <span class="td-rel-sub">
+                <span class="t-zh">{r.nameEn}</span>
+                <span class="t-en">{r.name}</span>
+              </span>
+            </div>
+            <p class="td-rel-desc">
+              <span class="t-zh">{r.desc}</span>
+              <span class="t-en">{r.descEn || r.desc}</span>
+            </p>
+            <span class="td-rel-cta">
+              <span class="t-zh">查看演示与 Prompt →</span>
+              <span class="t-en">View demo & prompt →</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 上一条 / 下一条导航 -->
+    <nav class="td-pager" aria-label="上下技巧切换 / Adjacent techniques">
+      {prevTech ? (
+        <a class="td-pager-link" href={`/techniques/${prevTech.id}/`}>
+          <span class="td-pager-dir">← <span class="t-zh">上一条</span><span class="t-en">Previous</span></span>
+          <strong>
+            <span class="t-zh">{prevTech.name}</span>
+            <span class="t-en">{prevTech.nameEn}</span>
+          </strong>
+        </a>
+      ) : (
+        <span />
+      )}
+      {nextTech ? (
+        <a class="td-pager-link td-pager-next" href={`/techniques/${nextTech.id}/`}>
+          <span class="td-pager-dir"><span class="t-zh">下一条</span><span class="t-en">Next</span> →</span>
+          <strong>
+            <span class="t-zh">{nextTech.name}</span>
+            <span class="t-en">{nextTech.nameEn}</span>
+          </strong>
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  </main>
+
+  <SharedFooter />
+
+  <script id="techdata" type="application/json" set:html={JSON.stringify([copyItem])} />
+  <script is:inline src="/demos.js?v=15" defer></script>
+</Layout>
+
+<style>
+  .td-hero { padding: 28px 0 32px; }
+  .td-crumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+    color: #9cb0cc;
+    margin-bottom: 16px;
+  }
+  .td-crumb a {
+    color: #c3cfdf;
+    text-decoration: none;
+    transition: color var(--kh-t-fast) var(--kh-ease);
+  }
+  .td-crumb a:hover { color: #fff; }
+  .td-crumb-sep { opacity: 0.55; }
+  .td-crumb-cur { color: #fff; font-weight: 600; }
+
+  .td-hero-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .td-hero-copy { flex: 1 1 540px; min-width: 0; }
+  .td-meta-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .td-cat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #f5b08c;
+    border: 1px solid rgba(232, 93, 42, 0.48);
+    background: rgba(232, 93, 42, 0.14);
+    padding: 3px 11px;
+    border-radius: var(--kh-pill, 9999px);
+    text-decoration: none;
+    transition: background var(--kh-t-fast) var(--kh-ease), color var(--kh-t-fast) var(--kh-ease);
+  }
+  .td-cat-badge:hover { background: var(--kh-orange); color: #fff; }
+  .td-cat-idx { opacity: 0.8; font-variant-numeric: tabular-nums; font-size: 11px; }
+  .td-id-badge {
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #9cb0cc;
+  }
+
+  .td-hero h1 {
+    font-size: clamp(26px, 3.8vw, 38px);
+    line-height: 1.26;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .td-title-sub {
+    font-size: clamp(16px, 2vw, 20px);
+    font-weight: 400;
+    color: #9cb0cc;
+  }
+  .td-lead {
+    font-size: 15.5px;
+    line-height: 1.65;
+    margin: 0;
+    max-width: 680px;
+    color: #d0dceb;
+  }
+
+  .td-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+  .td-hero-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border-radius: var(--kh-r-ctrl, 8px);
+    border: none;
+    background: var(--kh-orange);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--kh-t-fast) var(--kh-ease), transform 80ms ease-out;
+  }
+  .td-hero-primary:hover { background: var(--kh-orange-hover); }
+  .td-hero-primary:active { transform: scale(0.98); }
+  .td-hero-back {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 14px;
+    border-radius: var(--kh-r-ctrl, 8px);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #e2eaf6;
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color var(--kh-t-fast) var(--kh-ease), background var(--kh-t-fast) var(--kh-ease);
+  }
+  .td-hero-back:hover { border-color: var(--kh-orange); background: rgba(232, 93, 42, 0.16); color: #fff; }
+
+  /* ===== 主内容两栏布局 ===== */
+  .td-main {
+    padding-top: 28px;
+    padding-bottom: 56px;
+  }
+  .td-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 304px;
+    gap: 28px;
+    align-items: start;
+  }
+  .td-primary {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .td-panel {
+    background: var(--kh-paper);
+    border: 1px solid var(--kh-line);
+    border-radius: var(--kh-r-card, 12px);
+    padding: 20px;
+    min-width: 0;
+  }
+  .td-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .td-panel-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--kh-ink);
+  }
+  .td-panel-head h2 .dot { color: var(--kh-orange); }
+  .td-panel-hint {
+    font-size: 12.5px;
+    color: var(--kh-faint);
+  }
+
+  .td-demo-box {
+    height: 224px;
+    border-radius: 10px;
+  }
+
+  /* 这样说卡片 */
+  .td-say-panel {
+    background: var(--kh-orange-tint);
+    border-color: rgba(232, 93, 42, 0.28);
+  }
+  .td-badge-orange {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--kh-orange);
+    border: 1px solid var(--kh-orange);
+    border-radius: var(--kh-pill, 9999px);
+    padding: 1px 9px;
+    line-height: 1.5;
+  }
+  .td-inline-copy {
+    margin-left: 0;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .td-say-quote {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: var(--kh-ink);
+    font-weight: 500;
+  }
+
+  /* Prompt 区块 */
+  .td-term-btn {
+    padding: 5px 11px;
+    font-size: 12px;
+  }
+  .td-prompt-block {
+    border: 1px solid var(--kh-line);
+    border-radius: 10px;
+    background: var(--kh-wash);
+    overflow: hidden;
+  }
+  .td-prompt-block + .td-prompt-block { margin-top: 12px; }
+  .td-prompt-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--kh-line);
+    background: var(--kh-paper);
+  }
+  .td-prompt-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--kh-muted);
+  }
+  .td-copy-sm {
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .td-code {
+    margin: 0;
+    padding: 13px 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--kh-ink);
+  }
+
+  /* 适用场景 & 别名 */
+  .td-tips {
+    margin: 0;
+    padding: 0 0 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--kh-muted);
+  }
+  .td-aliases {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--kh-line);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .td-alias-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--kh-faint);
+  }
+  .td-alias-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* 游戏特效详情页自然导流 PixJuice */
+  .td-gamefx-note {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--kh-wash);
+    border: 1px solid rgba(232, 93, 42, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .td-gamefx-copy { flex: 1 1 280px; min-width: 0; }
+  .td-gamefx-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--kh-orange);
+    background: var(--kh-orange-tint);
+    border-radius: var(--kh-pill, 9999px);
+    padding: 1px 8px;
+    margin-bottom: 4px;
+  }
+  .td-gamefx-copy p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--kh-muted);
+    line-height: 1.55;
+  }
+  .td-gamefx-copy strong { color: var(--kh-ink); }
+  .td-gamefx-cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 13px;
+    border-radius: var(--kh-r-ctrl, 8px);
+    background: var(--kh-blue);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background var(--kh-t-fast) var(--kh-ease);
+  }
+  .td-gamefx-cta:hover { background: var(--kh-orange); }
+
+  /* 右侧辅助栏 */
+  .td-aside {
+    position: sticky;
+    top: calc(var(--kh-header-h, 61px) + 18px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .td-aside-card {
+    background: var(--kh-wash);
+    border: 1px solid var(--kh-line);
+    border-radius: var(--kh-r-card, 12px);
+    padding: 16px;
+  }
+  .td-aside-h {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--kh-ink);
+  }
+  .td-dl {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .td-dl > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--kh-line);
+  }
+  .td-dl > div:last-child { padding-bottom: 0; border-bottom: none; }
+  .td-dl dt { font-size: 11.5px; color: var(--kh-faint); font-weight: 600; }
+  .td-dl dd { margin: 0; font-size: 13.5px; color: var(--kh-ink); line-height: 1.45; }
+  .td-dl dd a { color: var(--kh-orange); text-decoration: none; font-weight: 600; }
+  .td-dl dd a:hover { text-decoration: underline; }
+
+  .td-aside-links { display: flex; flex-direction: column; gap: 4px; }
+  .td-aside-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--kh-r-ctrl, 8px);
+    font-size: 13px;
+    color: var(--kh-muted);
+    text-decoration: none;
+    transition: background var(--kh-t-fast) var(--kh-ease), color var(--kh-t-fast) var(--kh-ease);
+  }
+  .td-aside-links a:hover { background: var(--kh-paper); color: var(--kh-orange); }
+
+  /* 同类技巧推荐 */
+  .td-related {
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--kh-line);
+  }
+  .td-related-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .td-related-head h2 {
+    margin: 0;
+    font-size: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .td-related-head h2 .dot { color: var(--kh-orange); }
+  .td-related-all {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--kh-orange);
+    text-decoration: none;
+  }
+  .td-related-all:hover { text-decoration: underline; }
+  .td-related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .td-rel-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: var(--kh-r-card, 12px);
+    border: 1px solid var(--kh-line);
+    background: var(--kh-paper);
+    text-decoration: none;
+    min-width: 0;
+    transition: border-color var(--kh-t-fast) var(--kh-ease);
+  }
+  .td-rel-card:hover { border-color: var(--kh-orange); }
+  .td-rel-top {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .td-rel-top strong { font-size: 15.5px; color: var(--kh-ink); }
+  .td-rel-card:hover .td-rel-top strong { color: var(--kh-orange); }
+  .td-rel-sub { font-size: 12px; color: var(--kh-faint); }
+  .td-rel-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--kh-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+  }
+  .td-rel-cta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--kh-orange);
+  }
+
+  /* 上下条切换 */
+  .td-pager {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .td-pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 13px 16px;
+    border-radius: var(--kh-r-card, 12px);
+    border: 1px solid var(--kh-line);
+    background: var(--kh-wash);
+    text-decoration: none;
+    min-width: 0;
+    transition: border-color var(--kh-t-fast) var(--kh-ease);
+  }
+  .td-pager-link:hover { border-color: var(--kh-orange); }
+  .td-pager-next { text-align: right; align-items: flex-end; }
+  .td-pager-dir { font-size: 12px; color: var(--kh-faint); }
+  .td-pager-link strong { font-size: 14.5px; color: var(--kh-ink); }
+  .td-pager-link:hover strong { color: var(--kh-orange); }
+
+  @media (max-width: 1023px) {
+    .td-grid { grid-template-columns: 1fr; gap: 22px; }
+    .td-aside { position: static; }
+    .td-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .td-hero { padding: 22px 0 24px; }
+    .td-hero-actions { width: 100%; }
+    .td-hero-primary,
+    .td-hero-back { flex: 1 1 auto; justify-content: center; }
+    .td-panel { padding: 16px; }
+    .td-demo-box { height: 204px; }
+    .td-related-grid { grid-template-columns: 1fr; }
+    .td-pager { grid-template-columns: 1fr; }
+    .td-pager-next { text-align: left; align-items: flex-start; }
+  }
+</style>

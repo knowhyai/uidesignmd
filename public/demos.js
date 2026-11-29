@@ -35,9 +35,14 @@ const motionOnly = document.currentScript?.hasAttribute("data-motion-only");
   function copyText(text, btn) {
     function done() {
       var isEn = document.documentElement.dataset.lang === "en";
-      var old = btn.innerHTML;
+      if (!btn.dataset.origHtml) {
+        btn.dataset.origHtml = btn.innerHTML;
+      }
+      clearTimeout(btn._copyTimer);
       btn.innerHTML = isEn ? "Copied ✓" : "已复制 ✓";
-      setTimeout(function () { btn.innerHTML = old; }, 1600);
+      btn._copyTimer = setTimeout(function () {
+        if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+      }, 1600);
       showToast(isEn ? "Copied to clipboard" : "已复制到剪贴板");
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {

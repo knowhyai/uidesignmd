@@ -1,8 +1,22 @@
 ---
+import fs from "node:fs";
+import path from "node:path";
 import Layout from "../layouts/Layout.astro";
 import SharedHeader from "../shared/SharedHeader.astro";
 import SharedFooter from "../shared/SharedFooter.astro";
-import { site, categories, learningPath } from "../data/zh";
+import { site, categories, learningPath, type Resource } from "../data/zh";
+import { KNOWHY_SITES } from "../data/network";
+
+const iconsDir = path.resolve(process.cwd(), "public/icons-data");
+const simpleIconsData = JSON.parse(fs.readFileSync(path.join(iconsDir, "simple-icons.json"), "utf8"));
+const lucideIconsData = JSON.parse(fs.readFileSync(path.join(iconsDir, "lucide.json"), "utf8"));
+
+function iconBodyFor(r: Resource): string {
+  const dataset = r.iconSet === "si" ? simpleIconsData.icons : lucideIconsData.icons;
+  const entry = dataset?.[r.iconName];
+  if (entry?.body) return entry.body;
+  return lucideIconsData.icons?.["globe"]?.body ?? "";
+}
 
 const totalResources = categories.reduce((sum, c) => sum + c.resources.length, 0);
 const shortLabels: Record<string, { zh: string; en: string }> = {
@@ -21,14 +35,6 @@ function hostOf(url: string) {
   }
 }
 
-function monogramOf(name: string, url: string) {
-  const host = hostOf(url);
-  const ascii = name.match(/[A-Za-z0-9]+/g);
-  if (ascii && ascii[0]) return ascii[0].slice(0, 2).toUpperCase();
-  if (host) return host.slice(0, 2).toUpperCase();
-  return name.slice(0, 1);
-}
-
 const featuredNames = ["NameThatUI", "Mobbin", "21st.dev"];
 const featuredPicks = categories
   .flatMap((cat) =>
@@ -39,6 +45,11 @@ const featuredPicks = categories
     }))
   )
   .filter((r) => featuredNames.includes(r.name));
+
+const knowhyToolIds = ["pixjuice", "apps", "models"];
+const knowhyCompanionTools = knowhyToolIds
+  .map((id) => KNOWHY_SITES.find((s) => s.id === id))
+  .filter((s): s is (typeof KNOWHY_SITES)[number] => Boolean(s));
 
 const allResourcesFlat = categories.flatMap((cat) =>
   cat.resources.map((r) => ({ ...r, catId: cat.id }))
@@ -142,13 +153,28 @@ const jsonLd = {
               {cat.resources.map((r) => {
                 const host = hostOf(r.url);
                 const label = shortLabels[cat.id] ?? { zh: cat.title, en: cat.titleEn };
+                const svgBody = iconBodyFor(r);
                 return (
                   <article class="dir-card">
                     <div class="dir-card-top">
-                      <span class="dir-avatar" aria-hidden="true">{monogramOf(r.name, r.url)}</span>
+                      <span
+                        class={`dir-avatar dir-avatar--${cat.id} ${r.iconSet === "si" ? "is-brand" : "is-semantic"}`}
+                        aria-hidden="true"
+                      >
+                        <svg viewBox="0 0 24 24" width="18" height="18" set:html={svgBody} />
+                      </span>
                       <div class="dir-card-meta">
                         <h3>
-                          <a href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a>
+                          <a href={r.url} target="_blank" rel="noopener noreferrer">
+                            {r.nameEn ? (
+                              <>
+                                <span class="t-zh">{r.name}</span>
+                                <span class="t-en">{r.nameEn}</span>
+                              </>
+                            ) : (
+                              r.name
+                            )}
+                          </a>
                         </h3>
                         <span class="dir-host">{host}</span>
                       </div>
@@ -178,7 +204,7 @@ const jsonLd = {
       }
     </div>
 
-    <!-- 桌面端轻量右侧栏：学习路径 / 精选推荐 / 站内联动 -->
+    <!-- 桌面端轻量右侧栏：学习路径 / KNOWHY 自研配套工具 / 精选推荐 / 站内联动 -->
     <aside class="dir-aside" aria-label="学习路径与精选推荐 / Learning path & featured picks">
       <section class="aside-card" id="path">
         <h3 class="aside-h">
@@ -198,6 +224,36 @@ const jsonLd = {
             ))
           }
         </ol>
+      </section>
+
+      <section class="aside-card aside-card-knowhy" id="knowhy-tools">
+        <div class="aside-h-row">
+          <h3 class="aside-h">
+            <span class="t-zh">KNOWHY 自研配套工具</span>
+            <span class="t-en">Built by KNOWHY</span>
+          </h3>
+          <span class="aside-badge-own">KNOWHY</span>
+        </div>
+        <div class="aside-picks">
+          {
+            knowhyCompanionTools.map((tool) => (
+              <a class="aside-pick aside-pick-own" href={tool.href} target="_blank" rel="noopener">
+                <span class="aside-pick-row">
+                  <strong>
+                    <span class="t-zh">{tool.zh}</span>
+                    <span class="t-en">{tool.en}</span>
+                  </strong>
+                  <span class="aside-pick-ext" aria-hidden="true">↗</span>
+                </span>
+                <span class="aside-pick-desc">
+                  <span class="t-zh">{tool.descZh}</span>
+                  <span class="t-en">{tool.descEn}</span>
+                </span>
+                <span class="aside-pick-host">{tool.domain}</span>
+              </a>
+            ))
+          }
+        </div>
       </section>
 
       <section class="aside-card">
@@ -392,7 +448,7 @@ const jsonLd = {
   }
   .dir-sec-head p { margin: 0; font-size: 14px; color: var(--kh-muted); max-width: 720px; }
 
-  /* ShipAny Dir 风格紧凑轻边框卡片 */
+  /* ShipAny Dir 风格紧凑轻边框卡片 + 本地内联品牌/语义图标（严守深蓝+暖橙双色纪律） */
   .dir-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -412,24 +468,71 @@ const jsonLd = {
   .dir-card:hover { border-color: var(--kh-line-strong); }
   .dir-card-top { display: flex; align-items: center; gap: 11px; min-width: 0; }
   .dir-avatar {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: var(--kh-r-ctrl, 8px);
-    background: var(--kh-blue-tint);
-    border: 1px solid var(--kh-line);
-    color: var(--kh-blue);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    transition: transform var(--kh-t-fast) var(--kh-ease), border-color var(--kh-t-fast) var(--kh-ease);
   }
-  :global([data-theme="dark"]) .dir-avatar {
+  .dir-avatar svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+  .dir-card:hover .dir-avatar {
+    transform: translateY(-1px);
+  }
+
+  /* 5 大类视觉层次：严格限定深蓝 --kh-blue 与暖橙 --kh-orange 的深/浅/框线组合 */
+  .dir-avatar--glossary {
+    background: var(--kh-orange-tint);
+    border: 1px solid rgba(232, 93, 42, 0.28);
+    color: var(--kh-orange);
+  }
+  .dir-avatar--courses {
+    background: var(--kh-blue);
+    border: 1px solid var(--kh-blue);
+    color: #ffffff;
+  }
+  .dir-avatar--inspiration {
     background: var(--kh-blue-tint);
+    border: 1px solid var(--kh-line);
+    color: var(--kh-blue);
+  }
+  .dir-avatar--components {
+    background: var(--kh-paper);
+    border: 1.5px solid rgba(232, 93, 42, 0.48);
+    color: var(--kh-orange);
+  }
+  .dir-avatar--frontend {
+    background: var(--kh-wash);
+    border: 1.5px solid var(--kh-blue);
+    color: var(--kh-blue);
+  }
+  :global([data-theme="dark"]) .dir-avatar--courses {
+    background: #1a3359;
+    border-color: #2f4f80;
+    color: #e9f1ff;
+  }
+  :global([data-theme="dark"]) .dir-avatar--inspiration {
+    background: var(--kh-blue-tint);
+    border-color: #30476b;
     color: #c8daf4;
   }
+  :global([data-theme="dark"]) .dir-avatar--components {
+    background: var(--kh-orange-tint);
+    border-color: rgba(232, 93, 42, 0.45);
+    color: #f5946e;
+  }
+  :global([data-theme="dark"]) .dir-avatar--frontend {
+    background: var(--kh-wash);
+    border-color: #496799;
+    color: #c8daf4;
+  }
+
   .dir-card-meta { min-width: 0; flex: 1; }
   .dir-card-meta h3 {
     margin: 0;
@@ -505,6 +608,30 @@ const jsonLd = {
     border-radius: var(--kh-r-card, 12px);
     padding: 16px;
   }
+  .aside-card-knowhy {
+    border-color: rgba(232, 93, 42, 0.3);
+  }
+  .aside-h-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .aside-h-row .aside-h {
+    margin: 0;
+  }
+  .aside-badge-own {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--kh-orange);
+    background: var(--kh-orange-tint);
+    border: 1px solid rgba(232, 93, 42, 0.28);
+    border-radius: var(--kh-pill, 9999px);
+    padding: 1px 7px;
+    line-height: 1.5;
+  }
   .aside-h {
     margin: 0 0 12px;
     font-size: 13px;
@@ -560,8 +687,11 @@ const jsonLd = {
   .aside-pick:hover { border-color: var(--kh-orange); }
   .aside-pick-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .aside-pick strong { font-size: 13.5px; color: var(--kh-ink); }
+  .aside-pick:hover strong { color: var(--kh-orange); }
+  .aside-pick-ext { font-size: 11.5px; color: var(--kh-orange); font-weight: 600; flex-shrink: 0; }
+  .aside-pick-desc { font-size: 12px; color: var(--kh-muted); line-height: 1.45; }
   .aside-pick-tag { font-size: 11px; color: var(--kh-orange); font-weight: 600; white-space: nowrap; }
-  .aside-pick-host { font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--kh-faint); }
+  .aside-pick-host { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--kh-faint); }
 
   .aside-links { display: flex; flex-direction: column; gap: 4px; }
   .aside-links a {

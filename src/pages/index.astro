@@ -294,6 +294,28 @@ const jsonLd = [
                 <span class="t-en">{c.en} · {byCat(c.id).length} techniques</span>
               </p>
             </div>
+            {c.id === "gamefx" && (
+              <div class="wb-promo-strip" role="note" aria-label="KNOWHY 自研游戏像素工具推荐">
+                <div class="wb-promo-copy">
+                  <span class="wb-promo-badge">
+                    <span class="t-zh">KNOWHY 自研配套工具</span>
+                    <span class="t-en">KNOWHY Companion Tool</span>
+                  </span>
+                  <p class="wb-promo-text">
+                    <span class="t-zh">
+                      做像素游戏特效或技能配色变体？试试 <strong>像素特效换色工具</strong>（<code>pixjuice.knowhy.net</code>），浏览器内一键换色预览、秒出多套属性特效。
+                    </span>
+                    <span class="t-en">
+                      Building pixel-art VFX or elemental color variants? Try <strong>Pixel VFX Recolor</strong> (<code>pixjuice.knowhy.net</code>) to recolor sprite effects in one click.
+                    </span>
+                  </p>
+                </div>
+                <a class="wb-promo-btn" href="https://pixjuice.knowhy.net/" target="_blank" rel="noopener">
+                  <span class="t-zh">前往体验 ↗</span>
+                  <span class="t-en">Try Pixel VFX Recolor ↗</span>
+                </a>
+              </div>
+            )}
             <div class="grid tech-grid wb-tech-grid">
               {byCat(c.id).map((t) => (
                 <article class="card tech" id={`t-${t.id}`} data-tech data-cat={t.cat} data-search={searchText(t)}>
@@ -306,6 +328,14 @@ const jsonLd = [
                       <span class="t-zh">{t.nameEn}</span>
                       <span class="t-en">{t.name}</span>
                     </span>
+                    <a
+                      class="tech-detail-link"
+                      href={`/techniques/${t.id}/`}
+                      title="打开独立详情页与完整 Prompt / Open dedicated detail page"
+                    >
+                      <span class="t-zh">详情 ↗</span>
+                      <span class="t-en">Detail ↗</span>
+                    </a>
                   </div>
                   <p class="tech-desc">
                     <span class="t-zh">{t.desc}</span>
@@ -319,15 +349,15 @@ const jsonLd = [
                     </span>
                     <span class="t-zh">{t.say}</span>
                     <span class="t-en">{t.prompt}</span>
-                    <button type="button" class="btn-saycopy" data-copysay={t.id} title="复制这句话 / Copy phrase">
-                      <span class="t-zh">复制</span>
-                      <span class="t-en">Copy</span>
+                    <button type="button" class="btn-saycopy" data-copysay={t.id} title="复制这句大白话 / Copy plain-language line">
+                      <span class="t-zh">复制短句</span>
+                      <span class="t-en">Copy Line</span>
                     </button>
                   </p>
                   <div class="tech-actions">
                     <button type="button" class="btn-copy" data-copyprompt={t.id}>
-                      <span class="t-zh">复制 Prompt</span>
-                      <span class="t-en">Copy Prompt</span>
+                      <span class="t-zh">复制完整 Prompt</span>
+                      <span class="t-en">Copy Full Prompt</span>
                     </button>
                     <details class="tech-more">
                       <summary>
@@ -343,6 +373,11 @@ const jsonLd = [
                           <span class="t-zh">复制术语</span>
                           <span class="t-en">Copy term</span>
                         </button>
+                        <div class="tech-more-sep" role="separator"></div>
+                        <a href={`/techniques/${t.id}/`}>
+                          <span class="t-zh">独立详情页 ↗</span>
+                          <span class="t-en">Detail page ↗</span>
+                        </a>
                       </div>
                     </details>
                   </div>
@@ -844,6 +879,85 @@ const jsonLd = [
   .wb-sec-head p {
     margin: 0;
     font-size: 14px;
+  }
+
+  /* 游戏特效分区顶部：克制精致的 KNOWHY 自研工具导流条（仅用深蓝+暖橙） */
+  .wb-promo-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+    padding: 13px 16px;
+    border-radius: var(--kh-r-card, 12px);
+    background: var(--kh-wash);
+    border: 1px solid rgba(232, 93, 42, 0.32);
+  }
+  .wb-promo-copy {
+    flex: 1 1 360px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .wb-promo-badge {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--kh-orange);
+    background: var(--kh-orange-tint);
+    border: 1px solid rgba(232, 93, 42, 0.28);
+    border-radius: var(--kh-pill, 9999px);
+    padding: 1px 9px;
+    line-height: 1.5;
+  }
+  .wb-promo-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--kh-muted);
+  }
+  .wb-promo-text strong {
+    color: var(--kh-ink);
+    font-weight: 700;
+  }
+  .wb-promo-text code {
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--kh-faint);
+    background: var(--kh-paper);
+    border: 1px solid var(--kh-line);
+    border-radius: 5px;
+    padding: 0 5px;
+  }
+  .wb-promo-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 15px;
+    border-radius: var(--kh-r-ctrl, 8px);
+    background: var(--kh-blue);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background var(--kh-t-fast) var(--kh-ease), transform 80ms ease-out;
+  }
+  .wb-promo-btn:hover {
+    background: var(--kh-orange);
+  }
+  .wb-promo-btn:active {
+    transform: scale(0.98);
+  }
+  :global([data-theme="dark"]) .wb-promo-btn {
+    background: var(--kh-orange);
+  }
+  :global([data-theme="dark"]) .wb-promo-btn:hover {
+    background: var(--kh-orange-hover);
   }
   .wb-tech-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
