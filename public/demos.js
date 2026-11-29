@@ -133,24 +133,55 @@ const motionOnly = document.currentScript?.hasAttribute("data-motion-only");
   });
 
 
-  // ---------- 搜索 + 分类筛选 ----------
+  // ---------- 搜索 + 分类筛选（单一 ⌘K 搜索框 + 左侧可折叠目录 + 移动胶囊条同步） ----------
   var q = document.getElementById("q");
-  var q2 = document.getElementById("q2");
+  var qClear = document.getElementById("q-clear");
+  var filterReset = document.getElementById("filter-reset");
+  var searchCount = document.getElementById("search-count");
+  var wbShell = document.querySelector("[data-wb-shell]");
+  var sidebarToggles = document.querySelectorAll("[data-sidebar-toggle]");
   var pills = document.querySelectorAll("[data-catfilter]");
   var cards = document.querySelectorAll("[data-tech]");
   var empty = document.getElementById("noresult");
+  var totalCount = cards.length;
   var activeCat = "all";
+  var lastShown = totalCount;
+
+  function syncCatActive(catId) {
+    pills.forEach(function (x) {
+      var isOn = x.getAttribute("data-catfilter") === catId;
+      x.classList.toggle("on", isOn);
+      x.setAttribute("aria-pressed", isOn ? "true" : "false");
+    });
+  }
+
+  function renderCount(shown) {
+    lastShown = shown;
+    if (!searchCount) return;
+    var isEn = document.documentElement.dataset.lang === "en";
+    var kw = (q ? q.value : "").trim();
+    var filtering = Boolean(kw) || activeCat !== "all" || favOnly;
+    if (filtering) {
+      searchCount.textContent = isEn
+        ? shown + " of " + totalCount + " matched"
+        : "命中 " + shown + " / " + totalCount + " 项";
+    } else {
+      searchCount.textContent = isEn
+        ? totalCount + " techniques"
+        : "共 " + totalCount + " 个技巧";
+    }
+    if (filterReset) filterReset.hidden = !filtering;
+    if (qClear) qClear.hidden = !kw;
+  }
+
   function applyFilter() {
-    var kw1 = (q ? q.value : "").trim().toLowerCase();
-    var kw2 = (q2 ? q2.value : "").trim().toLowerCase();
-    var kw = kw1 || kw2;
+    var kw = (q ? q.value : "").trim().toLowerCase();
     var shown = 0;
     cards.forEach(function (card) {
       var okCat = activeCat === "all" || card.getAttribute("data-cat") === activeCat;
       var okKw = !kw || (card.getAttribute("data-search") || "").toLowerCase().indexOf(kw) !== -1;
       var okFav = !favOnly || card.classList.contains("faved");
-      var okGame = true; // gamefx 现为正式分类
-      var show = okCat && okKw && okFav && okGame;
+      var show = okCat && okKw && okFav;
       card.style.display = show ? "" : "none";
       if (show) shown++;
     });
@@ -164,31 +195,103 @@ const motionOnly = document.currentScript?.hasAttribute("data-motion-only");
       empty.hidden = shown > 0;
       empty.style.display = shown ? "none" : "";
     }
+    renderCount(shown);
   }
-  if (q) q.addEventListener("input", function () { if (q2 && q2.value !== q.value) q2.value = q.value; applyFilter(); });
-  if (q2) q2.addEventListener("input", function () { if (q && q.value !== q2.value) q.value = q2.value; applyFilter(); });
-  var noresultClear = document.getElementById("noresult-clear");
-  if (noresultClear) noresultClear.addEventListener("click", function () {
+
+  function resetAllFilters(focusInput) {
     if (q) q.value = "";
-    if (q2) q2.value = "";
     activeCat = "all";
-    pills.forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-catfilter") === "all"); });
+    favOnly = false;
+    syncCatActive("all");
     applyFilter();
-    if (q) q.focus();
-  });
+    if (focusInput && q) q.focus();
+  }
+
+  if (q) {
+    /* 支持 ?q=... 直达搜索（配合 JSON-LD SearchAction） */
+    try {
+      var initQ = new URLSearchParams(window.location.search).get("q");
+      if (initQ) q.value = initQ;
+    } catch (err) {}
+    q.addEventListener("input", applyFilter);
+  }
+  if (qClear) {
+    qClear.addEventListener("click", function () {
+      if (q) { q.value = ""; q.focus(); }
+      applyFilter();
+    });
+  }
+  if (filterReset) {
+    filterReset.addEventListener("click", function () { resetAllFilters(false); });
+  }
+  var noresultClear = document.getElementById("noresult-clear");
+  if (noresultClear) {
+    noresultClear.addEventListener("click", function () { resetAllFilters(true); });
+  }
+
+  /* ⌘K / Ctrl+K / '/' 聚焦单一全局搜索，Esc 清空或失焦 */
+  if (q) {
+    document.addEventListener("keydown", function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        q.focus();
+        q.select();
+        return;
+      }
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        var tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+        if (tag !== "input" && tag !== "textarea" && tag !== "select" && !(document.activeElement && document.activeElement.isContentEditable)) {
+          e.preventDefault();
+          q.focus();
+        }
+        return;
+      }
+      if (e.key === "Escape" && document.activeElement === q) {
+        if (q.value) {
+          q.value = "";
+          applyFilter();
+        } else {
+          q.blur();
+        }
+      }
+    });
+  }
+
+  /* 桌面左侧分类目录折叠/展开（localStorage 记忆，默认展开） */
+  if (wbShell && sidebarToggles.length) {
+    function setCollapsed(collapsed) {
+      wbShell.classList.toggle("is-collapsed", collapsed);
+      sidebarToggles.forEach(function (btn) {
+        btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      });
+      try { localStorage.setItem("knowhy-wb-collapsed", collapsed ? "1" : "0"); } catch (err) {}
+    }
+    try {
+      if (localStorage.getItem("knowhy-wb-collapsed") === "1") setCollapsed(true);
+    } catch (err) {}
+    sidebarToggles.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setCollapsed(!wbShell.classList.contains("is-collapsed"));
+      });
+    });
+  }
+
   pills.forEach(function (p) {
     p.addEventListener("click", function () {
-      pills.forEach(function (x) { x.classList.remove("on"); });
-      p.classList.add("on");
-      activeCat = p.getAttribute("data-catfilter");
+      activeCat = p.getAttribute("data-catfilter") || "all";
+      syncCatActive(activeCat);
       applyFilter();
-      /* 分类条即筛选器：选中某分类后滚到该区（滚动锚点由 scroll-margin-top 处理） */
-      if (activeCat && activeCat !== "all") {
+      if (activeCat !== "all") {
         var sec = document.getElementById("cat-" + activeCat);
         if (sec && sec.style.display !== "none") sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (wbShell) {
+        wbShell.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
   });
+
+  if (cards.length) applyFilter();
+
   /* 点击页面其它区域时收起打开的「更多」下拉 */
   document.addEventListener("click", function (e) {
     if (!e.target.closest(".tech-more")) {
@@ -196,12 +299,12 @@ const motionOnly = document.currentScript?.hasAttribute("data-motion-only");
     }
   });
 
-  /* ===== Scroll-spy：滚动到哪个分类，顶部 pill 高亮 ===== */
+  /* ===== Scroll-spy：滚动到哪个分类，侧边栏与移动胶囊同步高亮 ===== */
   (function initScrollSpy() {
     var sections = document.querySelectorAll("[data-catsection]");
     if (!sections.length || !("IntersectionObserver" in window)) return;
 
-    var spyActive = true; // 点击 pill 跳转时短暂禁用，避免闪烁
+    var spyActive = true;
     pills.forEach(function (p) {
       p.addEventListener("click", function () {
         spyActive = false;
@@ -211,17 +314,14 @@ const motionOnly = document.currentScript?.hasAttribute("data-motion-only");
 
     var observer = new IntersectionObserver(function (entries) {
       if (!spyActive) return;
-      // 只在"全部"模式下启用 scroll-spy（筛选/搜索时不干扰）
-      if (activeCat !== "all") return;
+      if (activeCat !== "all" || (q && q.value.trim())) return;
       entries.forEach(function (en) {
         if (en.isIntersecting) {
           var cat = en.target.getAttribute("data-catsection");
-          pills.forEach(function (p) {
-            p.classList.toggle("on", p.getAttribute("data-catfilter") === cat);
-          });
+          if (cat) syncCatActive(cat);
         }
       });
-    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
 
     sections.forEach(function (sec) { observer.observe(sec); });
   })();
@@ -980,7 +1080,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
     "hero.kicker": ["DESIGN · 查询", "DESIGN · Lookup"],
     "hero.title": ["设计技巧查询", "Design Technique Lookup"],
     "hero.sub": ["用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。", "Describe what you want in plain words, find the exact term, watch the live demo, and copy the prompt for your AI coding assistant."],
-    "search.ph": ["比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…", "e.g. waterfall image grid / toast on save / dark mode…"],
+    "search.ph": ["搜索技巧或大白话：瀑布流 / 轻提示 / 深色模式 / Toast…", "Search techniques or plain words: masonry / toast / dark mode…"],
     "pills.all": ["全部", "All"],
     "pills.fav": ["收藏", "Favorites"],
     "catnav.search.ph": ["搜索技巧…", "Search techniques…"],
@@ -1010,6 +1110,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
     });
     if (window.__syncThemeButtons) window.__syncThemeButtons();
     updateFavPill();
+    if (typeof renderCount === "function") renderCount(lastShown);
   }
   var savedLang = "zh";
   try { savedLang = localStorage.getItem("knowhy-lang") || "zh"; } catch (e) {}

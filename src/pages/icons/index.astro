@@ -14,6 +14,24 @@ const FEATURED = [
   { id: "simple-icons", name: "Simple Icons", zh: "品牌 logo 合集 · 数千个品牌", en: "Brand logos · thousands of brands" },
   { id: "mdi", name: "Material (MDI)", zh: "Google Material 风格 · 填充体系", en: "Google Material style · filled system" },
 ];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "开源图标库 · KNOWHY Design",
+  url: "https://design.knowhy.net/icons/",
+  description:
+    "精选 Lucide、Tabler、Phosphor、Heroicons、Simple Icons、Material (MDI) 六大开源图标集，共 22,461 枚自托管 SVG 图标，零运行时外联。",
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: FEATURED.length,
+    itemListElement: FEATURED.map((s, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: s.name,
+      description: s.zh,
+    })),
+  },
+};
 ---
 
 <Layout
@@ -21,6 +39,7 @@ const FEATURED = [
   description="精选 Lucide / Tabler / Phosphor / Heroicons / Simple Icons / Material (MDI) 六大开源图标集，22000+ 图标内置本站：关键词搜索、按集浏览，点击即可复制 SVG、下载文件，或复制给 AI 的 prompt。"
   lang="zh-CN"
   path="/icons/"
+  jsonLd={jsonLd}
 >
   <SharedHeader current="icons" />
 

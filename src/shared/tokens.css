@@ -60,6 +60,7 @@
 
   /* ---- 布局尺寸 ---- */
   --kh-header-h: 61px;
+  --kh-max-w: 1280px;
 
   /* ---- 动效（A6/L4：hover ≤150ms，弹层 200–300ms） ---- */
   --kh-ease: ease-out;

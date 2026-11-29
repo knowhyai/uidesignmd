@@ -6,9 +6,31 @@ interface Props {
   description: string;
   lang: "zh-CN" | "en";
   path: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
 }
 
-const { title, description, lang, path } = Astro.props;
+const { title, description, lang, path, jsonLd, noindex = false } = Astro.props;
+const SITE_URL = "https://design.knowhy.net";
+const canonicalUrl = new URL(path, SITE_URL).href;
+const defaultJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: title,
+  description,
+  url: canonicalUrl,
+  inLanguage: ["zh-CN", "en"],
+  isPartOf: {
+    "@type": "WebSite",
+    name: "KNOWHY Design",
+    url: `${SITE_URL}/`,
+  },
+};
+const ldItems = noindex
+  ? []
+  : jsonLd
+    ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd])
+    : [defaultJsonLd];
 ---
 
 <!doctype html>
@@ -18,14 +40,30 @@ const { title, description, lang, path } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonicalUrl} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="KNOWHY Design" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={`https://design.knowhy.net${path}`} />
+    <meta property="og:url" content={canonicalUrl} />
     <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:url" content={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={`https://design.knowhy.net${path}`} />
+    {
+      ldItems.map((item) => (
+        <script type="application/ld+json" set:html={JSON.stringify(item)} />
+      ))
+    }
+    {/*
+      AdSense 合规就绪预留位（暂未注入脚本，等待主人确认是否在 design.knowhy.net 子站开启）：
+      - 隐私政策页 /privacy/ 与全站页脚入口已就位
+      - 开启时需同步：1) 补充 public/ads.txt（含 ca-pub-6985995128507886）；2) 在此处注入 async adsbygoogle.js
+    */}
     <script is:inline>
       /* 主题 + 语言初始化：localStorage > 系统偏好，提前执行避免闪烁 */
       (function () {
@@ -104,7 +142,9 @@ const { title, description, lang, path } = Astro.props;
       [data-theme="dark"] .dm-skel .sk-img,
       [data-theme="dark"] .dm-skel .sk-line,
       [data-theme="dark"] .dm-prog { background: #263043; }
-      [data-theme="dark"] .dm-bento > div { background: #263043; }
+      [data-theme="dark"] .dm-bento > div:not(.b-big) { background: #263043; }
+      [data-theme="dark"] .btn-copy { background: #1d3c6e; border: 1px solid #30558f; }
+      [data-theme="dark"] .btn-copy:hover { background: #264c8a; border-color: var(--kh-orange); }
       [data-theme="dark"] .dm-btbox { background: repeating-linear-gradient(180deg, var(--kh-wash) 0 34px, var(--kh-paper) 34px 68px); }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
@@ -124,7 +164,7 @@ const { title, description, lang, path } = Astro.props;
         outline: none;
         box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55));
       }
-      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+      .wrap { max-width: var(--kh-max-w, 1280px); margin: 0 auto; padding: 0 24px; }
       /* 页眉/页脚由 src/shared/SharedHeader.astro 与 SharedFooter.astro 渲染（kh-* 样式自带） */
       .hero {
         background: var(--blue);

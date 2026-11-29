@@ -203,6 +203,7 @@ const cur = langs.find((l) => l.code === current) ?? langs[0];
     });
     /* SSR 默认 zh；启动时按 <html data-lang> 纠正标签（该属性由 Layout 头部脚本按 localStorage 设置） */
     document.addEventListener("DOMContentLoaded", syncUI);
+    document.addEventListener("knowhy:langchange", syncUI);
     syncUI();
   })();
 </script>

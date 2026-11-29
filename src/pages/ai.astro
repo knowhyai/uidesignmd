@@ -16,6 +16,16 @@ for (const t of techniques) {
   };
 }
 const totalTechs = techniques.length;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "AI 设计助手 · KNOWHY Design",
+  url: "https://design.knowhy.net/ai/",
+  applicationCategory: "DesignApplication",
+  operatingSystem: "Web",
+  description: `用大白话描述效果、上传 UI 截图或粘贴网页链接，从 ${totalTechs} 个设计技巧中匹配实时演示与可复制 Prompt。`,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
 ---
 
 <Layout
@@ -23,6 +33,7 @@ const totalTechs = techniques.length;
   description="用大白话描述你想要的效果，AI 帮你找设计技巧、看实时演示、一键复制 Prompt。支持截图识图与网页解析。"
   lang="zh-CN"
   path="/ai/"
+  jsonLd={jsonLd}
 >
   <SharedHeader current="ai">
     <button id="ai-clear-history" type="button" class="ai-clear" slot="actions" title="清空历史 / Clear history">
@@ -84,7 +95,7 @@ const totalTechs = techniques.length;
   <script define:vars={{ techMap }}>
     window.KNOWHY_TECHMAP = techMap;
   </script>
-  <script is:inline src="/demos.js?v=14" data-motion-only defer></script>
+  <script is:inline src="/demos.js?v=15" data-motion-only defer></script>
   <script is:inline src="/ai-page.js?v=3"></script>
 </Layout>
 
