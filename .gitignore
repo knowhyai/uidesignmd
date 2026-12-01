@@ -22,3 +22,11 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# e2e artifacts (npm run test:e2e 默认输出目录)
+.e2e-r4/
+playwright-report/
+
+.mimosa/
+.v2c/
+.video_agent/

@@ -256,4 +256,12 @@ const {
     .kh-footer-grid { grid-template-columns: 1fr; gap: var(--kh-sp-4, 24px); }
     .kh-footer-netgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
   }
+  /* R4：移动端触控区 ≥40px */
+  @media (max-width: 720px) {
+    .kh-footer-links a { display: flex; align-items: center; min-height: 40px; }
+    .kh-net-link { min-height: 40px; }
+    .kh-footer-home { min-height: 40px; }
+    .kh-footer-root, .kh-footer-privacy { display: inline-flex; align-items: center; min-height: 40px; }
+    .kh-footer-bottom { align-items: flex-start; }
+  }
 </style>

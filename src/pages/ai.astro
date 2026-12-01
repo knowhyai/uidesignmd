@@ -95,7 +95,7 @@ const jsonLd = {
   <script define:vars={{ techMap }}>
     window.KNOWHY_TECHMAP = techMap;
   </script>
-  <script is:inline src="/demos.js?v=15" data-motion-only defer></script>
+  <script is:inline src="/demos.js?v=16" data-motion-only defer></script>
   <script is:inline src="/ai-page.js?v=3"></script>
 </Layout>
 
@@ -160,6 +160,11 @@ const jsonLd = {
     .ai-tech-grid { grid-template-columns: 1fr; }
     .ai-messages { padding: 16px 14px; }
     .ai-composer { padding: 12px 14px; }
+  }
+  /* R4：移动端触控区 ≥40px（与页眉断点一致） */
+  @media (max-width: 720px) {
+    .ai-clear, .ai-suggest { min-height: 40px; }
+    .ai-tech-actions .btn-copy, .ai-tech-actions .ai-goto { min-height: 40px; }
   }
   .ai-tech-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   .ai-tech-actions .btn-copy {

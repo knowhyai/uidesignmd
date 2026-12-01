@@ -32,29 +32,49 @@ const motionOnly = document.currentScript?.hasAttribute("data-motion-only");
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { toast.classList.remove("show"); }, 1500);
   }
+  /* execCommand 兜底：Clipboard API 不可用或被拒绝（权限策略 / 非安全上下文）时使用 */
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand("copy");
+    } catch (e2) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
   function copyText(text, btn) {
-    function done() {
+    function done(ok) {
       var isEn = document.documentElement.dataset.lang === "en";
+      if (!btn) return;
       if (!btn.dataset.origHtml) {
         btn.dataset.origHtml = btn.innerHTML;
       }
       clearTimeout(btn._copyTimer);
-      btn.innerHTML = isEn ? "Copied ✓" : "已复制 ✓";
+      btn.innerHTML = ok
+        ? (isEn ? "Copied ✓" : "已复制 ✓")
+        : (isEn ? "Copy failed ✕" : "复制失败 ✕");
       btn._copyTimer = setTimeout(function () {
         if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
-      }, 1600);
-      showToast(isEn ? "Copied to clipboard" : "已复制到剪贴板");
+      }, ok ? 1600 : 2400);
+      showToast(ok
+        ? (isEn ? "Copied to clipboard" : "已复制到剪贴板")
+        : (isEn ? "Copy failed — please select and copy manually" : "复制失败，请手动选择文本复制"));
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(done);
+      /* R4：写入被拒绝时退回兜底，避免「提示已复制但剪贴板没写入」 */
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
     } else {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (e2) {}
-      document.body.removeChild(ta);
-      done();
+      done(legacyCopy(text));
     }
   }
   document.addEventListener("click", function (e) {
@@ -1525,14 +1545,9 @@ if (action === "pop-cancel" || action === "pop-ok") {
           toast._t = setTimeout(function () { toast.classList.remove("show"); }, 1600);
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(s.install).then(done).catch(done);
+          navigator.clipboard.writeText(s.install).then(done, function () { legacyCopy(s.install); done(); });
         } else {
-          var ta = document.createElement("textarea");
-          ta.value = s.install;
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand("copy"); } catch (e2) {}
-          document.body.removeChild(ta);
+          legacyCopy(s.install);
           done();
         }
       }

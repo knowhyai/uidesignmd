@@ -4,19 +4,21 @@
 
 ## Core Pages (162 Indexable URLs + 404)
 
-- [UI Design Techniques Catalog](https://design.knowhy.net/): Interactive single-page catalog of 156 UI techniques across 10 categories (Layout, Navigation, Feedback, Forms, Content Display, Motion, Visual Effects, Visual, Typography, Game FX). Each card includes a live interactive demo, plain-language phrasing, static AI prompt, animated AI prompt, term copy controls, and a link to its dedicated detail page. Supports instant search (`/?q=...`).
-- [156 Technique Detail Pages](https://design.knowhy.net/techniques/masonry/): Programmatically generated static detail pages at `/techniques/<id>/` for every technique in the catalog, each featuring breadcrumbs, bilingual explanations, a live interactive demo, plain-language phrasing, static & animated AI prompts, use-case guidance, related technique links, and `TechArticle` + `BreadcrumbList` JSON-LD.
+- [UI Design Techniques Catalog](https://design.knowhy.net/): Interactive single-page catalog of 156 UI techniques across 10 categories (Layout, Navigation, Feedback, Forms, Content Display, Motion, Visual Effects, Visual, Typography, Game FX). Each card includes a live interactive demo, plain-language phrasing, static AI prompt, animated AI prompt, term copy controls, an “Add to Spec” control, and a link to its dedicated detail page. Supports instant search (`/?q=...`).
+- [156 Technique Detail Pages](https://design.knowhy.net/techniques/masonry/): Programmatically generated static detail pages at `/techniques/<id>/` for every technique in the catalog, each featuring breadcrumbs, bilingual explanations, a live interactive demo, plain-language phrasing, static & animated AI prompts, a statically rendered design-spec entry (core rule, verbatim DO / DON'T, prompts), use-case guidance, related technique links, and `TechArticle` + `BreadcrumbList` JSON-LD.
+- [Spec Basket & Prompt Pack](https://design.knowhy.net/?spec=masonry,toast,statcard): Pick up to 20 techniques (“+ Add to Spec”) and bundle them into an AI-coding design-constraint document in three formats — generic `DESIGN_SPEC.md`, `CLAUDE.md`, or `.cursorrules` — with stack hints for Tailwind CSS, vanilla CSS, or React, in Chinese or English. One-click copy, `.md` download, and a shareable URL (`/?spec=<id1>,<id2>&format=…&stack=…`). Every rule in the generated document is quoted verbatim from the catalog’s own prompts and descriptions. Four Starter Packs (`/?pack=saas-dashboard | indie-landing | mobile-rescue | dark-premium`) preload battle-tested technique combos.
 - [Open-Source Icon Library](https://design.knowhy.net/icons/): 22,461 self-hosted open-source SVG icons across 6 sets — Lucide (1,978), Tabler (6,286), Phosphor (1,532), Heroicons (1,288), Simple Icons (3,739), and Material Design Icons / MDI (7,638). Zero third-party runtime requests; copy SVG, download `.svg`, or copy an AI prompt.
 - [Curated Design Resources](https://design.knowhy.net/resources/): 29 curated design references across 5 categories (UI Glossaries, Vibe Coding Courses, Design Inspiration, AI-Ready Components & Templates, Frontend Craft), a 4-step learning path, and companion KNOWHY tools.
 - [AI Design Skills Directory](https://design.knowhy.net/skills/): 12 curated AI Design Skills across 4 categories (Official, Community, Brand Library, Specialized) with one-click install commands for Claude Code and AI coding assistants.
 - [AI Design Assistant](https://design.knowhy.net/ai/): Describe desired UI effects in plain language, paste UI screenshots, or paste a webpage URL to match relevant techniques from the 156-item catalog and generate copy-ready prompts.
 - [Privacy Policy](https://design.knowhy.net/privacy/): Bilingual disclosure covering analytics, local browser storage, AI assistant queries, and third-party services.
-- [404 Not Found](https://design.knowhy.net/404): Custom bilingual error page with return navigation (`noindex`).
+- [404 Not Found](https://design.knowhy.net/404/): Custom bilingual error page with return navigation (`noindex`).
 
 ## Capabilities & Technical Notes
 
 - Static site built with Astro and hosted on Cloudflare Pages (`functions/api/ai-search.js` powers `/ai/`).
 - Full Chinese (`zh-CN`) and English (`en`) UI support plus light and dark themes.
+- Spec Pack generator logic lives in one dependency-free module shared by the browser and `node:test` (`src/lib/spec-pack.ts`); the full catalog JSON for the pack panel is lazy-loaded from `/spec-data.json` only when needed.
 - Sitemap (162 URLs): https://design.knowhy.net/sitemap.xml
 
 ## KNOWHY Network (13 Public Sites)
