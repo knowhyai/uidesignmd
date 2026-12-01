@@ -2,8 +2,10 @@
 import Layout from "../layouts/Layout.astro";
 import SharedHeader from "../shared/SharedHeader.astro";
 import SharedFooter from "../shared/SharedFooter.astro";
+import SpecBasket from "../shared/SpecBasket.astro";
 import { categories, techniques } from "../data/techniques";
 import { demos } from "../data/demos";
+import { STARTER_PACKS } from "../lib/spec-pack";
 
 const copyData = techniques.map((t) => ({
   id: t.id,
@@ -18,6 +20,12 @@ const searchText = (t: (typeof techniques)[number]) =>
   `${t.name} ${t.nameEn} ${t.plain.join(" ")} ${t.desc} ${t.descEn || ""}`;
 const totalTechs = techniques.length;
 const totalCats = categories.length;
+/* 场景 Starter Packs：静态渲染（SEO 可读 + 真实内链），ID 全部来自仓库真实技巧 */
+const techById = new Map(techniques.map((t) => [t.id, t]));
+const packs = STARTER_PACKS.map((p) => ({
+  ...p,
+  items: p.ids.map((id) => techById.get(id)).filter((x): x is (typeof techniques)[number] => Boolean(x)),
+}));
 
 const jsonLd = [
   {
@@ -90,8 +98,8 @@ const jsonLd = [
             <span class="t-en">Design Technique Lookup</span>
           </h1>
           <p class="sub">
-            <span class="t-zh">用大白话搜效果，找到准确术语、看实时演示，一键复制 Prompt 发给 AI 编程助手。</span>
-            <span class="t-en">Search effects in plain words, find exact terms, watch live demos, and copy AI-ready prompts.</span>
+            <span class="t-zh">用大白话搜效果，找到准确术语、看实时演示，一键复制 Prompt 发给 AI 编程助手。勾选多条技巧，还能一键生成可粘贴给 Claude / Codex / Cursor 的设计规范 Prompt Pack。</span>
+            <span class="t-en">Search effects in plain words, find exact terms, watch live demos, and copy AI-ready prompts. Pick several techniques to bundle a design-spec Prompt Pack for Claude / Codex / Cursor in one click.</span>
           </p>
         </div>
         <div class="hero-wb-actions">
@@ -256,6 +264,56 @@ const jsonLd = [
         </div>
       </div>
 
+      <!-- 场景 Starter Packs（静态 SSR）：桌面默认展开，移动端在首帧前折叠，不挤占技巧目录 -->
+      <details class="wb-packs" id="starter-packs" open>
+        <summary class="wb-packs-sum">
+          <span class="wb-packs-title">
+            <span class="t-zh">场景 Starter Packs</span>
+            <span class="t-en">Starter Packs</span>
+            <span class="wb-packs-n">{packs.length}</span>
+          </span>
+          <span class="wb-packs-sub">
+            <span class="t-zh">高频实战预设 · 一键载入规范包，直接微调导出</span>
+            <span class="t-en">Battle-tested presets · load into the spec pack, tweak, export</span>
+          </span>
+        </summary>
+        <div class="wb-packs-grid">
+          {
+            packs.map((p) => (
+              <article class="wb-pack" data-pack={p.id}>
+                <h3 class="wb-pack-name">
+                  <span class="t-zh">{p.name.zh}</span>
+                  <span class="t-en">{p.name.en}</span>
+                </h3>
+                <p class="wb-pack-desc">
+                  <span class="t-zh">{p.desc.zh}</span>
+                  <span class="t-en">{p.desc.en}</span>
+                </p>
+                <div class="wb-pack-chips">
+                  {p.items.map((x) => (
+                    <a class="kh-pill" href={`/techniques/${x.id}/`}>
+                      <span class="t-zh">{x.name}</span>
+                      <span class="t-en">{x.nameEn}</span>
+                    </a>
+                  ))}
+                </div>
+                <button type="button" class="wb-pack-load" data-spec-pack={p.id} data-spec-ui>
+                  <span class="t-zh">一键载入规范包（{p.items.length} 条）</span>
+                  <span class="t-en">Load into spec pack ({p.items.length})</span>
+                </button>
+              </article>
+            ))
+          }
+        </div>
+      </details>
+      <script is:inline>
+        /* 移动端首帧前折叠 Starter Packs，避免布局抖动 */
+        if (window.matchMedia && window.matchMedia("(max-width: 720px)").matches) {
+          var khPacks = document.getElementById("starter-packs");
+          if (khPacks) khPacks.open = false;
+        }
+      </script>
+
       <div id="noresult" class="noresult wb-noresult" hidden>
         <div class="wb-noresult-title">
           <span class="t-zh">没找到匹配的技巧</span>
@@ -380,6 +438,16 @@ const jsonLd = [
                         </a>
                       </div>
                     </details>
+                    <button type="button" class="btn-spec wb-spec-btn" data-spec-add={t.id} data-spec-ui aria-pressed="false">
+                      <span class="spec-off">
+                        <span class="t-zh">+ 加入规范</span>
+                        <span class="t-en">+ Add to Spec</span>
+                      </span>
+                      <span class="spec-on">
+                        <span class="t-zh">✓ 已加入</span>
+                        <span class="t-en">✓ Added</span>
+                      </span>
+                    </button>
                   </div>
                 </article>
               ))}
@@ -391,9 +459,10 @@ const jsonLd = [
   </div>
 
   <SharedFooter />
+  <SpecBasket />
 
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
-  <script is:inline src="/demos.js?v=15" defer></script>
+  <script is:inline src="/demos.js?v=16" defer></script>
 </Layout>
 
 <style>
@@ -967,6 +1036,104 @@ const jsonLd = [
   .wb-shell.is-collapsed .wb-tech-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  /* 卡片操作区：「+ 加入规范」靠右，窄卡片自动换行不挤压 */
+  .tech-actions {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .wb-spec-btn {
+    margin-left: auto;
+  }
+  .wb-spec-btn[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px rgba(232, 93, 42, 0.18);
+  }
+
+  /* ===== 场景 Starter Packs（静态 SSR 区块） ===== */
+  .wb-packs {
+    margin: 4px 0 20px;
+    border: 1px solid var(--kh-line);
+    border-radius: var(--kh-r-card, 12px);
+    background: var(--kh-paper);
+  }
+  .wb-packs-sum {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    min-height: 44px;
+    padding: 8px 16px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .wb-packs-sum::-webkit-details-marker { display: none; }
+  .wb-packs-sum:focus-visible { outline: none; box-shadow: var(--kh-ring); border-radius: var(--kh-r-card, 12px); }
+  .wb-packs-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--kh-ink);
+  }
+  .wb-packs-n {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 7px;
+    border-radius: var(--kh-pill, 9999px);
+    background: var(--kh-orange-tint);
+    color: var(--kh-orange);
+  }
+  .wb-packs-sub { font-size: 12.5px; color: var(--kh-faint); }
+  .wb-packs-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0 14px 14px;
+  }
+  .wb-pack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--kh-line);
+    border-radius: var(--kh-r-ctrl, 8px);
+    background: var(--kh-wash);
+  }
+  .wb-pack-name { margin: 0; font-size: 14px; font-weight: 700; }
+  .wb-pack-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--kh-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .wb-pack-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .wb-pack-chips :global(.kh-pill) { font-size: 11px; padding: 0 7px; }
+  .wb-pack-load {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--kh-orange);
+    border-radius: var(--kh-r-ctrl, 8px);
+    background: var(--kh-orange-tint);
+    color: var(--kh-orange);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--kh-t-fast) var(--kh-ease), color var(--kh-t-fast) var(--kh-ease), transform 80ms ease-out;
+  }
+  .wb-pack-load:hover { background: var(--kh-orange); color: #fff; }
+  .wb-pack-load:active { transform: scale(0.97); }
+  .wb-pack-load:focus-visible { outline: none; box-shadow: var(--kh-ring); }
   .wb-noresult {
     margin: 24px 0 40px;
     background: var(--kh-wash);
@@ -1009,6 +1176,9 @@ const jsonLd = [
     .wb-shell.is-collapsed .wb-tech-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .wb-packs-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   @media (max-width: 720px) {
@@ -1034,10 +1204,15 @@ const jsonLd = [
     }
     .wb-search input {
       font-size: 15px;
-      padding-right: 40px;
+      padding-right: 54px;
     }
+    /* 触控区 ≥40px：清除按钮放大并垂直居中，分类胶囊 / 重置按钮同步加高 */
     .wb-search-clear {
-      right: 10px;
+      right: 4px;
+      top: 50%;
+      width: 40px;
+      height: 40px;
+      transform: translateY(-50%);
     }
     .wb-kbd {
       display: none;
@@ -1046,6 +1221,29 @@ const jsonLd = [
       width: 100%;
       justify-content: space-between;
     }
+    .wb-mpill {
+      min-height: 40px;
+      padding: 8px 12px;
+    }
+    .wb-reset-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+    }
+    .wb-packs-grid {
+      grid-template-columns: 1fr;
+    }
+    .wb-pack-chips,
+    .wb-packs-sub {
+      display: none;
+    }
+    .wb-packs-sum {
+      padding: 6px 14px;
+      gap: 8px;
+    }
+    .wb-pack-desc {
+      -webkit-line-clamp: 2;
+    }
+    .wb-promo-btn { min-height: 40px; }
     .wb-tech-grid,
     .wb-shell.is-collapsed .wb-tech-grid {
       grid-template-columns: 1fr;

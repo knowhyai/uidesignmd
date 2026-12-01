@@ -116,6 +116,12 @@ const cur = langs.find((l) => l.code === current) ?? langs[0];
   .kh-check { font-size: 12px; color: var(--kh-orange, #e85d2a); opacity: 0; }
   .kh-langitem[aria-selected="true"] { color: var(--kh-orange, #e85d2a); font-weight: 600; }
   .kh-langitem[aria-selected="true"] .kh-check { opacity: 1; }
+
+  /* R4：移动端触控区 ≥40px */
+  @media (max-width: 720px) {
+    .kh-langbtn { min-height: 40px; }
+    .kh-langitem { min-height: 44px; }
+  }
 </style>
 
 <script is:inline>

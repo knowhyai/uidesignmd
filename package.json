@@ -10,7 +10,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "icons:update": "node scripts/fetch-icons.mjs"
+    "icons:update": "node scripts/fetch-icons.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "test:e2e": "node scripts/e2e-r4.mjs"
   },
   "dependencies": {
     "astro": "^7.4.0"

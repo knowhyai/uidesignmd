@@ -283,7 +283,7 @@ const jsonLd = {
   <SharedFooter />
 
   <script id="skilldata" type="application/json" set:html={JSON.stringify(skillCats.flatMap((c) => c.skills).map((s) => ({ id: s.id, install: s.install })))} />
-  <script is:inline src="/demos.js?v=15" defer></script>
+  <script is:inline src="/demos.js?v=16" defer></script>
   <script is:inline>
     (function () {
       var btns = document.querySelectorAll("[data-skillcat]");
@@ -674,5 +674,11 @@ const jsonLd = {
     .dir-hero { padding: 26px 0 22px; }
     .dir-grid { grid-template-columns: 1fr; }
     .dir-livecount { display: none; }
+    .dir-pill { min-height: 40px; }
+    .skill-copybtn { min-height: 40px; }
+    .dir-action { min-height: 40px; }
+    .aside-links a { min-height: 40px; }
+    /* 标题为内联链接：纵向 padding 扩大点击热区至 40px，不影响排版 */
+    .dir-card-meta h3 a { padding-top: 11px; padding-bottom: 11px; }
   }
 </style>

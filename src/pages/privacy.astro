@@ -123,4 +123,8 @@ import SharedFooter from "../shared/SharedFooter.astro";
   .doc a {
     color: var(--orange);
   }
+  /* R4：移动端内联链接扩大点击热区至 40px（内联元素纵向 padding 不影响排版） */
+  @media (max-width: 720px) {
+    .doc a { padding-top: 11px; padding-bottom: 11px; }
+  }
 </style>

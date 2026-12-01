@@ -800,6 +800,20 @@ const ldItems = noindex
         .fu-item .en { flex: 1 1 100%; }
       }
       .card.tech { scroll-margin-top: calc(var(--kh-header-h, 60px) + 64px); }
+      /* ===== R4 移动端触控区 ≥40px（站点控件；demo 盒内的迷你演示件不在此列） ===== */
+      @media (max-width: 720px) {
+        .btn-copy, .btn-anim, .btn-term { min-height: 40px; }
+        .btn-saycopy {
+          display: inline-flex; align-items: center; min-height: 40px;
+          padding: 0 12px; margin-left: 4px; vertical-align: middle;
+        }
+        .tech-detail-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; }
+        .tech-more summary { min-height: 40px; }
+        .tech-more-menu button, .tech-more-menu a { display: flex; align-items: center; min-height: 40px; }
+        .searchbox-ai, .hero-ai-btn, .hero-sec-btn { min-height: 44px; }
+        .faq-list summary { min-height: 44px; }
+        .pills button { min-height: 40px; }
+      }
       .scn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 40px; }
       .scn-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
       .scn-card h3 { margin: 0 0 6px; font-size: 17px; }

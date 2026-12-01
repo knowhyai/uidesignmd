@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { techniques } from "../data/techniques";
 
 const SITE = "https://design.knowhy.net";
-const LASTMOD = "2026-11-29";
+const LASTMOD = "2026-12-02";
 
 const CORE_ROUTES = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
