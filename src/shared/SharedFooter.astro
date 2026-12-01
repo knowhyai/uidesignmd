@@ -1,29 +1,19 @@
 ---
 /**
  * SharedFooter · knowhy 全站页脚（共享组件）
- * 结构（参照要点 A8 + K2）：三栏 = 品牌与口号 | 本站导航 | 旗下站点互链，
- * 独立版权行（© + 域名 + 隐私入口）。
- *
- * Props:
- *  - siteLinks  本站导航 [{ href, zh, en }]
- *  - network    旗下站点 [{ href, zh, en, current?, external? }]（current=本站则标注且不外跳）
- *  - tagline    { zh, en } 品牌口号
- *  - year       版权年份
- *  - domain     站点域名展示
- *  - privacyHref 隐私政策链接
+ * 结构：三栏 = 品牌与主站入口 | 本站导航 | KNOWHY 13 站功能化站群矩阵，
+ * 底部独立版权行（© + 真实域名 design.knowhy.net / knowhy.net + 隐私政策）。
  */
+import { KNOWHY_SITES, type KnowhySite } from "../data/network";
+
 interface LinkItem {
   href: string;
   zh: string;
   en: string;
 }
-interface NetItem extends LinkItem {
-  current?: boolean;
-  external?: boolean;
-}
 interface Props {
   siteLinks?: LinkItem[];
-  network?: NetItem[];
+  network?: KnowhySite[];
   tagline?: { zh: string; en: string };
   year?: number;
   domain?: string;
@@ -37,14 +27,9 @@ const {
     { href: "/skills/", zh: "Skill 空间", en: "Skills" },
     { href: "/ai/", zh: "AI 助手", en: "AI Assistant" },
   ],
-  network = [
-    { href: "https://knowhy.net/", zh: "主站", en: "Main", external: true },
-    { href: "https://lab.knowhy.net/", zh: "教程", en: "Lab", external: true },
-    { href: "https://news.knowhy.net/", zh: "快讯", en: "News", external: true },
-    { href: "https://design.knowhy.net/", zh: "设计（本站）", en: "Design (this site)", current: true },
-  ],
+  network = KNOWHY_SITES,
   tagline = {
-    zh: "查术语、看演示、复制 prompt —— 让 AI 一次做对设计。",
+    zh: "查术语、看演示、复制 Prompt —— 让 AI 一次做对设计。",
     en: "Look up terms, watch demos, copy prompts — get AI to nail the design on the first try.",
   },
   year = 2026,
@@ -57,12 +42,20 @@ const {
   <div class="kh-footer-in">
     <div class="kh-footer-grid">
       <div class="kh-footer-brandcol">
-        <div class="kh-footer-brand">KNOWHY</div>
+        <div class="kh-footer-brand">
+          <b>KNOW</b><span>HY</span>
+          <em class="kh-footer-sub">Design</em>
+        </div>
         <p class="kh-footer-tag">
           <span class="t-zh">{tagline.zh}</span>
           <span class="t-en">{tagline.en}</span>
         </p>
+        <a class="kh-footer-home" href="https://knowhy.net/" target="_blank" rel="noopener">
+          <span class="t-zh">← 精选导航主站 · knowhy.net ↗</span>
+          <span class="t-en">← Curated Directory · knowhy.net ↗</span>
+        </a>
       </div>
+
       <nav class="kh-footer-col" aria-label="本站导航 / Site navigation">
         <h4 class="kh-footer-h"><span class="t-zh">本站导航</span><span class="t-en">Explore</span></h4>
         <div class="kh-footer-links">
@@ -76,27 +69,49 @@ const {
           }
         </div>
       </nav>
-      <nav class="kh-footer-col" aria-label="旗下站点 / Network">
-        <h4 class="kh-footer-h"><span class="t-zh">旗下站点</span><span class="t-en">Network</span></h4>
-        <div class="kh-footer-links">
+
+      <nav class="kh-footer-col kh-footer-netcol" aria-label="KNOWHY 站群工具 / KNOWHY Network">
+        <h4 class="kh-footer-h">
+          <span class="t-zh">KNOWHY 站群工具</span>
+          <span class="t-en">KNOWHY Network</span>
+        </h4>
+        <div class="kh-footer-netgrid">
           {
-            network.map((l) => (
+            network.map((s) => (
               <a
-                href={l.href}
-                class={l.current ? "kh-current-site" : ""}
-                {...(l.external ? { target: "_blank", rel: "noopener" } : {})}
+                href={s.href}
+                class={s.current ? "kh-net-link kh-current-site" : "kh-net-link"}
+                aria-current={s.current ? "location" : undefined}
+                {...(!s.current ? { target: "_blank", rel: "noopener" } : {})}
               >
-                <span class="t-zh">{l.zh}{l.external ? " ↗" : ""}</span>
-                <span class="t-en">{l.en}{l.external ? " ↗" : ""}</span>
+                <span class="kh-net-name">
+                  <span class="t-zh">{s.zh}</span>
+                  <span class="t-en">{s.en}</span>
+                  {s.current ? (
+                    <span class="kh-net-pill">
+                      <span class="t-zh">本站</span>
+                      <span class="t-en">Here</span>
+                    </span>
+                  ) : (
+                    <span class="kh-net-ext" aria-hidden="true">↗</span>
+                  )}
+                </span>
+                <span class="kh-net-host">{s.domain}</span>
               </a>
             ))
           }
         </div>
       </nav>
     </div>
+
     <div class="kh-footer-bottom">
-      <span>© {year} KNOWHY</span>
-      <span class="kh-footer-domain">{domain}</span>
+      <div class="kh-footer-meta">
+        <span>© {year} KNOWHY</span>
+        <span class="kh-footer-dot" aria-hidden="true">·</span>
+        <span class="kh-footer-domain">{domain}</span>
+        <span class="kh-footer-dot" aria-hidden="true">·</span>
+        <a href="https://knowhy.net/" target="_blank" rel="noopener" class="kh-footer-root">knowhy.net ↗</a>
+      </div>
       <a href={privacyHref} class="kh-footer-privacy">
         <span class="t-zh">隐私政策</span>
         <span class="t-en">Privacy Policy</span>
@@ -113,28 +128,132 @@ const {
     font-size: var(--kh-fs-sm, 13.5px);
     background: var(--kh-paper, #fff);
   }
-  .kh-footer-in { max-width: 1080px; margin: 0 auto; padding: 0 var(--kh-sp-3, 16px); }
-  .kh-footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: var(--kh-sp-5, 32px); }
-  .kh-footer-brand { font-weight: 800; font-size: 15px; color: var(--kh-ink, #101828); letter-spacing: 0.05em; }
-  .kh-footer-tag { margin: 10px 0 0; font-size: var(--kh-fs-sm, 13.5px); color: var(--kh-muted, #475467); max-width: 320px; line-height: var(--kh-lh-body, 1.7); }
-  .kh-footer-h { margin: 0 0 12px; font-size: var(--kh-fs-caption, 12px); font-weight: 700; letter-spacing: 0.1em; color: var(--kh-faint, #667085); }
+  .kh-footer-in { max-width: var(--kh-max-w, 1280px); margin: 0 auto; padding: 0 var(--kh-sp-4, 24px); }
+  .kh-footer-grid { display: grid; grid-template-columns: 1fr 0.56fr 1.94fr; gap: var(--kh-sp-5, 32px); align-items: start; }
+  .kh-footer-brand {
+    display: inline-flex; align-items: baseline; gap: 2px;
+    font-weight: 800; font-size: 16px; color: var(--kh-ink, #101828); letter-spacing: 0.08em;
+  }
+  .kh-footer-brand span { font-weight: 300; color: var(--kh-faint, #667085); }
+  .kh-footer-sub {
+    font-style: normal; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em;
+    color: var(--kh-orange, #e85d2a); margin-left: 6px;
+  }
+  .kh-footer-tag {
+    margin: 10px 0 14px; font-size: var(--kh-fs-sm, 13.5px);
+    color: var(--kh-muted, #475467); max-width: 300px; line-height: var(--kh-lh-body, 1.7);
+    text-wrap: pretty;
+  }
+  .kh-footer-home {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12.5px; font-weight: 600; text-decoration: none;
+    color: var(--kh-ink, #101828);
+    background: var(--kh-wash, #f8fafc);
+    border: 1px solid var(--kh-line, #e4e7ec);
+    border-radius: var(--kh-pill, 9999px);
+    padding: 5px 12px;
+    transition: border-color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out),
+      color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
+  }
+  .kh-footer-home:hover { border-color: var(--kh-orange, #e85d2a); color: var(--kh-orange, #e85d2a); }
+  .kh-footer-home:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+
+  .kh-footer-h {
+    margin: 0 0 12px; font-size: var(--kh-fs-caption, 12px);
+    font-weight: 700; letter-spacing: 0.1em; color: var(--kh-faint, #667085);
+    text-transform: uppercase;
+  }
   .kh-footer-links { display: flex; flex-direction: column; gap: 9px; }
-  .kh-footer-links a { font-size: var(--kh-fs-sm, 13.5px); color: var(--kh-muted, #475467); text-decoration: none; }
+  .kh-footer-links a {
+    font-size: var(--kh-fs-sm, 13.5px); color: var(--kh-muted, #475467);
+    text-decoration: none; white-space: nowrap;
+    transition: color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
+  }
   .kh-footer-links a:hover { color: var(--kh-orange, #e85d2a); }
   .kh-footer-links a:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); border-radius: 4px; }
-  .kh-footer-links a.kh-current-site { color: var(--kh-ink, #101828); font-weight: 600; }
+
+  .kh-footer-netgrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 14px;
+  }
+  .kh-net-link {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    text-decoration: none;
+    min-width: 0;
+    border-radius: 6px;
+    padding: 2px 0;
+    transition: color var(--kh-t-fast, 150ms) var(--kh-ease, ease-out);
+  }
+  .kh-net-link:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); }
+  .kh-net-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--kh-muted, #475467);
+    min-width: 0;
+  }
+  .kh-net-link:hover .kh-net-name { color: var(--kh-orange, #e85d2a); }
+  .kh-net-link.kh-current-site .kh-net-name {
+    color: var(--kh-ink, #101828);
+    font-weight: 600;
+  }
+  .kh-net-ext {
+    font-size: 11px;
+    opacity: 0.55;
+    flex-shrink: 0;
+  }
+  .kh-net-pill {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--kh-orange, #e85d2a);
+    background: var(--kh-orange-tint, #fdf1ea);
+    border-radius: var(--kh-pill, 9999px);
+    padding: 0 5px;
+    line-height: 1.5;
+    flex-shrink: 0;
+  }
+  .kh-net-host {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--kh-faint, #667085);
+    opacity: 0.78;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .kh-footer-bottom {
     margin-top: var(--kh-sp-5, 32px); padding-top: 18px;
     border-top: 1px solid var(--kh-line, #e4e7ec);
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--kh-sp-2, 8px);
     font-size: var(--kh-fs-caption, 12.5px);
   }
+  .kh-footer-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .kh-footer-dot { opacity: 0.5; }
+  .kh-footer-root,
   .kh-footer-privacy { color: var(--kh-muted, #475467); text-decoration: none; }
+  .kh-footer-root:hover,
   .kh-footer-privacy:hover { color: var(--kh-orange, #e85d2a); }
+  .kh-footer-root:focus-visible,
+  .kh-footer-privacy:focus-visible { outline: none; box-shadow: var(--kh-ring, 0 0 0 2px rgba(232,93,42,.55)); border-radius: 4px; }
+
   :global(.t-en) { display: none; }
   :global([data-lang="en"]) :global(.t-en) { display: inline; }
   :global([data-lang="en"]) :global(.t-zh) { display: none; }
-  @media (max-width: 720px) {
+
+  @media (max-width: 1024px) {
+    .kh-footer-grid { grid-template-columns: 1fr 0.6fr 1.6fr; gap: 24px; }
+    .kh-footer-netgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 780px) {
     .kh-footer-grid { grid-template-columns: 1fr; gap: var(--kh-sp-4, 24px); }
+    .kh-footer-netgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
   }
 </style>

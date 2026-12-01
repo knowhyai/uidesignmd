@@ -5,86 +5,1053 @@ import SharedFooter from "../shared/SharedFooter.astro";
 import { categories, techniques } from "../data/techniques";
 import { demos } from "../data/demos";
 
-const copyData = techniques.map((t) => ({ id: t.id, name: t.name, nameEn: t.nameEn, prompt: t.prompt, promptAnim: t.promptAnim, say: t.say }));
+const copyData = techniques.map((t) => ({
+  id: t.id,
+  name: t.name,
+  nameEn: t.nameEn,
+  prompt: t.prompt,
+  promptAnim: t.promptAnim,
+  say: t.say,
+}));
 const byCat = (id: string) => techniques.filter((t) => t.cat === id);
 const searchText = (t: (typeof techniques)[number]) =>
-  `${t.name} ${t.nameEn} ${t.plain.join(" ")} ${t.desc}`;
+  `${t.name} ${t.nameEn} ${t.plain.join(" ")} ${t.desc} ${t.descEn || ""}`;
+const totalTechs = techniques.length;
+const totalCats = categories.length;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "KNOWHY Design",
+    alternateName: "设计技巧查询 · KNOWHY",
+    url: "https://design.knowhy.net/",
+    inLanguage: ["zh-CN", "en"],
+    description: `收录 ${totalTechs} 条 UI 设计技巧与特效，每个带实时交互演示与可直接复制的 AI Prompt。`,
+    publisher: {
+      "@type": "Organization",
+      name: "KNOWHY",
+      url: "https://knowhy.net/",
+    },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: "https://design.knowhy.net/?q={search_term_string}",
+      },
+      "query-input": "required name=search_term_string",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "设计技巧查询 · KNOWHY Design",
+    url: "https://design.knowhy.net/",
+    description: `按 ${totalCats} 大分类浏览 ${totalTechs} 条 UI 设计技巧与特效，带实时演示与 AI Prompt。`,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: totalTechs,
+      itemListElement: categories.map((c, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: `${c.name} (${c.en})`,
+        url: `https://design.knowhy.net/#cat-${c.id}`,
+      })),
+    },
+  },
+];
 ---
 
 <Layout
   title="设计技巧查询 · KNOWHY"
-  description="按分类浏览 UI 设计技巧与特效，每个都带实时演示和可直接复制的 AI prompt。查术语、找灵感、做开发。"
+  description={`按 ${totalCats} 大分类浏览 ${totalTechs} 条 UI 设计技巧与特效，每个都带实时演示和可直接复制的 AI prompt。查术语、找灵感、做开发。`}
   lang="zh-CN"
   path="/"
+  jsonLd={jsonLd}
 >
   <SharedHeader current="home" />
 
-  <div class="hero hero-search">
+  <section class="hero hero-workbench">
     <div class="wrap">
-      <span class="kicker"><span class="t-zh">DESIGN · 查询</span><span class="t-en">DESIGN · Lookup</span></span>
-      <h1><span class="t-zh">设计技巧查询</span><span class="t-en">Design Technique Lookup</span></h1>
-      <p class="sub">
-        <span class="t-zh">用大白话描述你想要的效果，找到准确术语、看实时演示，一键复制 prompt 发给 AI 编程助手。</span>
-        <span class="t-en">Describe what you want in plain words, find the exact term, watch the live demo, and copy the prompt for your AI coding assistant.</span>
-      </p>
-      <div class="searchbox">
-        <input id="q" type="search" data-i18n-ph="search.ph" placeholder="比如：图片参差不齐往下流 / 操作完弹个小提示 / 深色模式…" autocomplete="off" />
-        <a href="/ai/" class="searchbox-ai" title="AI 设计助手">✨<span class="t-zh">AI 设计</span><span class="t-en">Ask AI</span></a>
+      <div class="hero-wb-row">
+        <div class="hero-wb-copy">
+          <div class="hero-wb-top">
+            <span class="kicker">
+              <span class="t-zh">DESIGN · 查询工作台</span>
+              <span class="t-en">DESIGN · Lookup Workbench</span>
+            </span>
+            <span class="hero-wb-stat">
+              <span class="t-zh">{totalTechs} 实时演示 · {totalCats} 分类</span>
+              <span class="t-en">{totalTechs} live demos · {totalCats} categories</span>
+            </span>
+          </div>
+          <h1>
+            <span class="t-zh">设计技巧查询</span>
+            <span class="t-en">Design Technique Lookup</span>
+          </h1>
+          <p class="sub">
+            <span class="t-zh">用大白话搜效果，找到准确术语、看实时演示，一键复制 Prompt 发给 AI 编程助手。</span>
+            <span class="t-en">Search effects in plain words, find exact terms, watch live demos, and copy AI-ready prompts.</span>
+          </p>
+        </div>
+        <div class="hero-wb-actions">
+          <a href="/ai/" class="hero-ai-btn">
+            <span aria-hidden="true">✨</span>
+            <span class="t-zh">AI 识图 / 问效果</span>
+            <span class="t-en">Ask AI Assistant</span>
+          </a>
+          <a href="/icons/" class="hero-sec-btn">
+            <span class="t-zh">22,461 图标库 →</span>
+            <span class="t-en">22,461 Icons →</span>
+          </a>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <nav class="catnav" id="cats" aria-label="分类导航 / Category navigation">
-    <div class="wrap">
-      <input id="q2" class="catnav-search" type="search" data-i18n-ph="catnav.search.ph" placeholder="搜索技巧…" autocomplete="off" aria-label="搜索技巧" />
-      <button data-catfilter="all" class="on"><span class="t-zh">全部</span><span class="t-en">All</span></button>
-      {categories.map((c) => (
-        <button data-catfilter={c.id} data-catname={c.name}>{c.name}</button>
-      ))}
-      <a href="/resources/"><span class="t-zh">资源导航 ↗</span><span class="t-en">Resources ↗</span></a>
-    </div>
-  </nav>
-
-  <main class="wrap">
-    <div id="noresult" class="noresult" hidden>
-      <span class="t-zh">没找到匹配的技巧，换个说法试试（比如"弹窗""加载""菜单"）。</span>
-      <span class="t-en">No matches. Try another phrasing (e.g. "modal", "loading", "menu").</span>
-    </div>
-    {categories.map((c) => (
-      <section class="block" id={`cat-${c.id}`} data-catsection>
-        <div class="sec-head">
-          <h2><span class="dot">●</span> <span class="t-zh">{c.name}</span><span class="t-en">{c.en}</span> <span class="en-sub t-zh-only">{c.en}</span></h2>
-          <p><span class="t-zh">{c.blurb} · {byCat(c.id).length} 个技巧</span><span class="t-en">{c.en} · {byCat(c.id).length} techniques</span></p>
+  <div class="wb-shell wrap" id="cats" data-wb-shell>
+    <!-- 桌面端左侧可折叠分类目录（>=1024px） -->
+    <aside class="wb-sidebar" id="wb-sidebar" aria-label="技巧分类目录 / Technique categories">
+      <div class="wb-sidebar-inner">
+        <div class="wb-side-head">
+          <span class="wb-side-title">
+            <span class="t-zh">分类目录</span>
+            <span class="t-en">Categories</span>
+          </span>
+          <button
+            type="button"
+            class="wb-collapse-btn"
+            data-sidebar-toggle
+            aria-expanded="true"
+            aria-controls="wb-sidebar"
+            title="收起分类目录 / Collapse sidebar"
+            aria-label="收起分类目录 / Collapse sidebar"
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2.5" width="12" height="11" rx="2" />
+              <line x1="6" y1="2.5" x2="6" y2="13.5" />
+              <polyline points="10.5 6.5 8.5 8 10.5 9.5" />
+            </svg>
+          </button>
         </div>
-        <div class="grid tech-grid">
-          {byCat(c.id).map((t) => (
-            <article class="card tech" data-tech data-cat={t.cat} data-search={searchText(t)}>
-              <div class="tech-head">
-                <h3>{t.name}</h3>
-                <span class="tech-en">{t.nameEn}</span>
+
+        <nav class="wb-catlist" aria-label="分类筛选 / Filter by category">
+          <button type="button" class="wb-catbtn on" data-catfilter="all" aria-pressed="true">
+            <span class="wb-catlabel">
+              <span class="t-zh">全部技巧</span>
+              <span class="t-en">All Techniques</span>
+            </span>
+            <span class="wb-catcount">{totalTechs}</span>
+          </button>
+          {
+            categories.map((c) => (
+              <button type="button" class="wb-catbtn" data-catfilter={c.id} data-catname={c.name} aria-pressed="false">
+                <span class="wb-catlabel">
+                  <span class="t-zh">{c.name}</span>
+                  <span class="t-en">{c.en}</span>
+                </span>
+                <span class="wb-catcount">{byCat(c.id).length}</span>
+              </button>
+            ))
+          }
+        </nav>
+
+        <div class="wb-side-sep" role="separator"></div>
+
+        <div class="wb-side-links">
+          <div class="wb-side-sub">
+            <span class="t-zh">更多设计工具</span>
+            <span class="t-en">More Tools</span>
+          </div>
+          <a href="/resources/">
+            <span><span class="t-zh">精选资源目录</span><span class="t-en">Design Resources</span></span>
+            <span class="wb-link-meta">29 ↗</span>
+          </a>
+          <a href="/skills/">
+            <span><span class="t-zh">AI Design Skills</span><span class="t-en">AI Design Skills</span></span>
+            <span class="wb-link-meta">12 ↗</span>
+          </a>
+          <a href="/icons/">
+            <span><span class="t-zh">开源图标库</span><span class="t-en">Icon Library</span></span>
+            <span class="wb-link-meta">6 集 ↗</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主工作区：单一 ⌘K 搜索工作栏 + 移动端横向胶囊条 + 156 条实时演示卡片 -->
+    <main id="main" class="wb-main">
+      <div class="wb-toolbar">
+        <div class="wb-toolbar-row">
+          <button
+            type="button"
+            class="wb-expand-btn"
+            data-sidebar-toggle
+            aria-expanded="true"
+            aria-controls="wb-sidebar"
+            title="展开分类目录 / Expand sidebar"
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2.5" width="12" height="11" rx="2" />
+              <line x1="6" y1="2.5" x2="6" y2="13.5" />
+              <polyline points="8.5 6.5 10.5 8 8.5 9.5" />
+            </svg>
+            <span class="t-zh">目录</span>
+            <span class="t-en">Menu</span>
+          </button>
+
+          <div class="wb-search">
+            <svg class="wb-search-ico" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.8" />
+              <line x1="10.6" y1="10.6" x2="14" y2="14" />
+            </svg>
+            <input
+              id="q"
+              type="search"
+              data-i18n-ph="search.ph"
+              placeholder="搜索技巧或大白话：瀑布流 / 轻提示 / 深色模式 / Toast…"
+              aria-label="全局搜索设计技巧 / Search design techniques"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button
+              id="q-clear"
+              type="button"
+              class="wb-search-clear"
+              hidden
+              aria-label="清空搜索 / Clear search"
+              title="清空搜索 / Clear"
+            >✕</button>
+            <kbd class="wb-kbd" aria-hidden="true">⌘K</kbd>
+          </div>
+
+          <div class="wb-status" aria-live="polite">
+            <span id="search-count" class="wb-count" data-total={totalTechs}>
+              <span class="t-zh">共 {totalTechs} 个技巧</span>
+              <span class="t-en">{totalTechs} techniques</span>
+            </span>
+            <button id="filter-reset" type="button" class="wb-reset-btn" hidden>
+              <span class="t-zh">重置</span>
+              <span class="t-en">Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 平板/移动端横向可滑动分类胶囊条（<1024px，带柔和右边缘渐变提示） -->
+        <div class="wb-mobile-cats-wrap">
+          <nav class="wb-mobile-cats" aria-label="移动端分类导航 / Mobile category filter">
+            <button type="button" class="wb-mpill on" data-catfilter="all" aria-pressed="true">
+              <span class="t-zh">全部</span><span class="t-en">All</span>
+              <span class="wb-mpill-n">{totalTechs}</span>
+            </button>
+            {
+              categories.map((c) => (
+                <button type="button" class="wb-mpill" data-catfilter={c.id} data-catname={c.name} aria-pressed="false">
+                  <span class="t-zh">{c.name}</span><span class="t-en">{c.en}</span>
+                  <span class="wb-mpill-n">{byCat(c.id).length}</span>
+                </button>
+              ))
+            }
+          </nav>
+        </div>
+      </div>
+
+      <div id="noresult" class="noresult wb-noresult" hidden>
+        <div class="wb-noresult-title">
+          <span class="t-zh">没找到匹配的技巧</span>
+          <span class="t-en">No matching techniques</span>
+        </div>
+        <p class="wb-noresult-sub">
+          <span class="t-zh">换个大白话或英文术语试试（比如“弹窗”“加载”“瀑布流”或 “toast”），也可以重置筛选查看全部 {totalTechs} 项。</span>
+          <span class="t-en">Try another keyword (e.g. "modal", "loading", "masonry", "toast"), or reset filters to browse all {totalTechs} items.</span>
+        </p>
+        <div class="noresult-actions">
+          <button id="noresult-clear" type="button" class="btn-copy">
+            <span class="t-zh">重置搜索与分类</span>
+            <span class="t-en">Reset search & filter</span>
+          </button>
+          <a href="/ai/" class="btn-term" style="text-decoration:none;">
+            <span class="t-zh">去问 AI 助手 ↗</span>
+            <span class="t-en">Ask AI Assistant ↗</span>
+          </a>
+        </div>
+      </div>
+
+      {
+        categories.map((c) => (
+          <section class="block wb-block" id={`cat-${c.id}`} data-catsection={c.id}>
+            <div class="sec-head wb-sec-head">
+              <h2>
+                <span class="dot" aria-hidden="true">●</span>
+                {" "}
+                <span class="t-zh">{c.name}</span>
+                <span class="t-en">{c.en}</span>
+                {" "}
+                <span class="en-sub t-zh-only">{c.en}</span>
+              </h2>
+              <p>
+                <span class="t-zh">{c.blurb} · {byCat(c.id).length} 个技巧</span>
+                <span class="t-en">{c.en} · {byCat(c.id).length} techniques</span>
+              </p>
+            </div>
+            {c.id === "gamefx" && (
+              <div class="wb-promo-strip" role="note" aria-label="KNOWHY 自研游戏像素工具推荐">
+                <div class="wb-promo-copy">
+                  <span class="wb-promo-badge">
+                    <span class="t-zh">KNOWHY 自研配套工具</span>
+                    <span class="t-en">KNOWHY Companion Tool</span>
+                  </span>
+                  <p class="wb-promo-text">
+                    <span class="t-zh">
+                      做像素游戏特效或技能配色变体？试试 <strong>像素特效换色工具</strong>（<code>pixjuice.knowhy.net</code>），浏览器内一键换色预览、秒出多套属性特效。
+                    </span>
+                    <span class="t-en">
+                      Building pixel-art VFX or elemental color variants? Try <strong>Pixel VFX Recolor</strong> (<code>pixjuice.knowhy.net</code>) to recolor sprite effects in one click.
+                    </span>
+                  </p>
+                </div>
+                <a class="wb-promo-btn" href="https://pixjuice.knowhy.net/" target="_blank" rel="noopener">
+                  <span class="t-zh">前往体验 ↗</span>
+                  <span class="t-en">Try Pixel VFX Recolor ↗</span>
+                </a>
               </div>
-              <p class="tech-desc">{t.desc}</p>
-              <div class="demo-box" set:html={demos[t.demo] ?? ""} />
-              <p class="tech-say"><span class="say-label"><span class="t-zh">这样说</span><span class="t-en">Say this</span></span>{t.say}<button class="btn-saycopy" data-copysay={t.id} title="复制这句话"><span class="t-zh">复制</span><span class="t-en">Copy</span></button></p>
-              <div class="tech-actions">
-                <button class="btn-copy" data-copyprompt={t.id}><span class="t-zh">复制 Prompt</span><span class="t-en">Copy Prompt</span></button>
-                <details class="tech-more">
-                  <summary><span class="t-zh">更多 ⌄</span><span class="t-en">More ⌄</span></summary>
-                  <div class="tech-more-menu">
-                    <button data-copyanim={t.id}><span class="t-zh">复制动效版</span><span class="t-en">Copy animated</span></button>
-                    <button data-copyterm={t.id}><span class="t-zh">复制术语</span><span class="t-en">Copy term</span></button>
+            )}
+            <div class="grid tech-grid wb-tech-grid">
+              {byCat(c.id).map((t) => (
+                <article class="card tech" id={`t-${t.id}`} data-tech data-cat={t.cat} data-search={searchText(t)}>
+                  <div class="tech-head">
+                    <h3>
+                      <span class="t-zh">{t.name}</span>
+                      <span class="t-en">{t.nameEn}</span>
+                    </h3>
+                    <span class="tech-en">
+                      <span class="t-zh">{t.nameEn}</span>
+                      <span class="t-en">{t.name}</span>
+                    </span>
+                    <a
+                      class="tech-detail-link"
+                      href={`/techniques/${t.id}/`}
+                      title="打开独立详情页与完整 Prompt / Open dedicated detail page"
+                    >
+                      <span class="t-zh">详情 ↗</span>
+                      <span class="t-en">Detail ↗</span>
+                    </a>
                   </div>
-                </details>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    ))}
-  </main>
+                  <p class="tech-desc">
+                    <span class="t-zh">{t.desc}</span>
+                    <span class="t-en">{t.descEn || t.desc}</span>
+                  </p>
+                  <div class="demo-box" set:html={demos[t.demo] ?? ""} />
+                  <p class="tech-say">
+                    <span class="say-label">
+                      <span class="t-zh">这样说</span>
+                      <span class="t-en">Say this</span>
+                    </span>
+                    <span class="t-zh">{t.say}</span>
+                    <span class="t-en">{t.prompt}</span>
+                    <button type="button" class="btn-saycopy" data-copysay={t.id} title="复制这句大白话 / Copy plain-language line">
+                      <span class="t-zh">复制短句</span>
+                      <span class="t-en">Copy Line</span>
+                    </button>
+                  </p>
+                  <div class="tech-actions">
+                    <button type="button" class="btn-copy" data-copyprompt={t.id}>
+                      <span class="t-zh">复制完整 Prompt</span>
+                      <span class="t-en">Copy Full Prompt</span>
+                    </button>
+                    <details class="tech-more">
+                      <summary>
+                        <span class="t-zh">更多 ⌄</span>
+                        <span class="t-en">More ⌄</span>
+                      </summary>
+                      <div class="tech-more-menu">
+                        <button type="button" data-copyanim={t.id}>
+                          <span class="t-zh">复制动效版</span>
+                          <span class="t-en">Copy animated</span>
+                        </button>
+                        <button type="button" data-copyterm={t.id}>
+                          <span class="t-zh">复制术语</span>
+                          <span class="t-en">Copy term</span>
+                        </button>
+                        <div class="tech-more-sep" role="separator"></div>
+                        <a href={`/techniques/${t.id}/`}>
+                          <span class="t-zh">独立详情页 ↗</span>
+                          <span class="t-en">Detail page ↗</span>
+                        </a>
+                      </div>
+                    </details>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </main>
+  </div>
 
   <SharedFooter />
 
   <script id="techdata" type="application/json" set:html={JSON.stringify(copyData)} />
-  <script is:inline src="/demos.js?v=9" defer></script>
+  <script is:inline src="/demos.js?v=15" defer></script>
 </Layout>
+
+<style>
+  /* ===== 首页收紧 Hero（保留深蓝 --kh-blue + 暖橙 --kh-orange 专属配色） ===== */
+  .hero-workbench {
+    padding: 32px 0 28px;
+  }
+  .hero-wb-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .hero-wb-copy {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+  .hero-wb-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .hero-workbench .kicker {
+    margin-bottom: 0;
+    font-size: 12px;
+    padding: 3px 11px;
+  }
+  .hero-wb-stat {
+    font-size: 12.5px;
+    color: #9cb0cc;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-workbench h1 {
+    font-size: clamp(26px, 3.6vw, 38px);
+    line-height: 1.24;
+    margin: 0 0 8px;
+  }
+  .hero-workbench p.sub {
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 620px;
+  }
+  .hero-wb-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+  }
+  .hero-ai-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: var(--kh-r-ctrl, 8px);
+    background: var(--kh-orange, #e85d2a);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background var(--kh-t-fast) var(--kh-ease), transform 80ms ease-out;
+  }
+  .hero-ai-btn:hover { background: var(--kh-orange-hover, #cf4e1f); }
+  .hero-ai-btn:active { transform: scale(0.98); }
+  .hero-sec-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 9px 14px;
+    border-radius: var(--kh-r-ctrl, 8px);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #e2eaf6;
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color var(--kh-t-fast) var(--kh-ease), background var(--kh-t-fast) var(--kh-ease);
+  }
+  .hero-sec-btn:hover {
+    border-color: var(--kh-orange, #e85d2a);
+    background: rgba(232, 93, 42, 0.16);
+    color: #fff;
+  }
+
+  /* ===== ShipAny Dir 风格桌面工作台（左侧可折叠分类侧栏 + 右侧主内容区） ===== */
+  .wb-shell {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+    padding-top: 20px;
+    padding-bottom: 48px;
+    scroll-margin-top: calc(var(--kh-header-h, 61px) + 8px);
+    transition: grid-template-columns 0.2s var(--kh-ease);
+  }
+  .wb-shell.is-collapsed {
+    grid-template-columns: 0px minmax(0, 1fr);
+    gap: 0;
+  }
+  .wb-shell.is-collapsed .wb-sidebar {
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .wb-sidebar {
+    position: sticky;
+    top: calc(var(--kh-header-h, 61px) + 16px);
+    max-height: calc(100vh - var(--kh-header-h, 61px) - 32px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    transition: opacity 0.15s var(--kh-ease);
+  }
+  .wb-sidebar-inner {
+    background: var(--kh-wash);
+    border: 1px solid var(--kh-line);
+    border-radius: var(--kh-r-card, 12px);
+    padding: 12px 10px;
+  }
+  .wb-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 6px 10px;
+    border-bottom: 1px solid var(--kh-line);
+    margin-bottom: 8px;
+  }
+  .wb-side-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--kh-faint);
+  }
+  .wb-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--kh-muted);
+    cursor: pointer;
+    transition: background var(--kh-t-fast) var(--kh-ease), color var(--kh-t-fast) var(--kh-ease), border-color var(--kh-t-fast) var(--kh-ease);
+  }
+  .wb-collapse-btn:hover {
+    background: var(--kh-paper);
+    border-color: var(--kh-line);
+    color: var(--kh-orange);
+  }
+  .wb-collapse-btn:active { transform: scale(0.95); }
+
+  .wb-catlist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .wb-catbtn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: var(--kh-r-ctrl, 8px);
+    background: transparent;
+    color: var(--kh-muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--kh-t-fast) var(--kh-ease), color var(--kh-t-fast) var(--kh-ease), border-color var(--kh-t-fast) var(--kh-ease);
+  }
+  .wb-catbtn:hover {
+    background: var(--kh-paper);
+    color: var(--kh-ink);
+  }
+  .wb-catbtn.on {
+    background: var(--kh-orange-tint);
+    border-color: rgba(232, 93, 42, 0.28);
+    color: var(--kh-orange);
+    font-weight: 600;
+  }
+  .wb-catlabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wb-catcount {
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 7px;
+    border-radius: var(--kh-pill, 9999px);
+    background: var(--kh-paper);
+    border: 1px solid var(--kh-line);
+    color: var(--kh-faint);
+    flex-shrink: 0;
+  }
+  .wb-catbtn.on .wb-catcount {
+    background: var(--kh-orange);
+    border-color: var(--kh-orange);
+    color: #fff;
+  }
+
+  .wb-side-sep {
+    height: 1px;
+    background: var(--kh-line);
+    margin: 12px 4px 10px;
+  }
+  .wb-side-sub {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--kh-faint);
+    padding: 0 8px 6px;
+  }
+  .wb-side-links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .wb-side-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: var(--kh-r-ctrl, 8px);
+    text-decoration: none;
+    font-size: 13px;
+    color: var(--kh-muted);
+    transition: background var(--kh-t-fast) var(--kh-ease), color var(--kh-t-fast) var(--kh-ease);
+  }
+  .wb-side-links a:hover {
+    background: var(--kh-paper);
+    color: var(--kh-orange);
+  }
+  .wb-link-meta {
+    font-size: 11.5px;
+    color: var(--kh-faint);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* ===== 右侧工作区 + 单一吸顶 ⌘K 搜索工作栏 ===== */
+  .wb-main {
+    min-width: 0;
+  }
+  .wb-toolbar {
+    position: sticky;
+    top: var(--kh-header-h, 61px);
+    z-index: 20;
+    background: color-mix(in srgb, var(--kh-paper, #fff) 94%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--kh-line);
+    padding: 12px 0;
+    margin-bottom: 8px;
+  }
+  .wb-toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .wb-expand-btn {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    height: 42px;
+    border-radius: var(--kh-r-ctrl, 8px);
+    border: 1px solid var(--kh-line);
+    background: var(--kh-wash);
+    color: var(--kh-ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color var(--kh-t-fast) var(--kh-ease), color var(--kh-t-fast) var(--kh-ease);
+  }
+  .wb-expand-btn:hover {
+    border-color: var(--kh-orange);
+    color: var(--kh-orange);
+  }
+  .wb-shell.is-collapsed .wb-expand-btn {
+    display: inline-flex;
+  }
+
+  .wb-search {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+  .wb-search-ico {
+    position: absolute;
+    left: 13px;
+    color: var(--kh-faint);
+    pointer-events: none;
+  }
+  .wb-search input {
+    width: 100%;
+    height: 42px;
+    padding: 0 72px 0 38px;
+    border: 1px solid var(--kh-line);
+    border-radius: var(--kh-r-card, 12px);
+    background: var(--kh-wash);
+    color: var(--kh-ink);
+    font-size: 14.5px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color var(--kh-t-fast) var(--kh-ease), background var(--kh-t-fast) var(--kh-ease), box-shadow var(--kh-t-fast) var(--kh-ease);
+  }
+  .wb-search input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .wb-search input::placeholder {
+    color: var(--kh-faint);
+  }
+  .wb-search input:focus {
+    background: var(--kh-paper);
+    border-color: var(--kh-orange);
+    box-shadow: var(--kh-ring);
+  }
+  .wb-search-clear {
+    position: absolute;
+    right: 44px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: var(--kh-line);
+    color: var(--kh-ink);
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--kh-t-fast) var(--kh-ease), color var(--kh-t-fast) var(--kh-ease);
+  }
+  .wb-search-clear[hidden] { display: none; }
+  .wb-search-clear:hover {
+    background: var(--kh-orange);
+    color: #fff;
+  }
+  .wb-kbd {
+    position: absolute;
+    right: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--kh-faint);
+    background: var(--kh-paper);
+    border: 1px solid var(--kh-line);
+    border-radius: 6px;
+    padding: 2px 6px;
+    line-height: 1.3;
+    pointer-events: none;
+  }
+
+  .wb-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .wb-count {
+    font-size: 12.5px;
+    color: var(--kh-faint);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .wb-reset-btn {
+    padding: 5px 10px;
+    border-radius: var(--kh-pill, 9999px);
+    border: 1px solid var(--kh-orange);
+    background: var(--kh-orange-tint);
+    color: var(--kh-orange);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--kh-t-fast) var(--kh-ease), color var(--kh-t-fast) var(--kh-ease);
+  }
+  .wb-reset-btn[hidden] { display: none; }
+  .wb-reset-btn:hover {
+    background: var(--kh-orange);
+    color: #fff;
+  }
+
+  /* 移动端横向胶囊条（默认桌面隐藏） */
+  .wb-mobile-cats-wrap {
+    display: none;
+    position: relative;
+    margin-top: 10px;
+  }
+  .wb-mobile-cats-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 36px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--kh-paper));
+  }
+  .wb-mobile-cats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 32px 2px 0;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wb-mobile-cats::-webkit-scrollbar { display: none; }
+  .wb-mpill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 6px 11px;
+    border-radius: var(--kh-pill, 9999px);
+    border: 1px solid var(--kh-line);
+    background: var(--kh-wash);
+    color: var(--kh-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--kh-t-fast) var(--kh-ease), background var(--kh-t-fast) var(--kh-ease), color var(--kh-t-fast) var(--kh-ease);
+  }
+  .wb-mpill:hover {
+    border-color: var(--kh-orange);
+    color: var(--kh-ink);
+  }
+  .wb-mpill.on {
+    background: var(--kh-blue);
+    border-color: var(--kh-blue);
+    color: #fff;
+  }
+  :global([data-theme="dark"]) .wb-mpill.on {
+    background: var(--kh-orange);
+    border-color: var(--kh-orange);
+    color: #fff;
+  }
+  .wb-mpill-n {
+    font-size: 11px;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 卡片网格与分组间距 */
+  .wb-block {
+    padding: 28px 0 8px;
+    scroll-margin-top: calc(var(--kh-header-h, 61px) + 74px);
+  }
+  .wb-sec-head {
+    margin-bottom: 14px;
+  }
+  .wb-sec-head h2 {
+    font-size: 21px;
+    margin: 0 0 4px;
+  }
+  .wb-sec-head p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  /* 游戏特效分区顶部：克制精致的 KNOWHY 自研工具导流条（仅用深蓝+暖橙） */
+  .wb-promo-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+    padding: 13px 16px;
+    border-radius: var(--kh-r-card, 12px);
+    background: var(--kh-wash);
+    border: 1px solid rgba(232, 93, 42, 0.32);
+  }
+  .wb-promo-copy {
+    flex: 1 1 360px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .wb-promo-badge {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--kh-orange);
+    background: var(--kh-orange-tint);
+    border: 1px solid rgba(232, 93, 42, 0.28);
+    border-radius: var(--kh-pill, 9999px);
+    padding: 1px 9px;
+    line-height: 1.5;
+  }
+  .wb-promo-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--kh-muted);
+  }
+  .wb-promo-text strong {
+    color: var(--kh-ink);
+    font-weight: 700;
+  }
+  .wb-promo-text code {
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--kh-faint);
+    background: var(--kh-paper);
+    border: 1px solid var(--kh-line);
+    border-radius: 5px;
+    padding: 0 5px;
+  }
+  .wb-promo-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 15px;
+    border-radius: var(--kh-r-ctrl, 8px);
+    background: var(--kh-blue);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background var(--kh-t-fast) var(--kh-ease), transform 80ms ease-out;
+  }
+  .wb-promo-btn:hover {
+    background: var(--kh-orange);
+  }
+  .wb-promo-btn:active {
+    transform: scale(0.98);
+  }
+  :global([data-theme="dark"]) .wb-promo-btn {
+    background: var(--kh-orange);
+  }
+  :global([data-theme="dark"]) .wb-promo-btn:hover {
+    background: var(--kh-orange-hover);
+  }
+  .wb-tech-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .wb-shell.is-collapsed .wb-tech-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wb-noresult {
+    margin: 24px 0 40px;
+    background: var(--kh-wash);
+    border: 1px solid var(--kh-line);
+    border-radius: var(--kh-r-card, 12px);
+    padding: 40px 24px;
+  }
+  .wb-noresult-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--kh-ink);
+  }
+  .wb-noresult-sub {
+    margin: 0;
+    font-size: 14px;
+    color: var(--kh-muted);
+    max-width: 440px;
+    text-wrap: balance;
+  }
+
+  /* 平板与移动端（<1024px）：侧栏降级为横向胶囊条，零横向溢出 */
+  @media (max-width: 1023px) {
+    .wb-shell,
+    .wb-shell.is-collapsed {
+      display: block;
+      padding-top: 12px;
+    }
+    .wb-sidebar,
+    .wb-expand-btn,
+    .wb-shell.is-collapsed .wb-expand-btn {
+      display: none !important;
+    }
+    .wb-mobile-cats-wrap {
+      display: block;
+    }
+    .wb-block {
+      scroll-margin-top: calc(var(--kh-header-h, 61px) + 114px);
+    }
+    .wb-tech-grid,
+    .wb-shell.is-collapsed .wb-tech-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .hero-workbench {
+      padding: 24px 0 22px;
+    }
+    .hero-wb-actions {
+      width: 100%;
+    }
+    .hero-ai-btn,
+    .hero-sec-btn {
+      flex: 1 1 auto;
+      justify-content: center;
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+    .wb-toolbar-row {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .wb-search {
+      flex: 1 0 100%;
+    }
+    .wb-search input {
+      font-size: 15px;
+      padding-right: 40px;
+    }
+    .wb-search-clear {
+      right: 10px;
+    }
+    .wb-kbd {
+      display: none;
+    }
+    .wb-status {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .wb-tech-grid,
+    .wb-shell.is-collapsed .wb-tech-grid {
+      grid-template-columns: 1fr;
+    }
+    .wb-block {
+      scroll-margin-top: calc(var(--kh-header-h, 94px) + 148px);
+    }
+  }
+</style>

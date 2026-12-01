@@ -71,6 +71,8 @@
       el = document.createElement("div");
       el.id = "global-toast";
       el.className = "global-toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
       document.body.appendChild(el);
     }
     el.textContent = msg;
