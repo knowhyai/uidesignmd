@@ -44,3 +44,11 @@ The checkout link is configured in `src/config/site.ts`. An empty `CREEM_CHECKOU
 ## Pro pack assembly
 
 Run `npm run pack:pro` to assemble the private engineering pack in `.pro-pack/`, or supply a custom directory with `npm run pack:pro -- /path/to/output`. The pack contains the 84 token and agent-rule sets, the interaction component kit, and the 156-point audit. The static site build does not publish this directory.
+
+The production build publishes Simplified Chinese under `/zh/` with matching
+static English routes. To refresh the source dictionaries, run
+`npx astro build && node scripts/build-localized-pages.mjs --extract`, then
+translate `src/i18n/en.json` and `src/i18n/brands-en.json` with
+`translate-i18n`. The CLI writes `zh.json` for either input. Use a separate
+output directory for the brand run and copy its result to
+`src/i18n/brands-zh.json`. Review the generated text before running `npm test`.

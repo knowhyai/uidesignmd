@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
 import { brands } from '../data/brands';
 import { techniques } from '../data/techniques';
-import { CREEM_CHECKOUT_URL, PRO_PRICE, SUPPORT_EMAIL } from '../config/site';
+import { CHECKOUT_URL, PRO_PRICE, SUPPORT_EMAIL } from '../config/site';
 const launchMail = `mailto:${SUPPORT_EMAIL}?subject=UIDesignMD%20Pro%20Pack`;
 ---
 <Site title="Pro Engineering Pack" description={`The UIDesignMD Pro Engineering Pack is planned at ${PRO_PRICE} one-time, with coding-agent rules, Tailwind v4 tokens, a UI component kit, and a design audit checklist.`}>
@@ -26,7 +26,7 @@ const launchMail = `mailto:${SUPPORT_EMAIL}?subject=UIDesignMD%20Pro%20Pack`;
         <a class="button" href="/design-md/">Open the free library <Icon name="arrow" size={16} /></a>
       </section>
       <section class="panel price-card featured" aria-labelledby="pro-label">
-        <p class="eyebrow">{CREEM_CHECKOUT_URL ? 'Digital download' : 'Planned digital download'}</p>
+        <p class="eyebrow">{CHECKOUT_URL ? 'Digital download' : 'Planned digital download'}</p>
         <h2 id="pro-label">UIDesignMD Pro</h2>
         <p class="price">{PRO_PRICE} <small>one-time · USD</small></p>
         <ul>
@@ -36,11 +36,11 @@ const launchMail = `mailto:${SUPPORT_EMAIL}?subject=UIDesignMD%20Pro%20Pack`;
           <li><Icon name="check" /> <span>Lifetime pack updates and a commercial project license</span></li>
         </ul>
         <div class="actions">
-          {CREEM_CHECKOUT_URL
-            ? <a class="button" href={CREEM_CHECKOUT_URL}>Buy Pro <Icon name="arrow" size={16} /></a>
+          {CHECKOUT_URL
+            ? <a class="button" href={CHECKOUT_URL}>Buy Pro <Icon name="arrow" size={16} /></a>
             : <a class="button" href={launchMail}>Request launch notice <Icon name="arrow" size={16} /></a>}
         </div>
-        {!CREEM_CHECKOUT_URL && <p class="price-note">Early access. Checkout opens when the pack is ready.</p>}
+        {!CHECKOUT_URL && <p class="price-note">Pro is in pre-launch. When checkout opens, payments will be handled by a merchant of record.</p>}
       </section>
     </div>
     <div class="pro-links"><a class="text-link" href="/terms/">Commercial license terms</a><a class="text-link" href="/refund/">14-day refund policy</a><a class="text-link" href="/contact/">Contact support</a></div>

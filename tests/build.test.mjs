@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { parse, serialize } from 'parse5';
 import { test } from 'vitest';
 import { techniques } from '../src/data/techniques.ts';
 import { SITE_URL, navigation, legalNavigation } from '../src/config/site.ts';
@@ -21,9 +22,9 @@ test('Static build covers the 84 MIT references and 156 authentic guides', () =>
   assert.equal(techniques.length, 156);
   const sitemap = read('sitemap.xml');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
-  assert.deepEqual(urls, [publicRoutes[0], '/api/mcp', ...publicRoutes.slice(1)].map((route) => SITE_URL + route));
-  assert.equal(new Set(urls).size, 256);
-  assert.equal(allFiles.filter((file) => file.endsWith('.html')).length, 256);
+  assert.deepEqual(urls, [publicRoutes[0], '/api/mcp', ...publicRoutes.slice(1), ...publicRoutes.map((route) => '/zh' + route)].map((route) => SITE_URL + route));
+  assert.equal(new Set(urls).size, 511);
+  assert.equal(allFiles.filter((file) => file.endsWith('.html')).length, 512);
 
   for (const route of publicRoutes) {
     const html = readRoute(route);
@@ -47,8 +48,8 @@ test('All published Markdown retains the full source and the MIT notice', () => 
     assert.ok(fonts.length > 0, slug);
   }
 });
-test('Published text is English, has zero legacy network footprint, and has valid local URLs', () => {
-  const forbidden = /knowhy|pixelartvfx\.com|noaitell\.com|getdesign\.md|\p{Script=Han}/iu;
+test('Published files have zero legacy network footprint and valid local URLs', () => {
+  const forbidden = /knowhy|pixelartvfx\.com|noaitell\.com|getdesign\.md/iu;
   const broken = [];
   for (const file of allFiles.filter((name) => /\.(html|js|css|md|svg|txt|xml|json)$/.test(name))) {
     const content = readFileSync(file, 'utf8');
@@ -63,4 +64,44 @@ test('Published text is English, has zero legacy network footprint, and has vali
   assert.ok(read('robots.txt').includes(`${SITE_URL}/sitemap.xml`));
   assert.equal(read('ads.txt').trim(), 'google.com, pub-6985995128507886, DIRECT, f08c47fec0942fa0');
   assert.match(readRoute('/pro/'), /mailto:support@uidesignmd\.com\?subject=UIDesignMD%20Pro%20Pack/);
+});
+
+test('Every static page has symmetric English and Chinese alternates', () => {
+  for (const route of [...publicRoutes, '/404.html']) {
+    for (const [prefix, language] of [['', 'en'], ['/zh', 'zh-CN']]) {
+      const html = route === '/404.html' ? read(prefix + route) : readRoute(prefix + route);
+      assert.ok(html.includes(`<html lang="${language}">`), route);
+      assert.ok(html.includes(`rel="canonical" href="${SITE_URL}${prefix}${route}"`), route);
+      for (const [hreflang, alternate] of [['en', route], ['zh-Hans', '/zh' + route], ['x-default', route]]) {
+        assert.ok(html.includes(`rel="alternate" hreflang="${hreflang}" href="${SITE_URL}${alternate}"`), route);
+      }
+    }
+  }
+});
+
+test('Chinese static pages include localized copy and preserve English specifications', () => {
+  for (const route of ['/', '/mcp/', '/anti-slop/', '/skills/', '/design-md/figma/', '/guides/', '/pro/']) {
+    const html = readRoute('/zh' + route);
+    assert.match(html.match(/<main[^>]*>([\s\S]+)<\/main>/)[1], /\p{Script=Han}/u, route);
+    assert.ok(html.includes('href="/zh/guides/"'), route);
+  }
+  for (const guide of techniques) {
+    assert.ok(readRoute(`/zh/guides/${guide.id}/`).includes(guide.name), guide.id);
+  }
+  const figma = readRoute('/zh/design-md/figma/');
+  assert.ok(figma.includes('href="/design-md/figma/DESIGN.md"'));
+  assert.ok(figma.includes('data-copy-url="/design-md/figma/DESIGN.md"'));
+});
+
+test('Localized brand specifications and MCP example input retain the English source', () => {
+  function elements(node, predicate) {
+    return [node, ...(node.childNodes ?? []).flatMap((child) => elements(child, predicate))].filter(predicate);
+  }
+  const rawSpec = (route) => {
+    const article = elements(parse(readRoute(route)), (node) => node.attrs?.some(({ value }) => value === 'prose spec-prose'))[0];
+    return article.childNodes.filter((node) => !node.attrs?.some(({ value }) => value === 'eyebrow')).map((node) => serialize({ childNodes: [node] })).join('');
+  };
+  assert.equal(rawSpec('/zh/design-md/figma/'), rawSpec('/design-md/figma/'));
+  const inputs = (route) => elements(parse(readRoute(route)), (node) => node.tagName === 'textarea').map((node) => JSON.parse(node.childNodes[0].value));
+  assert.deepEqual(inputs('/zh/mcp/'), inputs('/mcp/'));
 });

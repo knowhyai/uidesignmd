@@ -124,3 +124,9 @@ pre { margin: 0; max-width: 100%; overflow: auto; background: var(--canvas-inset
   *,*::before,*::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; }
   button:active { transform: none; }
 }
+
+.language-switch { justify-content: center; min-width: 44px; min-height: 44px; border-radius: 6px; transition: transform 120ms ease; }
+.language-switch:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .language-switch { transition: none; } }
+
+.brand-card-summary { grid-column: 1 / -1; font-size: .8rem; color: var(--body); }

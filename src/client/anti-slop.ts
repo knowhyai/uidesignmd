@@ -1,3 +1,5 @@
+import { message } from './locale.js';
+
 const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-anti-card]'));
 
 function setVariant(card: HTMLElement, variant: string) {
@@ -16,7 +18,7 @@ for (const card of cards) {
 document.querySelector('#flip-all')?.addEventListener('click', () => {
   const variant = cards.every((card) => card.dataset.variant === 'crafted') ? 'slop' : 'crafted';
   cards.forEach((card) => setVariant(card, variant));
-  document.querySelector('#flip-status')!.textContent = `All eight specimens show ${variant === 'crafted' ? 'Crafted' : 'AI Slop'}.`;
+  document.querySelector('#flip-status')!.textContent = message('All eight specimens show {variant}.', { variant: message(variant === 'crafted' ? 'Crafted' : 'AI Slop') });
 });
 
 const trigger = document.querySelector<HTMLButtonElement>('[data-menu-trigger]')!;
@@ -51,7 +53,7 @@ form.addEventListener('submit', (event) => {
   const valid = email.validity.valid;
   email.setAttribute('aria-invalid', String(!valid));
   feedback.toggleAttribute('data-invalid', !valid);
-  slopFeedback.textContent = valid ? 'Success!' : 'Something went wrong!';
-  craftedFeedback.textContent = valid ? 'Email address looks good.' : 'Enter an email with a domain, like alex@example.com.';
+  slopFeedback.textContent = valid ? message('Success!') : message('Something went wrong!');
+  craftedFeedback.textContent = valid ? message('Email address looks good.') : message('Enter an email with a domain, like alex@example.com.');
   if (!valid) email.focus();
 });

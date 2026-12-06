@@ -1,3 +1,5 @@
+import { message } from './locale.js';
+
 import { callTool, examples, protocolVersion, ToolInputError } from '../lib/mcp-tools';
 
 const path = '/api/mcp';
@@ -32,7 +34,7 @@ async function run(panel: HTMLElement, sample: boolean) {
     args = sample ? examples[name] : JSON.parse(input.value);
   } catch {
     input.setAttribute('aria-invalid', 'true');
-    status.textContent = 'Arguments must be valid JSON.';
+    status.textContent = message('Arguments must be valid JSON.');
     responseCode.textContent = '';
     rawResponse.textContent = '';
     input.focus();
@@ -41,7 +43,7 @@ async function run(panel: HTMLElement, sample: boolean) {
   input.removeAttribute('aria-invalid');
   const request = { ...envelope, method: 'tools/call', params: { name, arguments: args } };
   requestCode.textContent = JSON.stringify(request, null, 2);
-  status.textContent = sample ? 'Loading sample…' : 'Running query…';
+  status.textContent = sample ? message('Loading sample…') : message('Running query…');
   button.disabled = true;
   try {
     const live = !sample && await (remote ??= liveTransport());
@@ -68,9 +70,9 @@ async function run(panel: HTMLElement, sample: boolean) {
     } else {
       responseCode.textContent = rawResponse.textContent;
     }
-    status.textContent = sample ? 'Sample response · Site data' : live ? 'Live MCP response' : 'Static preview response';
+    status.textContent = sample ? message('Sample response · Site data') : live ? message('Live MCP response') : message('Static preview response');
   } catch {
-    status.textContent = 'Query failed. Try again.';
+    status.textContent = message('Query failed. Try again.');
     responseCode.textContent = '';
     rawResponse.textContent = '';
     if (sample) sampleLoads.delete(panel);

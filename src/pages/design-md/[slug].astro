@@ -59,18 +59,19 @@ const html = md.render(raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').replace
         <h2>Source &amp; license</h2>
         <p>Third-party design analysis from <a class="text-link" href={upstream}>VoltAgent/awesome-design-md</a>. The <a class="text-link" href="/design-md-license.txt">MIT notice</a> is included with copies and downloads. Brand marks and proprietary fonts have their own rights.</p>
         <h2>AI coding prompt</h2>
-        <p>{brand.prompt}</p>
+        <p data-preserve-english>{brand.prompt}</p>
         <CopyButton text={brand.prompt} label="Copy prompt" compact />
       </aside>
     </div>
   </div>
 </Site>
 <script>
+  import { message } from '../../client/locale.js';
   const sample = document.querySelector<HTMLButtonElement>('[data-sample-action]');
   sample?.addEventListener('click', () => {
     const next = sample.getAttribute('aria-pressed') !== 'true';
     sample.setAttribute('aria-pressed', String(next));
-    sample.textContent = next ? 'Action selected' : 'Sample action';
+    sample.textContent = message(next ? 'Action selected' : 'Sample action');
   });
 </script>
 <style>

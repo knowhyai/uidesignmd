@@ -1,3 +1,5 @@
+import { message } from './locale.js';
+
 const status = document.querySelector('#clipboard-status');
 const resetTimers = new WeakMap<HTMLButtonElement, number>();
 
@@ -41,11 +43,11 @@ document.addEventListener('click', async (event) => {
     } catch {
       fallbackCopy(value);
     }
-    label.textContent = 'Copied ✓';
-    if (status) status.textContent = 'Copied to clipboard.';
+    label.textContent = message('Copied ✓');
+    if (status) status.textContent = message('Copied to clipboard.');
   } catch {
-    label.textContent = 'Copy failed';
-    if (status) status.textContent = 'Copy failed. Select the text or use the download link.';
+    label.textContent = message('Copy failed');
+    if (status) status.textContent = message('Copy failed. Select the text or use the download link.');
   } finally {
     button.removeAttribute('aria-busy');
     resetTimers.set(button, window.setTimeout(() => { label.textContent = original; }, 1800));

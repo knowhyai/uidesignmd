@@ -1,7 +1,7 @@
 export const SITE_URL = 'https://uidesignmd.com';
 export const SITE_NAME = 'UIDesignMD';
 export const SUPPORT_EMAIL = 'support@uidesignmd.com';
-export const CREEM_CHECKOUT_URL: string = '';
+export const CHECKOUT_URL: string = '';
 export const PRO_PRICE = '$12';
 export const SUPPORT_SLA = 'two business days';
 

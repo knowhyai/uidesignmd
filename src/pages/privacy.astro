@@ -1,8 +1,8 @@
 ---
 import Site from '../layouts/Site.astro';
-import { CREEM_CHECKOUT_URL, SUPPORT_EMAIL } from '../config/site';
+import { CHECKOUT_URL, SUPPORT_EMAIL } from '../config/site';
 ---
-<Site title="Privacy Policy" description="Learn what UIDesignMD processes, how support and Creem orders work, and how cookies, analytics, and future advertising are handled.">
+<Site title="Privacy Policy" description="Learn what UIDesignMD processes, how support and payment orders work, and how cookies, analytics, and future advertising are handled.">
   <div class="wrap">
     <header class="page-head"><h1>Privacy Policy</h1><p class="lede">Effective December 6, 2026</p></header>
     <article class="prose">
@@ -12,8 +12,8 @@ import { CREEM_CHECKOUT_URL, SUPPORT_EMAIL } from '../config/site';
       <p>UIDesignMD currently runs without an analytics script or live advertising. If Google AdSense is enabled, Google and its advertising partners may use cookies or similar identifiers to serve ads based on prior visits to this or other sites. UIDesignMD will disclose active vendors and present consent controls where required before enabling those services. You can manage Google ad personalization through <a href="https://myadcenter.google.com/">My Ad Center</a> and read how Google handles data on <a href="https://policies.google.com/technologies/partner-sites">partner sites</a>.</p>
       <h2>Email and support</h2>
       <p>If you email us, we receive your address and whatever information you include. We use it to reply, troubleshoot, or send the launch notice you requested. We keep correspondence as long as needed to handle the request and applicable recordkeeping obligations. You can ask us to stop launch updates at any time.</p>
-      <h2>Payments through Creem</h2>
-      <p>{CREEM_CHECKOUT_URL ? 'Pro checkout opens on Creem.' : 'When Pro checkout opens, it will be hosted by Creem.'} As merchant of record, Creem processes payment and billing details under its <a href="https://www.creem.io/privacy">privacy policy</a>. UIDesignMD may receive order identifiers, purchase status, and buyer contact information to provide delivery, support, and refunds. Payment card details stay with the payment provider.</p>
+      <h2>Payments through a merchant of record</h2>
+      <p>{CHECKOUT_URL ? 'Pro checkout is hosted by the payment provider.' : 'When Pro checkout opens, it will be hosted by a merchant of record.'} As merchant of record, the provider processes payment and billing details under its own privacy policy. UIDesignMD may receive order identifiers, purchase status, and buyer contact information to provide delivery, support, and refunds. Payment card details stay with the payment provider.</p>
       <h2>Your choices and rights</h2>
       <p>Depending on your location, you may be entitled to access, correct, delete, or restrict use of personal information. To make a request or ask about the data associated with support or a purchase, email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. We may ask for information needed to verify your request.</p>
     </article>

@@ -1,0 +1,228 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { parse, parseFragment, serialize, serializeOuter } from 'parse5';
+import { categories, techniques } from '../src/data/techniques.ts';
+import { CATEGORY_GUIDE } from '../src/data/categoryGuide.ts';
+import { SITE_URL } from '../src/config/site.ts';
+
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const brands = readJson('src/data/design-md/index.json');
+const extract = process.argv.includes('--extract');
+const source = {};
+const runtimeMessages = [
+  'Action selected',
+  'AI Slop',
+  'All eight specimens show {variant}.',
+  'Arguments must be valid JSON.',
+  'Copied to clipboard.',
+  'Copied ✓',
+  'Copy failed',
+  'Copy failed. Select the text or use the download link.',
+  'Crafted',
+  'Email address looks good.',
+  'Enter an email with a domain, like alex@example.com.',
+  'Live MCP response',
+  'Loading sample…',
+  'Query failed. Try again.',
+  'Running query…',
+  'Sample action',
+  'Sample response · Site data',
+  'Something went wrong!',
+  'Static preview response',
+  'Success!',
+];
+// Generate both locales from the same rendered Astro pages and leave machine-readable assets intact.
+const translated = extract ? {} : readJson('src/i18n/zh.json');
+const brandTranslations = extract ? {} : readJson('src/i18n/brands-zh.json');
+const brandKey = (slug) => slug.replaceAll('.', '_');
+const brandDescriptions = Object.fromEntries(brands.map(({ slug, description }) => [brandKey(slug), description]));
+const original = new Map([
+  ...Object.values(CATEGORY_GUIDE).flatMap(({ whenEn, whenZh }) => whenEn.map((value, index) => [value, whenZh[index]])),
+  ...categories.map(({ en, name }) => [en, name]),
+  ...techniques.flatMap(({ nameEn, name, descEn, desc }) => [[nameEn, name], [descEn, desc]]),
+]);
+for (const { slug, description, shortDescription } of brands) {
+  const value = brandTranslations[brandKey(slug)];
+  original.set(description, value);
+  original.set(shortDescription, value);
+}
+const brandDescriptionsSet = new Set(brands.flatMap(({ description, shortDescription }) => [description, shortDescription]));
+const protectedNames = new Set(['UIDesign', 'MD', 'UIDesignMD', 'Aa', ...brands.flatMap(({ name, fonts }) => [name, ...fonts])]);
+const files = readdirSync('dist', { recursive: true }).filter((file) => /(?:^|\/)index\.html$|^404\.html$/.test(file) && !file.startsWith('zh/')).sort();
+const routes = new Set(files.map(route));
+const missing = new Set(extract ? [] : Object.keys(brandDescriptions).filter((key) => !brandTranslations[key]).map((key) => 'Brand: ' + key));
+const excludedTags = new Set(['style', 'script', 'code', 'pre', 'kbd', 'svg', 'textarea']);
+const localizedAttrs = new Set(['aria-label', 'placeholder', 'alt', 'data-demo-action']);
+const attr = (node, name) => node?.attrs?.find((item) => item.name === name)?.value;
+const hasClass = (node, name) => attr(node, 'class')?.split(/\s+/).includes(name);
+
+function route(file) {
+  return file === '404.html' ? '/404.html' : '/' + file.slice(0, -'index.html'.length);
+}
+
+function translate(value) {
+  const text = value.trim();
+  if (!/[a-z]{2}/i.test(text) || /^(?:https?:\/\/|mailto:|#[\da-f]{3,8}$)/i.test(text) || protectedNames.has(text) || /^[^ ]+@[^ ]+\.[^ ]+$|^~\//.test(text)) return value;
+  if (original.has(text)) return value.replace(text, () => original.get(text) ?? text);
+
+  const replacements = {};
+  let template = text;
+  const guidePatterns = [
+    /^(.+) Guide \| UIDesignMD$/,
+    /^(.+) Try the demo and copy the implementation prompt\.$/,
+    /^All (.+) guides →$/,
+    /^← (.+)$/,
+    /^(.+) →$/,
+  ];
+  for (const pattern of guidePatterns) {
+    const match = pattern.exec(text);
+    const chinese = match && original.get(match[1]);
+    if (chinese && !brandDescriptionsSet.has(match[1])) {
+      template = text.replace(match[1], '{term0}');
+      replacements['{term0}'] = chinese;
+      break;
+    }
+  }
+  for (const name of protectedNames) {
+    if (template === name + ' DESIGN.md' || template === name + ' DESIGN.md | UIDesignMD') {
+      template = template.replace(name, '{brand}');
+      replacements['{brand}'] = name;
+      break;
+    }
+  }
+  if (template === text) {
+    // Keep repeated brand-specific accessibility labels in a single entry.
+    const match = /^(Open|Copy) (.+) (design system|DESIGN\.md)$/.exec(template);
+    if (match && protectedNames.has(match[2])) {
+      template = `${match[1]} {brand} ${match[3]}`;
+      replacements['{brand}'] = match[2];
+    }
+    if (/^Palette #|^Copy hex #/.test(template)) {
+      template = template.replace(/#.*$/, (hex) => {
+        replacements['{colors}'] = hex;
+        return '{colors}';
+      });
+    }
+  }
+  const key = createHash('sha256').update(template).digest('hex').slice(0, 16);
+  source[key] = template;
+  let result = translated[key];
+  if (!result || Object.keys(replacements).some((placeholder) => !result.includes(placeholder))) {
+    if (!extract) missing.add(template);
+    result = template;
+  }
+  for (const [placeholder, replacement] of Object.entries(replacements)) {
+    result = result.replaceAll(placeholder, () => replacement);
+  }
+  return value.replace(text, () => result);
+}
+
+function localHref(value) {
+  const path = value.split(/[?#]/, 1)[0];
+  return routes.has(path) ? '/zh' + value : value;
+}
+
+function visit(node, english) {
+  const tag = node.tagName;
+  if (hasClass(node, 'language-switch')) {
+    for (const item of node.attrs) {
+      if (item.name === 'href') item.value = english;
+      if (['lang', 'hreflang'].includes(item.name)) item.value = 'en';
+    }
+    node.childNodes[0].value = 'EN';
+    return;
+  }
+  if (tag === 'head' && !extract) {
+    const links = [['en', english], ['zh-Hans', '/zh' + english], ['x-default', english]];
+    for (const [language, path] of links) {
+      const link = parseFragment(`<link rel="alternate" hreflang="${language}" href="${SITE_URL}${path}">`).childNodes[0];
+      link.parentNode = node;
+      node.childNodes.push(link);
+    }
+  }
+  if (tag === 'script' && attr(node, 'type') === 'application/ld+json') {
+    const text = node.childNodes[0];
+    const localizeSchema = (value) => {
+      if (Array.isArray(value)) return value.map(localizeSchema);
+      if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value).map(([key, entry]) => {
+          if (key === 'inLanguage') return [key, 'zh-CN'];
+          if (key === 'url' && (entry === SITE_URL + english || (english === '/' && entry === SITE_URL))) return [key, SITE_URL + '/zh' + english];
+          if (typeof entry === 'string' && ['name', 'description', 'headline', 'articleSection', 'text'].includes(key)) {
+            return [key, translate(entry)];
+          }
+          return [key, localizeSchema(entry)];
+        }));
+      }
+      return value;
+    };
+    text.value = JSON.stringify(localizeSchema(JSON.parse(text.value))).replaceAll('<', '\\u003c');
+    return;
+  }
+  if (tag === 'head' && !extract) {
+    const messages = parseFragment('<script id="localized-messages" type="application/json"></script>').childNodes[0];
+    messages.childNodes.push({ nodeName: '#text', value: JSON.stringify(runtime).replaceAll('<', '\\u003c'), parentNode: messages });
+    messages.parentNode = node;
+    node.childNodes.push(messages);
+  }
+  if (excludedTags.has(tag) || attr(node, 'data-preserve-english') !== undefined) return;
+  if (hasClass(node, 'sample-note') && brands.some(({ slug, fonts }) => fonts.length && english === `/design-md/${slug}/`)) return;
+  if (node.nodeName === '#text') node.value = translate(node.value);
+  for (const item of node.attrs ?? []) {
+    if (tag === 'html' && item.name === 'lang') item.value = 'zh-CN';
+    if (item.name === 'href' && tag === 'a') item.value = localHref(item.value);
+    if (item.name === 'href' && attr(node, 'rel') === 'canonical') item.value = SITE_URL + '/zh' + english;
+    if (item.name === 'data-search') item.value = item.value.toLowerCase();
+    if (item.name === 'content') {
+      const label = attr(node, 'name') ?? attr(node, 'property');
+      if (label === 'og:url') item.value = SITE_URL + '/zh' + english;
+      if (label === 'og:locale') item.value = 'zh_CN';
+      if (/^(description|(?:og|twitter):(?:title|description)|og:image:alt)$/.test(label ?? '')) item.value = translate(item.value);
+    }
+    if (localizedAttrs.has(item.name)) item.value = translate(item.value);
+    if (item.name === 'data-search') {
+      const guide = techniques.find(({ id }) => attr(node, 'href')?.split('/').at(-2) === id);
+      if (guide) item.value += ' ' + [guide.name, guide.desc, ...guide.plain].join(' ');
+      const brand = brands.find(({ slug }) => item.value.startsWith(slug + ' ') || item.value.includes(' ' + slug + ' '));
+      if (brand) item.value += ' ' + [translate(brand.category), original.get(brand.description)].filter(Boolean).join(' ');
+    }
+  }
+  for (const child of node.childNodes ?? []) {
+    if (!hasClass(node, 'spec-prose') || hasClass(child, 'eyebrow')) visit(child, english);
+  }
+  if (hasClass(node, 'brand-card-body')) {
+    const brand = brands.find(({ slug }) => attr(node.parentNode?.childNodes.find((child) => hasClass(child, 'brand-preview')), 'href') === '/zh/design-md/' + slug + '/');
+    const description = brand && original.get(brand.description);
+    if (description) {
+      const summary = parseFragment('<p class="brand-card-summary"></p>').childNodes[0];
+      summary.childNodes.push({ nodeName: '#text', value: description, parentNode: summary });
+      summary.parentNode = node;
+      node.childNodes.push(summary);
+    }
+  }
+}
+
+const runtime = Object.fromEntries(runtimeMessages.map((term) => [term, translate(term)]));
+
+for (const file of files) {
+  const path = route(file);
+  const html = readFileSync(join('dist', file), 'utf8');
+  const localized = parse(html);
+  visit(localized, path);
+  if (extract) continue;
+
+  const destination = join('dist/zh', file);
+  mkdirSync(dirname(destination), { recursive: true });
+  writeFileSync(destination, serialize(localized));
+  const head = localized.childNodes.find(({ tagName }) => tagName === 'html').childNodes.find(({ tagName }) => tagName === 'head');
+  const links = head.childNodes.filter((node) => attr(node, 'rel') === 'alternate').map((node) => serializeOuter(node)).join('');
+  writeFileSync(join('dist', file), html.replace('</head>', links + '</head>'));
+}
+if (extract) {
+  writeFileSync('src/i18n/en.json', JSON.stringify(source, null, 2) + '\n');
+  writeFileSync('src/i18n/brands-en.json', JSON.stringify(brandDescriptions, null, 2) + '\n');
+}
+if (missing.size) {
+  throw new Error(`Missing ${missing.size} Chinese translations:\n${[...missing].join('\n')}`);
+}

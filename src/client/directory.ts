@@ -23,7 +23,10 @@ for (const directory of document.querySelectorAll<HTMLElement>('[data-directory]
       if (found) matches++;
       card.hidden = !found || (limited && matches > initialLimit);
     }
-    count.textContent = `${limited && matches > initialLimit ? `${initialLimit} of ` : ''}${matches} ${noun}`;
+    const visible = limited && matches > initialLimit;
+    count.textContent = document.documentElement.lang === 'zh-CN'
+      ? `${visible ? `显示 ${initialLimit} 项，共 ` : '共 '}${matches} ${noun === 'guides' ? '篇指南' : '套设计系统'}`
+      : `${visible ? `${initialLimit} of ` : ''}${matches} ${noun}`;
     empty.hidden = matches > 0;
     if (more) more.hidden = !limited || matches <= initialLimit;
     for (const filter of filters) filter.setAttribute('aria-pressed', String(filter.dataset.filterCategory === category));
