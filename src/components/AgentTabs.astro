@@ -1,0 +1,22 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  tabs: readonly { label: string; id: string }[];
+}
+const { id, label, tabs } = Astro.props;
+---
+<div class="agent-tabs" role="tablist" aria-label={label} id={id} data-tablist>
+  {tabs.map((tab, index) => <button type="button" role="tab" id={`${tab.id}-tab`} aria-controls={tab.id}
+    aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1}>{tab.label}</button>)}
+</div>
+<style>
+  .agent-tabs { display: flex; flex-wrap: wrap; gap: 2px 16px; padding-inline: 16px; border-bottom: 1px solid var(--line); }
+  button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--meta); padding: 8px 4px 6px; min-height: 44px; font-size: .875rem; font-weight: 500; }
+  button:hover, button[aria-selected=true] { color: var(--ink); }
+  button[aria-selected=true] { border-color: var(--ink); }
+  @media (max-width: 540px) { .agent-tabs { gap: 0 8px; padding-inline: 10px; } button { font-size: .78rem; } }
+</style>
+<script>
+  import '../client/tabs';
+</script>

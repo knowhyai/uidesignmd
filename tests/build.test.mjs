@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { techniques } from '../src/data/techniques.ts';
 import { SITE_URL, navigation, legalNavigation } from '../src/config/site.ts';
 
@@ -12,19 +12,18 @@ const publicRoutes = [
   ...techniques.map(({ id }) => `/guides/${id}/`),
 ];
 const read = (file) => readFileSync(path.join('dist', file), 'utf8');
-const exists = existsSync('dist/sitemap.xml');
 const readRoute = (route) => read(`${route}index.html`);
-const allFiles = exists ? readdirSync('dist', { recursive: true, withFileTypes: true })
-  .filter((entry) => entry.isFile()).map((entry) => path.join(entry.parentPath, entry.name)) : [];
+const allFiles = readdirSync('dist', { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile()).map((entry) => path.join(entry.parentPath, entry.name));
 
-test('Static build covers the 84 MIT references and 156 authentic guides', { skip: !exists }, () => {
+test('Static build covers the 84 MIT references and 156 authentic guides', () => {
   assert.equal(brands.length, 84);
   assert.equal(techniques.length, 156);
   const sitemap = read('sitemap.xml');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
-  assert.deepEqual(urls, publicRoutes.map((route) => SITE_URL + route));
-  assert.equal(new Set(urls).size, 252);
-  assert.equal(allFiles.filter((file) => file.endsWith('.html')).length, 253);
+  assert.deepEqual(urls, [publicRoutes[0], '/api/mcp', ...publicRoutes.slice(1)].map((route) => SITE_URL + route));
+  assert.equal(new Set(urls).size, 256);
+  assert.equal(allFiles.filter((file) => file.endsWith('.html')).length, 256);
 
   for (const route of publicRoutes) {
     const html = readRoute(route);
@@ -37,7 +36,7 @@ test('Static build covers the 84 MIT references and 156 authentic guides', { ski
     }
   }
 });
-test('All published Markdown retains the full source and the MIT notice', { skip: !exists }, () => {
+test('All published Markdown retains the full source and the MIT notice', () => {
   const mit = read('design-md-license.txt');
   for (const { slug, palette, fonts } of brands) {
     const source = readFileSync(`src/data/design-md/${slug}.md`, 'utf8');
@@ -48,10 +47,10 @@ test('All published Markdown retains the full source and the MIT notice', { skip
     assert.ok(fonts.length > 0, slug);
   }
 });
-test('Published text is English, has zero legacy network footprint, and has valid local URLs', { skip: !exists }, () => {
-  const forbidden = /knowhy|pixelartvfx\.com|noaitell\.com|getdesign\.md\/license|\p{Script=Han}/iu;
+test('Published text is English, has zero legacy network footprint, and has valid local URLs', () => {
+  const forbidden = /knowhy|pixelartvfx\.com|noaitell\.com|getdesign\.md|\p{Script=Han}/iu;
   const broken = [];
-  for (const file of allFiles.filter((name) => /\.(html|js|css|md|svg|txt|xml)$/.test(name))) {
+  for (const file of allFiles.filter((name) => /\.(html|js|css|md|svg|txt|xml|json)$/.test(name))) {
     const content = readFileSync(file, 'utf8');
     assert.equal(content.match(forbidden)?.[0], undefined, file);
     if (!file.endsWith('.html')) continue;

@@ -1,5 +1,6 @@
 ---
 import CopyButton from './CopyButton.astro';
+import { registryCommand } from "../lib/mcp-tools";
 
 interface Props {
   id: string;
@@ -41,6 +42,7 @@ const standalone = standaloneScript && [
     {standalone && <pre id={`${id}-standalone`} hidden>{standalone}</pre>}
     <CopyButton id={standalone ? `${id}-standalone` : `${id}-code-0`} label={samples[0].label === 'CSS / Tailwind' ? 'Copy CSS / Tailwind' : 'Copy code'} compact />
     <CopyButton id={`${id}-code-${samples.length - 1}`} label="Copy AI prompt" compact />
+    <CopyButton text={registryCommand(id)} label="Copy shadcn CLI" compact />
   </div>
 </section>
 <style is:global>

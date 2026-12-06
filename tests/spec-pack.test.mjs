@@ -1,5 +1,5 @@
 // 规范包纯逻辑单测：node --test tests（Node ≥ 22.18 原生剥离类型，零依赖）
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { categories, techniques } from "../src/data/techniques.ts";
 import { CATEGORY_GUIDE } from "../src/data/categoryGuide.ts";
@@ -96,7 +96,7 @@ describe("normalizeSpecIds / mergeSpecIds：去重、校验、上限", () => {
 describe("parseSpecShare：分享链接解析", () => {
   it("接受完整 URL、路径 + query、裸 query、裸 ID 列表", () => {
     const expected = ["a", "b"];
-    assert.deepEqual(parseSpecShare("https://design.knowhy.net/?spec=a,b").ids, expected);
+    assert.deepEqual(parseSpecShare("https://uidesignmd.com/?spec=a,b").ids, expected);
     assert.deepEqual(parseSpecShare("/?spec=a,b").ids, expected);
     assert.deepEqual(parseSpecShare("?spec=a,b").ids, expected);
     assert.deepEqual(parseSpecShare("a,b").ids, expected);
@@ -130,10 +130,10 @@ describe("parseSpecShare：分享链接解析", () => {
 
 describe("buildSpecShareUrl：生成可分享 URL 并与解析往返一致", () => {
   it("格式为 /?spec=id1,id2，可附带 format / stack", () => {
-    assert.equal(buildSpecShareUrl(["a", "b"], "https://design.knowhy.net"), "https://design.knowhy.net/?spec=a,b");
+    assert.equal(buildSpecShareUrl(["a", "b"], "https://uidesignmd.com"), "https://uidesignmd.com/?spec=a,b");
     assert.equal(
-      buildSpecShareUrl(["a", "b"], "https://design.knowhy.net/", { format: "claude", stack: "tailwind" }),
-      "https://design.knowhy.net/?spec=a,b&format=claude&stack=tailwind",
+      buildSpecShareUrl(["a", "b"], "https://uidesignmd.com/", { format: "claude", stack: "tailwind" }),
+      "https://uidesignmd.com/?spec=a,b&format=claude&stack=tailwind",
     );
   });
   it("去重、丢弃非法 ID 与非法 format / stack", () => {
@@ -147,7 +147,7 @@ describe("buildSpecShareUrl：生成可分享 URL 并与解析往返一致", () 
   });
   it("往返：parse(build(ids)) 还原同一组 ID 与导出设置", () => {
     const ids = ["toast", "modal", "mega-menu"];
-    const url = buildSpecShareUrl(ids, "https://design.knowhy.net", { format: "cursor", stack: "css" });
+    const url = buildSpecShareUrl(ids, "https://uidesignmd.com", { format: "cursor", stack: "css" });
     const parsed = parseSpecShare(url);
     assert.deepEqual(normalizeSpecIds(parsed.ids, IDS), ids);
     assert.equal(parsed.format, "cursor");
@@ -233,7 +233,7 @@ describe("buildSpecEntry：DO / DON'T 逐字来自技巧数据", () => {
     assert.equal(zh.catName, "反馈提示（Feedback）");
     assert.equal(en.catName, "Feedback");
     assert.equal(zh.url, techniqueUrl("toast"));
-    assert.equal(techniqueUrl("toast"), "https://design.knowhy.net/techniques/toast/");
+    assert.equal(techniqueUrl("toast"), "https://uidesignmd.com/guides/toast/");
   });
   it("显式否定句进入 DON'T：以否定祈使开头的 Prompt 句", () => {
     const e = buildSpecEntry(byId.get("iconstyle"), undefined, "zh");
@@ -330,7 +330,7 @@ describe("generateSpecPack：三种目标格式 × 三种技术栈 × 双语", (
     const doc = generateSpecPack({ ...BASE, ids: pick, format: "design-spec", stack: "tailwind", lang: "zh" });
     it("标题、元信息、0–5 节编号与使用说明齐全", () => {
       assert.ok(doc.startsWith("# Acme Admin · UI 设计规范\n"));
-      assert.ok(doc.includes("KNOWHY Design 规范包 · 5 条技巧 · 4 个分类 · 技术栈：Tailwind CSS · 生成日期 2026-12-02"));
+      assert.ok(doc.includes("UIDesignMD 规范包 · 5 条技巧 · 4 个分类 · 技术栈：Tailwind CSS · 生成日期 2026-12-02"));
       for (const h of ["## 0. 如何使用本文档", "## 1. 全局约束（技术栈：Tailwind CSS）", "## 2. 分类守则", "## 3. 技巧规则", "## 4. 验收清单", "## 5. 来源与复现"]) {
         assert.ok(doc.includes(h), `缺少章节 ${h}`);
       }
@@ -360,7 +360,7 @@ describe("generateSpecPack：三种目标格式 × 三种技术栈 × 双语", (
       assert.ok(onlyToast.includes(`- [ ] 1. 轻提示（#toast）`));
     });
     it("文末附可复现的分享链接与来源说明", () => {
-      assert.ok(doc.includes(`重新打开并微调此规范包：${buildSpecShareUrl(pick, "https://design.knowhy.net", { format: "design-spec", stack: "tailwind" })}`));
+      assert.ok(doc.includes(`重新打开并微调此规范包：${buildSpecShareUrl(pick, "https://uidesignmd.com", { format: "design-spec", stack: "tailwind" })}`));
       assert.ok(doc.includes("技巧库共 156 条，本规范选用其中 5 条"));
       assert.ok(doc.endsWith("\n"));
     });

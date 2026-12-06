@@ -45,6 +45,11 @@ const labs = [
       </div>
     </div>
   </section>
+  <section class="wrap agent-band" aria-label="Tools for design engineering">
+    <a href="/mcp/"><span class="mono">Remote MCP</span><h3>Connect your coding agent</h3><p>Query design tokens, lab code, and guides from your editor.</p><Icon name="arrow" size={16} /></a>
+    <a href="/anti-slop/"><span class="mono">Anti-Slop Lab</span><h3>See what better UI changes</h3><p>Flip eight working specimens and copy the engineering rules.</p><Icon name="arrow" size={16} /></a>
+    <a href="/skills/"><span class="mono">Agent UI Skills</span><h3>Give your agent a playbook</h3><p>Find skills for design review, motion, and component discovery.</p><Icon name="arrow" size={16} /></a>
+  </section>
   <section class="wrap guide-band">
     <div><p class="eyebrow">Pattern reference</p><h2>{techniques.length} UI/UX guides</h2><p>Find the name, try the demo, and copy a brief for your coding assistant.</p></div>
     <a class="button primary" href="/guides/"><Icon name="grid" size={16} /> Search the guides <Icon name="arrow" size={16} /></a>
@@ -55,7 +60,7 @@ const labs = [
   </section>
 </Site>
 <style>
-  .hero { background: radial-gradient(ellipse at 12% 0%, #cbeaffbb, transparent 47%),radial-gradient(ellipse at 40% 2%, #e1d7ffbd, transparent 42%),radial-gradient(ellipse at 72% 4%, #ffdeedab, transparent 42%),radial-gradient(ellipse at 96% 5%, #fff0c9, transparent 39%),var(--canvas-soft); }
+  .hero { background: var(--canvas-soft); }
   .hero-inner { padding-block: clamp(26px, 4vw, 52px) 32px; }
   .hero-copy { display: grid; gap: 12px; margin: 0 auto 24px; justify-items: center; text-align: center; }
   .hero-copy code { font-size: .92em; }
@@ -75,6 +80,13 @@ const labs = [
   .lab-links h3 { margin: 3px 0 5px; }
   .lab-links p { font-size: .86rem; }
   .lab-icon { height: 42px; width: 42px; display: grid; place-items: center; border-radius: var(--radius); background: #333; }
+  .agent-band { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+  .agent-band a { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); }
+  .agent-band a:hover { border-color: var(--line-strong); }
+  .agent-band span,.agent-band h3,.agent-band p { grid-column: 1; }
+  .agent-band span { font-size: .72rem; color: var(--meta); }
+  .agent-band p { font-size: .83rem; }
+  .agent-band a :global(svg) { grid-column: 2; grid-row: 1; }
   .guide-band { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 34px; border-bottom: 1px solid var(--line); }
   .guide-band h2 { margin: 5px 0; }
   .faq-section { padding-top: 36px; }
@@ -82,7 +94,7 @@ const labs = [
   .faq-grid details { background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 12px; }
   .faq-grid summary { cursor: pointer; padding-block: 12px; font-size: .9rem; font-weight: 500; }
   .faq-grid p { font-size: .9rem; padding-bottom: 12px; }
-  @media (max-width: 750px) { .lab-links,.faq-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 750px) { .lab-links,.faq-grid,.agent-band { grid-template-columns: 1fr; } }
   @media (max-width: 520px) {
     .hero-copy { gap: 9px; margin-bottom: 16px; }
     .hero-copy .lede { font-size: .92rem; }

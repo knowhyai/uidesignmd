@@ -1,0 +1,46 @@
+---
+import Site from '../layouts/Site.astro';
+import CopyButton from '../components/CopyButton.astro';
+import SlopSpecimen from '../components/SlopSpecimen.astro';
+import { antiSlopRules, antiSlopRulesText } from '../data/anti-slop';
+import '../styles/anti-slop.css';
+
+const cursorRules = `# Anti-Slop UI Review\n\nReview the existing UI, then implement targeted changes. Preserve working paths, content, and validation. Check mobile, keyboard use, and reduced motion.\n\n${antiSlopRulesText}\n`;
+const skillRules = `---\nname: anti-ai-slop\ndescription: Review UI for visual clichés, weak hierarchy, and poor interaction feedback.\n---\n\n${cursorRules}`;
+---
+<Site title="Anti-AI-Slop Lab" description="Flip eight live UI specimens between AI Slop and Crafted. Copy the before/after engineering rules into your project or coding agent.">
+  <div class="wrap anti-page">
+    <header class="page-head">
+      <p class="crumb">Design engineering lab</p>
+      <h1>Anti-AI-Slop Lab</h1>
+      <p class="lede">Flip eight live specimens to compare hierarchy, spacing, and interaction feel. Take the engineering rules back to your own UI.</p>
+      <div class="actions anti-actions" id="lab-controls">
+        <button class="button primary" id="flip-all" type="button">Flip all 8</button>
+        <CopyButton text={cursorRules} label="Copy full .cursorrules" />
+        <CopyButton text={skillRules} label="Copy full SKILL.md" />
+        <span id="flip-status" class="sr-only" role="status"></span>
+      </div>
+    </header>
+    <div class="anti-grid">
+      {antiSlopRules.map(({ focus, title, summary, diffs }) => (
+        <section id={focus} class="anti-card" data-anti-card data-variant="crafted" aria-labelledby={`title-${focus}`}>
+          <header>
+            <div><h2 id={`title-${focus}`}>{title}</h2><p>{summary}</p></div>
+            <div class="variant-control" role="group" aria-label={`${title} variant`}>
+              <button type="button" data-variant-button="slop" aria-pressed="false">AI Slop</button>
+              <button type="button" data-variant-button="crafted" aria-pressed="true">Crafted</button>
+            </div>
+          </header>
+          <SlopSpecimen focus={focus} />
+          <ul class="diffs" aria-label="Before and after">
+            {diffs.map(({ before, after, why }) => <li><s>{before}</s><span aria-hidden="true">→</span><strong title={why}>{after}</strong></li>)}
+          </ul>
+          <CopyButton label="Copy Anti-Slop prompt" compact text={`Review ${title.toLowerCase()} in my UI. ${summary}\n${diffs.map(({ before, after, why }) => `- Replace ${before} with ${after}. ${why}`).join('\n')}\nVerify the result on mobile and with keyboard and reduced-motion settings.`} />
+        </section>
+      ))}
+    </div>
+  </div>
+</Site>
+<script>
+  import '../client/anti-slop';
+</script>

@@ -43,7 +43,6 @@ const image = new URL('/og.svg', SITE_URL);
     <header class="site-header">
       <div class="wrap header-inner">
         <Wordmark />
-        <a class="nav-link nav-pro mobile-pro" href="/pro/" aria-current={Astro.url.pathname === '/pro/' ? 'page' : undefined}>Pro <Icon name="up" size={13} /></a>
         <nav class="site-navigation" aria-label="Primary">
           {navigation.map(({ label, href }) => (
             <a class:list={['nav-link', href === '/pro/' && 'nav-pro']} href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>

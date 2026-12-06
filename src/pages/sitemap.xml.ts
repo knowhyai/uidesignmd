@@ -5,7 +5,7 @@ import { techniques } from '../data/techniques';
 
 export const GET: APIRoute = () => {
   const paths = [
-    '/', ...navigation.map(({ href }) => href), ...legalNavigation.map(({ href }) => href),
+    '/', '/api/mcp', ...navigation.map(({ href }) => href), ...legalNavigation.map(({ href }) => href),
     ...brands.map(({ slug }) => `/design-md/${slug}/`),
     ...techniques.map(({ id }) => `/guides/${id}/`),
   ];

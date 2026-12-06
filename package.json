@@ -7,10 +7,10 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/build-agent-assets.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --test \"tests/**/*.test.mjs\"",
+    "test": "npm run build && vitest run",
     "test:e2e": "node scripts/verify-uidesignmd.mjs",
     "pack:pro": "node scripts/build-pro-pack.mjs"
   },
@@ -22,8 +22,10 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "parse5": "^8.1.1",
     "playwright": "^1.65.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "vitest": "^5.1.2"
   }
 }

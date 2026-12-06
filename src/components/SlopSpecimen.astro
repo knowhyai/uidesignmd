@@ -1,0 +1,66 @@
+---
+const { focus } = Astro.props;
+const features = [
+  { icon: '⚡', hype: 'Lightning fast', title: 'Token export', proof: 'CSS variables', detail: 'Copy a palette into your theme.' },
+  { icon: '🚀', hype: 'Super scalable', title: 'Pattern library', proof: '20 live demos', detail: 'Try the control before installing.' },
+  { icon: '✨', hype: 'AI-powered', title: 'Agent access', proof: '5 MCP tools', detail: 'Query the source from your editor.' },
+];
+const metrics = [['Sessions', '12,480', '+4.2%'], ['Qualified', '864', '+1.8%'], ['Conversion', '6.92%', '−0.2 pt']];
+---
+<div class:list={['specimen', `specimen-${focus}`]} data-specimen>
+  {focus === 'hero' && <div class="hero-sample">
+    <div><span class="slop-only sparkle">Supercharge ✨</span>
+      <strong class="sample-heading"><span class="crafted-only">Review changes<br />before they ship.</span><span class="slop-only">Unlock your<br />superpowers.</span></strong>
+      <p>See who approved each release and what changed.</p><span class="sample-button sample-primary">View releases</span>
+    </div>
+    <div class="release-preview crafted-only" aria-label="Release preview"><span>Release history</span><div><b>v2.4.0</b><span>Approved</span></div><div><b>v2.3.1</b><span>Shipped</span></div><div><b>v2.3.0</b><span>Shipped</span></div></div>
+  </div>}
+  {focus === 'cards' && <div class="feature-sample">
+    {features.map(({ icon, hype, title, proof, detail }) => (
+      <div><span class="slop-only">{icon}</span><b><span class="slop-only">{hype}</span><span class="crafted-only">{title}</span></b>
+        <span class="sample-meta crafted-only">{proof}</span><p>{detail}</p>
+      </div>
+    ))}
+  </div>}
+  {focus === 'pricing' && <div class="pricing-sample">
+    <div><b>Starter</b><span class="sample-price">$0 <small>/ mo</small></span><p>1 workspace</p><span class="sample-button">Choose Starter</span></div>
+    <div class="featured-plan"><span class="slop-only popular">MOST POPULAR 🔥</span><b>Team</b><span class="sample-price">$24 <small>/ mo</small></span><p>5 shared workspaces</p><span class="sample-button">Choose Team</span></div>
+  </div>}
+  {focus === 'buttons' && <div class="button-sample">
+    <b>Publish this release?</b><p>Everyone on the project can see it.</p>
+    <div class="actions">
+      <button type="button" class="sample-button sample-primary" data-demo-action="Release published.">Publish release</button>
+      <button type="button" class="sample-button" data-demo-action="Kept as a draft.">Keep draft</button>
+    </div>
+    <output class="sample-meta" data-demo-output aria-live="polite">Draft ready</output>
+  </div>}
+  {focus === 'dashboard' && <div class="metric-sample">
+    <p class="sample-meta">Last 7 days</p>
+    <div class="metrics">{metrics.map(([label, value, delta]) => <div><span>{label}</span><strong>{value}</strong><small><i class="slop-only"></i>{delta}</small></div>)}</div>
+  </div>}
+  {focus === 'motion' && <div class="popover-sample">
+    <b>Release settings</b>
+    <div class="popover-anchor">
+      <button type="button" class="sample-button" data-menu-trigger aria-controls="release-options" aria-expanded="false">Options <span aria-hidden="true">⌄</span></button>
+      <div class="demo-menu" id="release-options" inert>
+        <button type="button" data-demo-action="Link copied in this demo.">Copy release link</button>
+        <button type="button" data-demo-action="Release archived in this demo.">Archive release</button>
+      </div>
+    </div>
+    <output class="sample-meta" data-demo-output aria-live="polite">Open Options to see the entrance.</output>
+  </div>}
+  {focus === 'typography' && <div class="type-sample">
+    <span class="sample-meta">Release notes</span>
+    <strong class="sample-heading">A faster review workflow</strong>
+    <p>Group related changes so reviewers can work through a release one step at a time.</p>
+    <span class="sample-meta">Published May 18</span>
+  </div>}
+  {focus === 'forms' && <form class="form-sample" novalidate>
+    <label for="invite-email">Work email</label>
+    <div class="actions">
+      <input id="invite-email" type="email" required value="alex@" aria-invalid="true" aria-describedby="invite-feedback" />
+      <button type="submit" class="sample-button sample-primary">Validate</button>
+    </div>
+    <p id="invite-feedback" role="status" data-invalid><span class="slop-only">Something went wrong!</span><span class="crafted-only">Enter an email with a domain, like alex@example.com.</span></p>
+  </form>}
+</div>

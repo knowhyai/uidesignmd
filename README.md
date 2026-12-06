@@ -19,7 +19,13 @@ npm test
 npm run test:e2e
 ```
 
-The site builds to `dist/` with no runtime server. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory. The verification script starts and stops its own local preview.
+The site builds to `dist/`. Static pages and datasets are served directly by Cloudflare Pages. The only route handled by a Pages Function is `/api/mcp`. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory and `SCREENSHOT_SET=r2` to capture the eight R2 screenshots. The verification script starts and stops its own local preview.
+
+## Agent endpoints and registry
+
+`/mcp/` documents the Streamable HTTP endpoint and includes a Tool Inspector. `npm run preview` serves the same response data from the generated files under `dist/api/`. For a local Pages runtime, run `npx wrangler pages dev dist` after building.
+
+The shadcn registry index is `/r/index.json`. Install an individual example with `npx shadcn@latest add https://uidesignmd.com/r/press.json`. Each example includes the lab's HTML, CSS, and JavaScript in a sandboxed React iframe so the demo keeps its own styles and state.
 
 ## Reference provenance
 

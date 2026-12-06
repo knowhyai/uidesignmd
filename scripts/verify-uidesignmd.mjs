@@ -25,7 +25,14 @@ const screenshots = [
   ['/vfx-controls/', 'vfx-controls'],
   ['/guides/', 'guides'],
   ['/pro/', 'pro'],
+  ['/mcp/', 'mcp'],
+  ['/anti-slop/', 'anti-slop'],
+  ['/skills/', 'skills'],
 ];
+const r2Shots = {
+  desktop: new Set(['home', 'mcp', 'anti-slop', 'skills', 'motion-lab']),
+  mobile: new Set(['home', 'mcp', 'anti-slop']),
+};
 const extraRoutes = [
   '/guides/tabs/', '/about/', '/terms/', '/privacy/', '/refund/', '/contact/',
 ];
@@ -67,9 +74,9 @@ async function setup(page) {
 
 async function take(page, route, name, suffix) {
   await open(page, route);
-  if (!name) return;
+  if (!name || (process.env.SCREENSHOT_SET === 'r2' && !r2Shots[suffix].has(name))) return;
   const filename = path.resolve(screenshotDirectory, `${name}-${suffix}.png`);
-  await page.screenshot({ path: filename, fullPage: ['home', 'pro', 'motion-lab', 'scroll-lab', 'vfx-controls'].includes(name), animations: 'disabled' });
+  await page.screenshot({ path: filename, fullPage: ['home', 'pro', 'motion-lab', 'scroll-lab', 'vfx-controls', 'mcp', 'anti-slop', 'skills'].includes(name), animations: 'disabled' });
   console.log(filename);
 }
 
@@ -200,6 +207,102 @@ async function interactive(page) {
     'mailto:support@uidesignmd.com?subject=UIDesignMD%20Pro%20Pack');
 }
 
+async function testAgentPages(page, canReadClipboard) {
+  await open(page, '/');
+  const navigation = page.getByRole('navigation', { name: 'Primary' });
+  for (const name of ['DESIGN.md', 'Motion', 'Scroll', 'VFX', 'Anti-Slop', 'Guides', 'Skills', 'MCP', 'Pro']) {
+    await navigation.getByRole('link', { name, exact: true }).waitFor();
+  }
+  if (page.viewportSize().width >= 1280) {
+    const rowCount = await navigation.getByRole('link').evaluateAll((links) =>
+      new Set(links.map((link) => Math.round(link.getBoundingClientRect().top))).size
+    );
+    assert.equal(rowCount, 1, 'Desktop navigation occupies one row');
+  }
+
+  await navigation.getByRole('link', { name: 'MCP', exact: true }).click();
+  await page.waitForURL(base + '/mcp/');
+  const install = 'claude mcp add --transport http uidesignmd https://uidesignmd.com/api/mcp';
+  const quickCopy = page.getByRole('button', { name: 'Copy command', exact: true });
+  await quickCopy.click();
+  await waitForText(page.locator('.terminal-foot [data-copy-label]'), 'Copied');
+  if (canReadClipboard) assert.equal(await page.evaluate(() => navigator.clipboard.readText()), install);
+  const setupTab = page.getByRole('tab', { name: 'Cursor', exact: true });
+  await setupTab.click();
+  await expectText(page.locator('#setup-cursor'), '.cursor/mcp.json');
+  await setupTab.press('ArrowRight');
+  await page.locator('#setup-windsurf').waitFor();
+  await page.getByRole('tab', { name: 'VS Code', exact: true }).click();
+  await expectText(page.locator('#setup-vscode'), '"type": "http"');
+  await page.getByRole('tab', { name: 'HTTP / JSON-RPC', exact: true }).click();
+  await expectText(page.locator('#setup-http'), 'curl -sS');
+  await page.locator('#setup-http').getByRole('button', { name: 'Copy setup' }).click();
+  await waitForText(page.locator('#setup-http [data-copy-label]'), 'Copied');
+
+  for (const [tab, expected] of [
+    ['DESIGN.md', 'MIT'],
+    ['Interactions', 'press'],
+    ['UI guides', 'Masonry Layout'],
+    ['Anti-Slop audit', 'Hero section'],
+    ['Design systems', 'Vercel'],
+  ]) {
+    const inspector = page.getByRole('tablist', { name: 'MCP tools' });
+    await inspector.getByRole('tab', { name: tab, exact: true }).click();
+    const panel = page.locator('[data-tool]:visible');
+    await waitForText(panel.locator('[data-response]'), expected);
+    assert.equal(JSON.parse(await panel.locator('[data-request]').textContent()).method, 'tools/call');
+    await panel.getByText('Input schema').click();
+    await expectText(panel.locator('details[open] pre'), 'properties');
+  }
+  await page.locator('#search_design_systems textarea').fill('{"query":"Stripe","limit":1}');
+  await page.getByRole('button', { name: 'Try query', exact: true }).click();
+  await waitForText(page.locator('#search_design_systems [role=status]'), 'Static preview response');
+  await expectText(page.locator('#search_design_systems [data-response]'), 'Stripe');
+
+  await open(page, '/anti-slop/');
+  assert.equal(await page.locator('[data-anti-card][data-variant=crafted]').count(), 8);
+  await page.locator('#hero').getByRole('button', { name: 'AI Slop', exact: true }).click();
+  await page.getByText('Supercharge ✨', { exact: true }).waitFor();
+  await page.locator('#hero').getByRole('button', { name: 'Crafted', exact: true }).click();
+  await page.getByRole('button', { name: 'Flip all 8', exact: true }).click();
+  assert.equal(await page.locator('[data-anti-card][data-variant=slop]').count(), 8);
+  await page.getByRole('button', { name: 'Flip all 8', exact: true }).click();
+  assert.equal(await page.locator('[data-anti-card][data-variant=crafted]').count(), 8);
+  await page.locator('#motion').getByRole('button', { name: 'Options', exact: false }).click();
+  await page.getByRole('button', { name: 'Copy release link', exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('[data-menu-trigger]').getAttribute('aria-expanded'), 'false');
+  await page.locator('#forms input').fill('alex@example.com');
+  await page.locator('#forms').getByRole('button', { name: 'Validate', exact: true }).click();
+  await expectText(page.locator('#invite-feedback .crafted-only'), 'Email address looks good.');
+  const antiCopy = page.locator('#hero').getByRole('button', { name: 'Copy Anti-Slop prompt', exact: true });
+  await antiCopy.click();
+  await waitForText(page.locator('#hero [data-copy-label]'), 'Copied');
+  if (canReadClipboard) assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Review hero section/);
+  const fullCopy = page.getByRole('button', { name: 'Copy full SKILL.md', exact: true });
+  await fullCopy.click();
+  await waitForText(page.locator('#lab-controls .copy-button').last().locator('[data-copy-label]'), 'Copied');
+
+  await open(page, '/skills/');
+  await page.getByRole('button', { name: 'Motion & Polish', exact: true }).click();
+  assert.equal(await page.locator('.skill-card:visible').count(), 2);
+  await page.getByRole('searchbox', { name: 'Search skills' }).fill('better motion');
+  assert.equal(await page.locator('.skill-card:visible').count(), 1);
+  await expectText(page.locator('.skill-card:visible h2'), 'Better Motion');
+  const skillCopy = page.locator('.skill-card:visible').getByRole('button', { name: 'Copy install command', exact: true });
+  await skillCopy.click();
+  await waitForText(page.locator('.skill-card:visible [data-copy-label]'), 'Copied');
+  if (canReadClipboard) assert.match(await page.evaluate(() => navigator.clipboard.readText()), /jakubkrehel\/skills/);
+  await page.getByRole('searchbox', { name: 'Search skills' }).fill('missing skill test');
+  await page.getByText('No skills match.', { exact: false }).waitFor();
+
+  await open(page, '/motion-lab/');
+  const registryCopy = page.locator('#press').getByRole('button', { name: 'Copy shadcn CLI', exact: true });
+  await registryCopy.click();
+  await waitForText(page.locator('#press .lab-quick .copy-button').last().locator('[data-copy-label]'), 'Copied');
+  if (canReadClipboard) assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'npx shadcn@latest add https://uidesignmd.com/r/press.json');
+}
+
 try {
   await mkdir(screenshotDirectory, { recursive: true });
   preview = spawn(process.execPath, ['node_modules/astro/bin/astro.mjs', 'preview', '--host', host, '--port', String(port), '--ignore-lock'], { stdio: 'pipe' });
@@ -219,12 +322,18 @@ try {
   await setup(desktopPage);
   for (const [route, name] of screenshots) await take(desktopPage, route, name, 'desktop');
   await interactive(desktopPage);
+  await testAgentPages(desktopPage, true);
+  await desktopPage.setViewportSize({ width: 1280, height: 900 });
+  await open(desktopPage, '/');
+  const navTop = await desktopPage.getByRole('navigation', { name: 'Primary' }).getByRole('link').evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().top)));
+  assert.equal(new Set(navTop).size, 1, '1280px desktop navigation occupies one row');
   await desktop.close();
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const mobilePage = await mobile.newPage();
   await setup(mobilePage);
-  for (const [route, name] of screenshots) await take(mobilePage, route, ['home', 'pro'].includes(name) ? name : undefined, 'mobile');
+  for (const [route, name] of screenshots) await take(mobilePage, route, ['home', 'pro', 'mcp', 'anti-slop'].includes(name) ? name : undefined, 'mobile');
+  await testAgentPages(mobilePage, false);
   for (const route of extraRoutes) await open(mobilePage, route);
   await open(mobilePage, '/vfx-controls/');
   await mobilePage.getByRole('button', { name: 'Bookmark', exact: true }).tap();

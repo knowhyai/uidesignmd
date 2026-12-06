@@ -131,7 +131,7 @@ export const CATEGORY_GUIDE: Record<string, CategoryGuide> = {
     whenZh: [
       "Web 小游戏、互动营销页、任务成就反馈或需要强打击感的交互场景",
       "将视觉反馈（闪白/震屏/飘字）与时长节奏组合（50–150ms 瞬时响应）效果更爽快",
-      "若你在制作像素风特效或精灵图配色变体，可搭配 KNOWHY 自研的「像素特效换色工具」一键换色",
+      "制作像素特效精灵图时，在游戏背景和周围界面上分别测试配色变体。",
     ],
     whenEn: [
       "Browser games, gamified milestones, HUD meters, and tactile impact feedback",

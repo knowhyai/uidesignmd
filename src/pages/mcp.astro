@@ -1,0 +1,117 @@
+---
+import Site from '../layouts/Site.astro';
+import CopyButton from '../components/CopyButton.astro';
+import AgentTabs from '../components/AgentTabs.astro';
+import Icon from '../components/Icon.astro';
+import { claudeCommand, endpoint, examples, protocolVersion, tools } from '../lib/mcp-tools';
+
+const pretty = (data: unknown) => JSON.stringify(data, null, 2);
+const requestFor = (name: string, args: unknown) => ({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } });
+const initialize = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {
+  protocolVersion, capabilities: {}, clientInfo: { name: 'curl', version: '1.0.0' },
+} });
+const snippets = [
+  { id: 'setup-claude', label: 'Claude Code', file: 'Terminal', code: claudeCommand },
+  { id: 'setup-cursor', label: 'Cursor', file: '.cursor/mcp.json', code: pretty({ mcpServers: { uidesignmd: { url: endpoint } } }) },
+  { id: 'setup-windsurf', label: 'Windsurf', file: '~/.codeium/windsurf/mcp_config.json', code: pretty({ mcpServers: { uidesignmd: { serverUrl: endpoint } } }) },
+  { id: 'setup-vscode', label: 'VS Code', file: '.vscode/mcp.json', code: pretty({ servers: { uidesignmd: { type: 'http', url: endpoint } } }) },
+  { id: 'setup-http', label: 'HTTP / JSON-RPC', file: 'Terminal', code: [
+    `curl -sS ${endpoint}`,
+    `curl -sS ${endpoint} \\\n  -H 'Content-Type: application/json' \\\n  -H 'Accept: application/json, text/event-stream' \\\n  --data '${initialize}'`,
+  ].join('\n\n') },
+];
+const toolTabs = tools.map(({ name, label }) => ({ id: name, label }));
+---
+<Site title="Remote MCP" description="Connect Claude Code, Cursor, Windsurf, or VS Code to 84 design systems, 20 runnable interactions, 156 UI/UX guides, and the Anti-Slop audit.">
+  <div class="wrap mcp-page">
+    <header class="page-head mcp-hero">
+      <div>
+        <p class="crumb">Remote MCP</p>
+        <h1>Blueprints for people.<br />Structured specs for agents.</h1>
+        <p class="lede">Give your coding agent access to design tokens, runnable interactions, UI guides, and an engineering audit through one public endpoint.</p>
+        <div class="actions hero-actions">
+          <a class="button primary" href="#connect">Connect your editor <Icon name="arrow" size={14} /></a>
+          <a class="button" href="#inspector">Inspect the tools</a>
+        </div>
+      </div>
+      <div class="terminal" aria-label="Quick setup in Claude Code">
+        <div class="terminal-head"><span>Claude Code</span><span>Streamable HTTP</span></div>
+        <code>{claudeCommand}</code>
+        <div class="terminal-foot"><CopyButton text={claudeCommand} label="Copy command" /><span>No API key required</span></div>
+      </div>
+    </header>
+    <section id="connect" class="mcp-section" aria-labelledby="connect-heading">
+      <div class="section-title"><div><h2 id="connect-heading">Connect your editor</h2><p>Run the command or add the configuration to your editor’s MCP settings.</p></div></div>
+      <div class="mcp-panel">
+        <AgentTabs id="setup-tabs" label="MCP client setup" tabs={snippets} />
+        {snippets.map(({ id, file, code }, index) => (
+          <div class="tab-body" id={id} role="tabpanel" aria-labelledby={`${id}-tab`} hidden={index !== 0} tabindex="0">
+            <div class="code-head"><span class="mono">{file}</span><CopyButton text={code} label="Copy setup" compact /></div>
+            <pre tabindex="0"><code>{code}</code></pre>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section id="inspector" class="mcp-section" aria-labelledby="inspector-heading">
+      <div class="section-title"><div><h2 id="inspector-heading">Tool Inspector</h2><p>Edit the arguments and see the JSON-RPC response.</p></div></div>
+      <div class="mcp-panel">
+        <AgentTabs id="tool-tabs" label="MCP tools" tabs={toolTabs} />
+        {tools.map(({ name, description, inputSchema }, index) => (
+          <div class="tab-body" id={name} role="tabpanel" aria-labelledby={`${name}-tab`} hidden={index !== 0} data-tool={name}>
+            <h3><code>{name}</code></h3>
+            <p>{description}</p>
+            <details class="schema"><summary>Input schema</summary><pre tabindex="0"><code>{pretty(inputSchema)}</code></pre></details>
+            <form class="try-tool">
+              <label for={`${name}-args`}>Arguments (JSON)</label>
+              <div class="try-row">
+                <textarea id={`${name}-args`} rows="4" spellcheck="false">{pretty(examples[name])}</textarea>
+                <button class="button primary" type="submit">Try query</button>
+              </div>
+            </form>
+            <div class="inspect-grid">
+              <div><p class="code-label">Request</p><pre tabindex="0"><code data-request>{pretty(requestFor(name, examples[name]))}</code></pre></div>
+              <div>
+                <p class="code-label" role="status">Sample response</p>
+                <pre tabindex="0"><code data-response>Loading sample…</code></pre>
+                <details class="schema"><summary>Raw JSON-RPC response</summary><pre tabindex="0"><code data-raw-response></code></pre></details>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+    <aside class="pro-bridge"><div><h2>Working offline?</h2><p>Explore the Pro pack for precompiled references and patterns.</p></div><a class="button" href="/pro/">View Pro pack <Icon name="arrow" size={14} /></a></aside>
+  </div>
+</Site>
+<style>
+  .mcp-hero { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); align-items: center; gap: clamp(20px,4vw,64px); padding-bottom: clamp(28px,5vw,68px); }
+  .mcp-hero h1 { margin: 12px 0 16px; line-height: 1.09; }
+  .hero-actions { margin-top: 22px; }
+  .terminal { min-width: 0; background: var(--ink); color: var(--canvas); border-radius: var(--radius-lg); border: 1px solid var(--ink); }
+  .terminal-head,.terminal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; font: 400 .74rem/1.5 var(--mono); color: #ccc; }
+  .terminal-head { border-bottom: 1px solid #414141; }
+  .terminal-foot { border-top: 1px solid #414141; }
+  .terminal code { display: block; padding: 20px 16px; color: #fff; line-height: 1.65; font-size: .85rem; overflow-wrap: anywhere; }
+  .mcp-section { padding-top: 24px; margin-bottom: 20px; border-top: 1px solid var(--line); }
+  .mcp-panel { min-width: 0; background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .tab-body { min-width: 0; display: grid; gap: 8px; padding: clamp(12px,2.4vw,22px); }
+  .tab-body h3 { overflow-wrap: anywhere; }
+  .code-head,.pro-bridge { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  #connect pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .code-head,.code-label { font-size: .8rem; color: var(--meta); }
+  .schema { font-size: .84rem; }
+  .schema summary { width: fit-content; cursor: pointer; padding-block: 8px; }
+  .try-tool label { display: block; font-weight: 500; font-size: .82rem; margin-bottom: 4px; }
+  .try-row { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+  textarea { width: min(440px,100%); min-height: 72px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); font: 400 .82rem/1.55 var(--mono); resize: vertical; }
+  .inspect-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 12px; }
+  .inspect-grid .code-label { margin-block: 4px; font-weight: 500; }
+  .inspect-grid pre { height: 290px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pro-bridge { margin-top: 30px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .pro-bridge h2 { font-size: 1.25rem; margin-bottom: 4px; }
+  @media (max-width: 840px) { .mcp-hero { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .inspect-grid { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import '../client/mcp-inspector';
+</script>

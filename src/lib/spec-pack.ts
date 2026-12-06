@@ -9,6 +9,7 @@
  *   DON'T  = 原始描述或 Prompt 中带显式否定 / 限制语气的原句——原文没有就不列。
  */
 import type { Category, Technique } from "../data/techniques.ts";
+import { SITE_URL } from "../config/site.ts";
 import { CATEGORY_GUIDE } from "../data/categoryGuide.ts";
 
 export type SpecFormat = "design-spec" | "claude" | "cursor";
@@ -17,10 +18,10 @@ export type SpecLang = "zh" | "en";
 
 /** 规范包最多收录的技巧条数（上限保护） */
 export const SPEC_BASKET_LIMIT = 20;
-export const SITE_URL = "https://design.knowhy.net";
+export { SITE_URL };
 /** localStorage 键：技巧 ID 列表 / 导出偏好 */
-export const SPEC_STORAGE_KEY = "knowhy-spec";
-export const SPEC_PREFS_KEY = "knowhy-spec-prefs";
+export const SPEC_STORAGE_KEY = "uidesignmd-spec";
+export const SPEC_PREFS_KEY = "uidesignmd-spec-prefs";
 
 const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ORIGIN_RE = /^https?:\/\/[a-z0-9.-]+(?::\d+)?$/i;
@@ -299,7 +300,7 @@ export function specFileName(format: SpecFormat): string {
 }
 
 export function techniqueUrl(id: string): string {
-  return `${SITE_URL}/techniques/${id}/`;
+  return `${SITE_URL}/guides/${id}/`;
 }
 
 // ---------------------------------------------------------------------------
@@ -505,7 +506,7 @@ const LABELS: Record<SpecLang, Labels> = {
     title: (p) => `${p} · UI 设计规范`,
     meta: (n, k, stack, date) =>
       [
-        "KNOWHY Design 规范包",
+        "UIDesignMD 规范包",
         `${n} 条技巧`,
         `${k} 个分类`,
         `技术栈：${stack}`,
@@ -519,7 +520,7 @@ const LABELS: Record<SpecLang, Labels> = {
     howTo: [
       "实现或修改任何界面之前先通读第 1–3 节；第 3 节的每条技巧都是必须满足的设计约束。",
       "第 4 节是交付前逐项自检的验收清单，全部确认后才算完成。",
-      "所有规则均逐字来自 KNOWHY Design 技巧库的原始 Prompt 与描述（`#id` 为技巧编号，可在对应详情页查看实时演示），没有改写、评分或模板套话。",
+      "所有规则均逐字来自 UIDesignMD 技巧库的原始 Prompt 与描述（`#id` 为技巧编号，可在对应详情页查看实时演示），没有改写、评分或模板套话。",
       "DON'T 仅在技巧原始数据含显式否定 / 限制时列出；未列出 DON'T 的技巧适用其所属分类守则（第 2 节）。",
     ],
     globalTitle: (stack) => `全局约束（技术栈：${stack}）`,
@@ -547,7 +548,7 @@ const LABELS: Record<SpecLang, Labels> = {
     ref: "详情与实时演示",
     done: (n, name, id) => `${n}. ${name}（#${id}）已按第 3 节对应条目实现并自测通过`,
     reopen: (url) => `重新打开并微调此规范包：${url}`,
-    credit: (total, used) => `KNOWHY Design（design.knowhy.net）· 技巧库共 ${total} 条，本规范选用其中 ${used} 条。`,
+    credit: (total, used) => `UIDesignMD（uidesignmd.com）· 技巧库共 ${total} 条，本规范选用其中 ${used} 条。`,
     empty: "尚未选择任何技巧：请先在技巧卡片或详情页点「加入规范」。",
     must: "必须",
     never: "禁止",
@@ -560,7 +561,7 @@ const LABELS: Record<SpecLang, Labels> = {
     title: (p) => `${p} · UI Design Spec`,
     meta: (n, k, stack, date) =>
       [
-        "KNOWHY Design spec pack",
+        "UIDesignMD spec pack",
         `${n} techniques`,
         `${k} categories`,
         `Stack: ${stack}`,
@@ -574,7 +575,7 @@ const LABELS: Record<SpecLang, Labels> = {
     howTo: [
       "Read sections 1–3 before implementing or changing any UI; every technique in section 3 is a binding design constraint.",
       "Section 4 is the acceptance checklist to verify before delivery; nothing is done until every item is confirmed.",
-      "Every rule is quoted verbatim from the original prompts and descriptions in the KNOWHY Design technique library (`#id` is the technique slug; each links to a live demo). Nothing is paraphrased, scored, or boilerplate.",
+      "Every rule is quoted verbatim from the original prompts and descriptions in the UIDesignMD technique library (`#id` is the technique slug; each links to a live demo). Nothing is paraphrased, scored, or boilerplate.",
       "DON'T lines appear only where the source data states an explicit prohibition or limit; techniques without one follow their category guardrails (section 2).",
     ],
     globalTitle: (stack) => `Global constraints (stack: ${stack})`,
@@ -603,7 +604,7 @@ const LABELS: Record<SpecLang, Labels> = {
     ref: "Detail & live demo",
     done: (n, name, id) => `${n}. ${name} (#${id}) implemented per its entry in section 3 and self-tested`,
     reopen: (url) => `Reopen and tweak this spec pack: ${url}`,
-    credit: (total, used) => `KNOWHY Design (design.knowhy.net) · ${total} techniques in the library; this pack uses ${used} of them.`,
+    credit: (total, used) => `UIDesignMD (uidesignmd.com) · ${total} techniques in the library; this pack uses ${used} of them.`,
     empty: "No techniques selected yet: click “Add to Spec” on any card or detail page first.",
     must: "MUST",
     never: "NEVER",
