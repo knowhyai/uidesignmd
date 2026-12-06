@@ -6,6 +6,7 @@ import { parse, serialize, serializeOuter } from 'parse5';
 import { categories, techniques } from '../src/data/techniques.ts';
 import { antiSlopRules } from '../src/data/anti-slop.ts';
 import { registryCommand, registryUrl, labPaths } from '../src/lib/mcp-tools.ts';
+import { themeArtifacts, themePrompt } from '../src/lib/theme-export.ts';
 import { SITE_URL } from '../src/config/site.ts';
 
 const brandCategoriesZh = {
@@ -92,7 +93,7 @@ if (labs.length !== labTotal || new Set(labs.map(({ id }) => id)).size !== labTo
     Object.entries(labCounts).some(([lab, count]) => labs.filter((item) => item.lab === lab).length !== count)) {
   throw new Error(`Expected ${labTotal} unique lab patterns split across Motion, Scroll and VFX`);
 }
-const systems = await Promise.all(brands.map(async ({ slug, name, category, description, palette, fonts, colors, radius, prompt }) => {
+const systems = await Promise.all(brands.map(async ({ slug, name, category, description, palette, fonts, colors, radius, prompt, canvas, ink, primary, accent }) => {
   const markdown = await source(`src/data/design-md/${slug}.md`);
   const sections = [...markdown.matchAll(/^#{2,4} (.+)\n([\s\S]*?)(?=^#{2,4} |$(?![\s\S]))/gm)];
   const rules = sections.filter(([, heading]) => /^(do|don.t|rules|guidelines|key characteristics)\b/i.test(heading));
@@ -101,7 +102,7 @@ const systems = await Promise.all(brands.map(async ({ slug, name, category, desc
   const keyGuidelines = [...new Set(bullets)].slice(0, 5)
     .map((line) => line.length > 140 ? line.slice(0, 139).replace(/\s+\S*$/, '') + '…' : line);
   return { slug, name, titleZh: name, category, categoryZh: brandCategoriesZh[category] ?? category,
-    summary: description, summaryZh: brandZH[slug.replaceAll('.', '_')], swatches: palette, fonts, colors, radius, keyGuidelines, prompt,
+    summary: description, summaryZh: brandZH[slug.replaceAll('.', '_')], swatches: palette, fonts, colors, radius, keyGuidelines, prompt, canvas, ink, primary, accent,
     url: `${SITE_URL}/design-md/${slug}/` };
 }));
 const guides = techniques.map(({ id, nameEn, name, cat, descEn, desc, prompt }) => {
@@ -119,5 +120,15 @@ await Promise.all([
   json('api/anti-slop.json', antiSlopRules),
   json('r/index.json', { $schema: registrySchema, name: 'uidesignmd', homepage: SITE_URL, items }),
   ...items.map((item) => json(`r/${item.name}.json`, { $schema: registryItemSchema, ...item })),
-  ...brands.map(async ({ slug }) => writeFile(`dist/api/design-md/${slug}.md`, await source(`dist/design-md/${slug}/DESIGN.md`))),
+  ...brands.map(async (brand) => {
+    const root = `dist/design-md/${brand.slug}`;
+    const { formats, referenceMode } = themeArtifacts(brand);
+    await Promise.all([
+      writeFile(`dist/api/design-md/${brand.slug}.md`, await source(`${root}/DESIGN.md`)),
+      writeFile(`${root}/globals.css`, formats['tailwind-v4']),
+      writeFile(`${root}/shadcn.css`, formats.shadcn),
+      writeFile(`${root}/prompt.txt`, themePrompt(brand, referenceMode)),
+      writeFile(`dist/zh/design-md/${brand.slug}/prompt.txt`, themePrompt(brand, referenceMode, 'zh')),
+    ]);
+  }),
 ]);

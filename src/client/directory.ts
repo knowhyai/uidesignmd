@@ -46,5 +46,5 @@ for (const directory of document.querySelectorAll<HTMLElement>('[data-directory]
     update();
     cards[initialLimit]?.querySelector('a')?.focus();
   });
-  update();
+  if (search.value || category) update();
 }

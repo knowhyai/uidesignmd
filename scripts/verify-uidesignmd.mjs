@@ -99,6 +99,7 @@ async function interactive(page) {
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /MIT License/);
 
   await open(page, '/design-md/figma/');
+  await page.locator('#brand-palette-tab').click();
   const hex = page.locator('.spec-swatches button').first();
   const hexValue = await hex.getAttribute('data-copy');
   await hex.click();
@@ -110,8 +111,12 @@ async function interactive(page) {
   ]).then(([event]) => event);
   assert.equal(download.suggestedFilename(), 'DESIGN.md');
   assert.ok(readFileSync(await download.path(), 'utf8').includes('Copyright (c) 2026 VoltAgent'));
-  await page.getByRole('button', { name: 'Sample action' }).click();
-  assert.equal(await page.locator('[data-sample-action]').getAttribute('aria-pressed'), 'true');
+  await page.locator('#live-preview-tab').click();
+  await page.locator('[data-workspace-cta]').click();
+  assert.equal(await page.locator('#orbit-email').evaluate((input) => input === document.activeElement), true);
+  await page.locator('#orbit-email').fill('alex@example.com');
+  await page.locator('#orbit-invite button[type=submit]').click();
+  await waitForText(page.locator('[data-workspace-toast-text]'), 'Demo invite created.');
 
   await open(page, '/guides/');
   await page.getByRole('button', { name: 'Navigation (10)', exact: true }).click();

@@ -1,0 +1,22 @@
+---
+import Site from '../layouts/Site.astro';
+import ThemePreview from '../components/ThemePreview.astro';
+
+const description = 'Restyle one interactive workspace with 84 MIT design systems. Download DESIGN.md, Tailwind v4 and shadcn/ui tokens, or an AI implementation prompt.';
+---
+<Site title="Theme Studio" description={description}>
+  <div class="wrap theme-studio">
+    <header class="page-head">
+      <p class="crumb"><a href="/design-md/">DESIGN.md Library</a></p>
+      <h1>Theme Studio</h1>
+      <p class="lede">Try 84 design systems on the same workspace and export the theme you choose.</p>
+    </header>
+    <ThemePreview variant="studio" />
+    <p class="theme-note">Original uses the reference canvas. Alternate appearances use adapted surfaces. Type previews use your installed fonts or fallbacks.</p>
+  </div>
+</Site>
+<style>
+  .theme-studio .page-head { padding-block: clamp(24px, 3vw, 36px) 20px; }
+  .theme-studio .lede { max-width: 65ch; }
+  .theme-note { font-size: .8rem; color: var(--meta); margin-block: 12px 0; }
+</style>

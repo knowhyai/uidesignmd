@@ -7,7 +7,8 @@
 - [Scroll Lab](https://uidesignmd.com/scroll-lab/): Eight interactive scrollytelling patterns.
 - [VFX Controls](https://uidesignmd.com/vfx-controls/): Six tactile animation demos.
 - [UI/UX Guides](https://uidesignmd.com/guides/): 156 pattern references, demos, and coding prompts.
-- [Remote MCP](https://uidesignmd.com/mcp/): Set up a Streamable HTTP client and try the seven read-only tools.
+- [Theme Studio](https://uidesignmd.com/theme-studio/): Compare 84 systems on a sample workspace and export CSS tokens.
+- [Remote MCP](https://uidesignmd.com/mcp/): Set up a Streamable HTTP client and try the eight read-only tools.
 - [MCP API discovery](https://uidesignmd.com/api/mcp): JSON discovery and JSON-RPC 2.0 endpoint.
 - [Anti-Slop Lab](https://uidesignmd.com/anti-slop/): Eight interactive before-and-after specimens with audit rules.
 - [Agent UI Skills](https://uidesignmd.com/skills/): Curated skills, install commands, and source repositories.

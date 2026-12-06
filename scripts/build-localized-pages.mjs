@@ -13,7 +13,6 @@ const brands = readJson('src/data/design-md/index.json');
 const extract = process.argv.includes('--extract');
 const source = {};
 const runtimeMessages = [
-  'Action selected',
   'Remove',
   'Saved ✓',
   'Submission failed. Try again.',
@@ -40,13 +39,13 @@ const runtimeMessages = [
   'Copy failed',
   'Copy failed. Select the text or use the download link.',
   'Crafted',
+  'Demo invite created.',
   'Email address looks good.',
   'Enter an email with a domain, like alex@example.com.',
   'Live MCP response',
   'Loading sample…',
   'Query failed. Try again.',
   'Running query…',
-  'Sample action',
   'Sample response · Site data',
   'Something went wrong!',
   'Static preview response',
@@ -204,7 +203,6 @@ function visit(node, english) {
     }
   }
   if (excludedTags.has(tag) || attr(node, 'data-preserve-english') !== undefined) return;
-  if (hasClass(node, 'sample-note') && brands.some(({ slug, fonts }) => fonts.length && english === `/design-md/${slug}/`)) return;
   const passageIndex = attr(node, 'data-passage-word');
   if (passageIndex !== undefined) {
     const words = ['好', '的', '界', '面', '让', '下', '一', '步', '一目', '了然。'];
@@ -214,7 +212,10 @@ function visit(node, english) {
   if (node.nodeName === '#text') node.value = translate(node.value);
   for (const item of node.attrs ?? []) {
     if (tag === 'html' && item.name === 'lang') item.value = 'zh-CN';
-    if (item.name === 'href' && tag === 'a') item.value = localHref(item.value);
+    if (item.name === 'href' && tag === 'a') {
+      item.value = attr(node, 'data-theme-file') === 'prompt.txt' ? '/zh' + item.value : localHref(item.value);
+    }
+    if (item.name === 'data-copy-url' && attr(node, 'data-theme-copy') !== undefined) item.value = '/zh' + item.value;
     if (item.name === 'href' && attr(node, 'rel') === 'canonical') item.value = SITE_URL + '/zh' + english;
     if (item.name === 'data-lab-search-text') {
       const header = node.childNodes.find(({ tagName }) => tagName === 'header');

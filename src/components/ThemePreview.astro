@@ -1,0 +1,161 @@
+---
+import Icon from './Icon.astro';
+import ThemeWorkspace from './ThemeWorkspace.astro';
+import { brands, type Brand } from '../data/brands';
+import { themePresets, themeTokens } from '../lib/theme-export';
+
+interface Props {
+  brand?: Brand;
+  variant: 'studio' | 'home' | 'detail';
+}
+
+const { variant } = Astro.props;
+const presets = themePresets.map((slug) => brands.find((brand) => brand.slug === slug)!);
+const initial = Astro.props.brand ?? presets[variant === 'studio' ? 1 : 0];
+const choices = variant === 'studio' ? brands : variant === 'home' ? presets : [initial];
+const previews = Object.fromEntries(choices.map((brand) => {
+  const { mode, light, dark } = themeTokens(brand);
+  const keys = [
+    'background', 'foreground', 'primary', 'primary-foreground', 'card', 'card-foreground',
+    'background-muted-foreground', 'card-muted-foreground', 'border', 'input', 'ring', 'radius',
+    'font-body', 'font-heading', 'font-code', 'accent', 'accent-foreground', 'chart-1', 'chart-2',
+  ] as const;
+  const pick = (palette: typeof light) => Object.fromEntries(keys.map((key) => [key, palette[key]]));
+  return [brand.slug, { mode, light: pick(light), dark: pick(dark) }];
+}));
+const colorRows = [
+  { key: 'background', label: 'Canvas' }, { key: 'card', label: 'Card surface' },
+  { key: 'foreground', label: 'Text' }, { key: 'primary', label: 'Primary color' },
+] as const;
+const palette = previews[initial.slug][previews[initial.slug].mode];
+const exports = [
+  { label: 'DESIGN.md', file: 'DESIGN.md', download: 'DESIGN.md' },
+  { label: 'Tailwind v4', file: 'globals.css', download: 'globals.css' },
+  { label: 'shadcn/ui', file: 'shadcn.css', download: 'shadcn.css' },
+  { label: 'AI implementation prompt', file: 'prompt.txt', download: 'prompt.txt' },
+];
+---
+<div class:list={['theme-preview', `theme-preview-${variant}`]} data-theme-preview={variant}>
+  <script is:inline type="application/json" data-theme-data set:html={JSON.stringify(previews).replaceAll('<', '\\u003c')} />
+  <div class="theme-toolbar">
+    {variant === 'home' && <h2>Try Live Theme Switcher</h2>}
+    {variant === 'studio' && <label class="theme-select"><span>Design system</span>
+      <select data-theme-select>{choices.map((brand) => <option value={brand.slug} selected={brand.slug === initial.slug}>{brand.name}</option>)}</select>
+    </label>}
+    {variant !== 'detail' && <div class="theme-presets" role="group" aria-label="Theme presets">
+      {presets.map((brand) => <button type="button" data-theme-preset={brand.slug} aria-pressed={String(brand.slug === initial.slug)}>{brand.name}</button>)}
+    </div>}
+    {variant === 'home' ? <a class="text-link theme-studio-link" href="/theme-studio/">Open Theme Studio <Icon name="arrow" size={16} /></a>
+      : <label class="theme-select theme-appearance"><span>Preview appearance</span>
+        <select data-theme-appearance>
+          <option value="reference">Brand original</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>}
+    {variant === 'detail' && <a class="text-link theme-studio-link" href="/theme-studio/">Open Theme Studio <Icon name="arrow" size={16} /></a>}
+  </div>
+  <div class="theme-stage">
+    <ThemeWorkspace brand={initial} compact={variant === 'home'} embedded={variant === 'detail'} />
+    {variant !== 'home' && <aside class="theme-tools" aria-label="Theme tokens and exports">
+      <section class="theme-token-panel">
+        <h3>Preview tokens</h3>
+        <dl>
+          {colorRows.map(({ key, label }) => <div><dt><span class="theme-swatch" data-token-swatch={key} style={`background: ${palette[key]}`}></span>{label}</dt><dd data-token-value={key}>{palette[key]}</dd></div>)}
+        </dl>
+      </section>
+      <section class="theme-export-panel">
+        <h3>Export theme</h3>
+        <ul>
+          {exports.map(({ label, file, download }) => <li>
+            <a href={`/design-md/${initial.slug}/${file}`} download={download} data-theme-file={file}><Icon name="file" size={16} />{label}<Icon name="download" size={16} /></a>
+          </li>)}
+        </ul>
+        <button class="theme-copy-prompt" type="button" data-copy-url={`/design-md/${initial.slug}/prompt.txt`} data-theme-copy><Icon name="copy" size={15} /><span data-copy-label>Copy AI prompt</span></button>
+      </section>
+      {variant === 'studio' && <a class="text-link theme-reference" href={`/design-md/${initial.slug}/`} data-theme-reference>Read full specification <Icon name="arrow" size={15} /></a>}
+    </aside>}
+  </div>
+</div>
+<script>
+  import '../client/theme-preview';
+</script>
+<style>
+  .theme-preview { min-width: 0; }
+  .theme-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 10px 0 12px;
+  }
+  .theme-toolbar h2 { font-size: 1.05rem; letter-spacing: -.02em; }
+  .theme-preview-studio .theme-toolbar { padding-top: 0; }
+  .theme-preview-home { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--canvas); padding: 5px clamp(10px, 2vw, 15px) clamp(10px, 2vw, 15px); margin-bottom: 15px; }
+  .theme-select { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; min-width: 0; color: var(--meta); font-size: .78rem; font-weight: 550; }
+  .theme-select select { min-height: 44px; min-width: 0; max-width: 100%; padding: 6px 23px 6px 9px; color: var(--ink); background: var(--canvas); border: 1px solid var(--line-strong); border-radius: var(--radius); font: 600 .87rem var(--font); cursor: pointer; }
+  .theme-appearance { margin-inline-start: auto; }
+  .theme-presets { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .theme-presets button {
+    min-height: 38px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--meta);
+    padding: 4px 10px;
+    font-size: .8rem;
+    font-weight: 600;
+    transition: transform 140ms cubic-bezier(.23, 1, .32, 1);
+  }
+  .theme-presets button[aria-pressed="true"] { border-color: var(--line-strong); color: var(--ink); background: var(--canvas-soft); }
+  .theme-presets button:active, .theme-copy-prompt:active { transform: scale(.97); }
+  .theme-studio-link { margin-inline-start: auto; min-height: 36px; font-size: .83rem; }
+  .theme-preview-detail .theme-appearance { margin-inline-start: 0; }
+  .theme-stage { display: grid; grid-template-columns: minmax(0,1fr) minmax(210px, 244px); gap: 12px; align-items: start; }
+  .theme-preview-home .theme-stage { display: block; }
+  .theme-tools { display: grid; gap: 11px; min-width: 0; }
+  .theme-token-panel, .theme-export-panel {
+    min-width: 0;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 13px;
+  }
+  .theme-tools h3 { font-size: .86rem; margin-bottom: 9px; }
+  .theme-token-panel dl { margin: 0; }
+  .theme-token-panel dl div { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-block: 6px; }
+  .theme-token-panel dt { font-size: .8rem; display: flex; align-items: center; gap: 7px; }
+  .theme-token-panel dd { margin: 0; font: 400 .73rem var(--mono); color: var(--meta); }
+  .theme-swatch { border: 1px solid var(--line-strong); border-radius: 4px; width: 16px; height: 16px; }
+  .theme-tools ul { list-style: none; padding: 0; margin: 0; }
+  .theme-tools li + li { border-top: 1px solid var(--line); }
+  .theme-tools li a { display: grid; grid-template-columns: 16px minmax(0,1fr) 16px; align-items: center; gap: 7px; min-height: 42px; font-size: .79rem; }
+  .theme-reference { justify-self: start; font-size: .82rem; min-height: 38px; padding-inline: 4px; }
+  .theme-copy-prompt { display: inline-flex; align-items: center; gap: 6px; background: var(--canvas-soft); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); padding: 6px 8px; margin-top: 7px; min-height: 40px; font-size: .77rem; }
+  @media (hover: hover) {
+    .theme-presets button:hover { color: var(--ink); background: var(--canvas-soft); }
+    .theme-tools li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  }
+  @media (max-width: 900px) { .theme-preview-studio .theme-presets { order: 1; flex-basis: 100%; } }
+  @media (max-width: 760px) {
+    .theme-stage { grid-template-columns: 1fr; }
+    .theme-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .theme-toolbar { gap: 4px 9px; }
+    .theme-presets button { min-height: 44px; padding-inline: 8px; }
+    .theme-preview-home .theme-presets { order: 1; flex-basis: 100%; }
+    .theme-tools li a, .theme-copy-prompt, .theme-reference, .theme-studio-link { min-height: 44px; }
+  }
+  @media (max-width: 460px) {
+    .theme-toolbar h2 { font-size: .91rem; }
+    .theme-select { display: grid; }
+    .theme-presets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .theme-presets button { padding-inline: 2px; font-size: .75rem; }
+    .theme-studio-link { font-size: .76rem; }
+    .theme-tools { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 360px) { .theme-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) {
+    .theme-presets button, .theme-copy-prompt { transition: none; }
+    .theme-presets button:active, .theme-copy-prompt:active { transform: none; }
+  }
+</style>

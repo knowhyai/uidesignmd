@@ -1,3 +1,4 @@
+import { exportTheme, themeFormats, type ThemeFormat } from './theme-export.ts';
 import { SITE_URL } from '../config/site.ts';
 
 export const endpoint = `${SITE_URL}/api/mcp`;
@@ -36,6 +37,7 @@ export const tools = [
   { name: 'audit_anti_ai_slop', label: 'Anti-Slop audit', description: 'Retrieve concrete UI audit rules and before/after engineering diffs.', inputSchema: schema({ focus: { type: 'string', enum: focusAreas } }) },
   { name: 'search_icons', label: 'SVG icons', description: 'Find licensed inline SVG icons by name in six self-hosted collections.', inputSchema: schema({ query: identifier, set: { type: 'string', enum: iconSets }, limit: resultLimit(20) }, ['query']) },
   { name: 'compose_ui_blueprint', label: 'UI blueprint', description: 'Compose a concise UI build brief with design tokens, interaction code, guide rules, and audit checks.', inputSchema: schema({ designSystem: identifier, goal: { type: 'string', minLength: 1, maxLength: 400 }, interactions: keywords, guides: keywords, stack: { type: 'string', enum: ['vanilla', 'tailwind', 'react-tailwind'] } }, ['goal']) },
+  { name: 'export_theme_tokens', label: 'Theme tokens', description: 'Export contrast-safe Tailwind v4, shadcn/ui, or CSS variables for a design system.', inputSchema: schema({ slug: identifier, format: { type: 'string', enum: themeFormats } }, ['slug']) },
 ] as const;
 
 type ToolName = (typeof tools)[number]['name'];
@@ -54,12 +56,14 @@ export const examples: Record<ToolName, Record<string, string | number>> = {
   search_ui_guides: { query: 'masonry', limit: 1 },
   audit_anti_ai_slop: { focus: 'hero' },
   search_icons: { query: 'arrow', set: 'lucide', limit: 3 },
+  export_theme_tokens: { slug: 'linear', format: 'tailwind-v4' },
   compose_ui_blueprint: { goal: 'Dark developer SaaS landing page with bento grid and border beam', designSystem: 'linear' },
 };
 
 type AssetReader = (pathname: string) => Promise<Response>;
 type System = {
   name: string; slug: string; category: string; swatches: string[]; fonts: string[];
+  canvas: string; ink: string; primary: string; accent: string;
   summary: string; titleZh: string; summaryZh: string; categoryZh: string; keyGuidelines: string[]; colors: Record<string, string>; radius: string; prompt: string; url: string;
 };
 type Guide = {
@@ -299,6 +303,10 @@ async function queryTool(name: ToolName, args: ReturnType<typeof validateArgumen
       return { ...details, summary: compactText(details.summary, 590), prompt: compactText(details.prompt, 450),
         tokens: { ...details.tokens, colors: Object.fromEntries(Object.entries(details.tokens.colors).slice(0, 14)) },
         keyGuidelines: system.keyGuidelines, fullMarkdownHint: "Pass mode='full' for the complete DESIGN.md document." };
+    }
+    case 'export_theme_tokens': {
+      const system = resolveSystem(await dataset<System>(read, 'design-systems.json'), args.slug as string);
+      return exportTheme(system, args.format as ThemeFormat | undefined);
     }
     case 'get_interaction_snippet': {
       const labs = await dataset<Lab>(read, 'labs.json');

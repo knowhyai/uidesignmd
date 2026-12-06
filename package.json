@@ -13,7 +13,8 @@
     "test": "npm run build && vitest run",
     "test:e2e": "node scripts/verify-uidesignmd.mjs",
     "test:e2e:r4b": "node scripts/verify-r4b.mjs",
-    "pack:pro": "node scripts/build-pro-pack.mjs"
+    "pack:pro": "node scripts/build-pro-pack.mjs",
+    "test:e2e:r5": "node scripts/verify-r5.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

@@ -8,7 +8,7 @@ import { SITE_URL, navigation, legalNavigation } from '../src/config/site.ts';
 
 const brands = JSON.parse(readFileSync(new URL('../src/data/design-md/index.json', import.meta.url), 'utf8'));
 const publicRoutes = [
-  '/', ...navigation.map(({ href }) => href), ...legalNavigation.map(({ href }) => href),
+  '/', '/theme-studio/', ...navigation.map(({ href }) => href), ...legalNavigation.map(({ href }) => href),
   ...brands.map(({ slug }) => `/design-md/${slug}/`),
   ...techniques.map(({ id }) => `/guides/${id}/`),
 ];
@@ -23,8 +23,8 @@ test('Static build covers the 84 MIT references and 156 authentic guides', () =>
   const sitemap = read('sitemap.xml');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
   assert.deepEqual(urls, [publicRoutes[0], '/api/mcp', ...publicRoutes.slice(1), ...publicRoutes.map((route) => '/zh' + route)].map((route) => SITE_URL + route));
-  assert.equal(new Set(urls).size, 515);
-  assert.equal(allFiles.filter((file) => file.endsWith('.html')).length, 516);
+  assert.equal(new Set(urls).size, 517);
+  assert.equal(allFiles.filter((file) => file.endsWith('.html')).length, 518);
 
   for (const route of publicRoutes) {
     const html = readRoute(route);
@@ -80,7 +80,7 @@ test('Every static page has symmetric English and Chinese alternates', () => {
 });
 
 test('Chinese static pages include localized copy and preserve English specifications', () => {
-  for (const route of ['/', '/mcp/', '/anti-slop/', '/skills/', '/design-md/figma/', '/guides/', '/pro/']) {
+  for (const route of ['/', '/theme-studio/', '/mcp/', '/anti-slop/', '/skills/', '/design-md/figma/', '/guides/', '/pro/']) {
     const html = readRoute('/zh' + route);
     assert.match(html.match(/<main[^>]*>([\s\S]+)<\/main>/)[1], /\p{Script=Han}/u, route);
     assert.ok(html.includes('href="/zh/guides/"'), route);

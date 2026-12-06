@@ -35,7 +35,7 @@ async function data(name, args) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('MCP HTTP discovery and transport', () => {
-  test('GET returns endpoint, protocol, install command, and all seven tools', async () => {
+  test('GET returns endpoint, protocol, install command, and all eight tools', async () => {
     const response = await handle();
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('application/json');
@@ -44,7 +44,7 @@ describe('MCP HTTP discovery and transport', () => {
       name: 'uidesignmd', version: '2.0.0', protocolVersion, endpoint, transport: 'streamable-http',
       install: { claudeCode: `claude mcp add --transport http uidesignmd ${endpoint}` },
     });
-    expect(value.tools).toHaveLength(7);
+    expect(value.tools).toHaveLength(8);
   });
 
   test('OPTIONS advertises the browser transport headers', async () => {
@@ -102,7 +102,7 @@ describe('MCP HTTP discovery and transport', () => {
     const { result } = await response.json();
     expect(result.tools.map(({ name }) => name)).toEqual([
       'search_design_systems', 'get_design_md', 'get_interaction_snippet', 'search_ui_guides', 'audit_anti_ai_slop',
-      'search_icons', 'compose_ui_blueprint',
+      'search_icons', 'compose_ui_blueprint', 'export_theme_tokens',
     ]);
     expect(result.tools.every(({ inputSchema }) => inputSchema.type === 'object' && inputSchema.additionalProperties === false)).toBe(true);
     for (const { annotations } of result.tools) {
@@ -244,10 +244,28 @@ describe('MCP tool calls against the real build', () => {
     expect((await data('audit_anti_ai_slop', { focus: 'motion' })).rules).toEqual([audit.rules.find(({ focus }) => focus === 'motion')]);
   });
 
+  test('exports the selected theme format and defaults to all, including a ready-to-use prompt', async () => {
+    const all = await data('export_theme_tokens', { slug: ' LINEAR ' });
+    expect(all).toMatchObject({
+      slug: 'linear.app', name: 'Linear', format: 'all', referenceMode: 'dark',
+      sourceUrl: 'https://uidesignmd.com/design-md/linear.app/DESIGN.md',
+    });
+    for (const [format, file] of [['tailwind-v4', 'globals.css'], ['shadcn', 'shadcn.css'], ['css-vars', null]]) {
+      const single = await data('export_theme_tokens', { slug: 'linear.app', format });
+      expect(Object.keys(single)).toEqual(['slug', 'name', 'format', 'referenceMode', 'sourceUrl', format]);
+      expect(single[format]).toBe(all[format]);
+      if (file) expect(single[format]).toBe(await readFile(`dist/design-md/linear.app/${file}`, 'utf8'));
+    }
+    expect(all.prompt).toContain(all.sourceUrl);
+    expect((await call('export_theme_tokens', { slug: '../unlisted' })).result).toMatchObject({ isError: true });
+  });
+
   test.each([
     ['search_design_systems', { query: 4 }],
     ['search_design_systems', { limit: 1.2 }],
     ['get_design_md', {}],
+    ['export_theme_tokens', {}],
+    ['export_theme_tokens', { slug: 'linear', format: 'json' }],
     ['get_design_md', { slug: ' ' }],
     ['get_interaction_snippet', { lab: 'other' }],
     ['get_interaction_snippet', { id: false }],

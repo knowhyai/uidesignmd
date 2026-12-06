@@ -1,4 +1,5 @@
 ---
+import ThemePreview from '../components/ThemePreview.astro';
 import CraftStrip from '../components/CraftStrip.astro';
 import SpecBasket from '../components/SpecBasket.astro';
 import Site from '../layouts/Site.astro';
@@ -34,6 +35,7 @@ const labs = [
           {labs.map((lab) => <a class="button" href={lab.href}><Icon name={lab.icon} size={16} />{lab.label}<Icon name="arrow" size={13} /></a>)}
         </div>
       </div>
+      <ThemePreview variant="home" />
       <CraftStrip />
       <section class="library panel" aria-labelledby="library-heading">
         <div class="section-title"><div><p class="eyebrow">Reference library</p><h2 id="library-heading">Browse DESIGN.md</h2></div><a class="text-link" href="/design-md/">View library <Icon name="arrow" size={15} /></a></div>

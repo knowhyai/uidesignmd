@@ -1,0 +1,207 @@
+---
+import Icon from './Icon.astro';
+import { themeDeclarations, themeTokens } from '../lib/theme-export';
+import type { Brand } from '../data/brands';
+
+interface Props {
+  brand: Brand;
+  compact?: boolean;
+  embedded?: boolean;
+}
+const { brand, compact = false, embedded = false } = Astro.props;
+const tokens = themeTokens(brand);
+const metrics = [
+  { label: 'Active projects', value: '12', detail: '3 due this week' },
+  { label: 'Tasks completed', value: '84%', detail: '+8% this week' },
+  { label: 'Team members', value: '8', detail: '2 seats available' },
+];
+const bars = [40, 54, 46, 65, 59, 72, 64, 83, 76, 88, 79, 96];
+---
+<div class:list={['theme-workspace', compact && 'theme-workspace-compact', embedded && 'theme-workspace-embedded']} data-theme-workspace data-brand={brand.slug}
+  style={themeDeclarations(tokens[tokens.mode])} data-preview-mode={tokens.mode}>
+  <div class="workspace-nav">
+    <div class="workspace-brand"><span class="workspace-mark"><Icon name="grid" size={15} /></span><span data-preserve-english>Orbit</span><span class="workspace-demo">Demo workspace</span></div>
+    {!compact && <div class="workspace-nav-actions"><a href="#orbit-activity">Overview</a><a href="#orbit-invite">Members</a><span class="workspace-avatar" aria-label="Demo account">A</span></div>}
+  </div>
+  <div class="workspace-body">
+    <section class="workspace-hero">
+      <div>
+        <p class="workspace-meta">Monday, June 15</p>
+        <h2>Your team at a glance.</h2>
+        <p>Manage projects and bring your team together.</p>
+      </div>
+      <button type="button" class="workspace-cta" disabled data-workspace-cta aria-controls="orbit-invite"><Icon name="plus" size={16} />Invite teammate</button>
+    </section>
+    {!compact && <div class="workspace-metrics" id="orbit-activity">
+      {metrics.map(({ label, value, detail }) => <div class="workspace-card workspace-stat"><p>{label}</p><strong>{value}</strong><span>{detail}</span></div>)}
+    </div>}
+    <div class="workspace-grid">
+      {!compact && <section class="workspace-card workspace-chart">
+        <div class="workspace-card-head"><div><h3>Project activity</h3><p>Updates over the last 12 weeks</p></div><span class="workspace-badge">On track</span></div>
+        <div class="workspace-bars" aria-hidden="true">{bars.map((height) => <span style={`--bar-height: ${height}%`}></span>)}</div>
+        <div class="workspace-chart-labels" aria-hidden="true"><span>Apr</span><span>May</span><span>Jun</span></div>
+      </section>}
+      <form class="workspace-card workspace-invite" id="orbit-invite" data-workspace-invite>
+        {!compact && <div class="workspace-card-head"><div><h3>Invite a teammate</h3><p>Give someone access to Orbit.</p></div></div>}
+        <label for="orbit-email">Work email</label>
+        <div class="workspace-invite-fields">
+          <input id="orbit-email" type="email" placeholder="alex@example.com" required autocomplete="email" />
+          <button type="submit" class="workspace-secondary" disabled>Send invite</button>
+        </div>
+      </form>
+      {!compact && <section class="workspace-card workspace-plan">
+        <div class="workspace-card-head"><div><h3>Team plan</h3><p>Shared projects and member roles.</p></div><span class="workspace-badge">Current</span></div>
+        <div class="workspace-plan-price"><strong>$24</strong><span>/ month</span></div>
+      </section>}
+    </div>
+  </div>
+  <div class="workspace-toast-holder">
+    <div class="workspace-toast" data-workspace-toast>
+      <span aria-hidden="true"><Icon name="check" size={16} /></span>
+      <div role="status" data-workspace-toast-text></div>
+      <button type="button" data-workspace-dismiss aria-label="Dismiss notification" tabindex="-1"><Icon name="close" size={16} /></button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .theme-workspace {
+    --workspace-ease: cubic-bezier(.23, 1, .32, 1);
+    --workspace-card-radius: min(var(--radius), 18px);
+    position: relative;
+    min-width: 0;
+    overflow: clip;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--background);
+    color: var(--foreground);
+    font: 400 .875rem/1.45 var(--font-body);
+  }
+  .theme-workspace[data-preview-mode="dark"] { color-scheme: dark; }
+  .theme-workspace[data-preview-mode="light"] { color-scheme: light; }
+  .theme-workspace :is(h2, h3, p, a, label, button, input) { color: inherit; }
+  .theme-workspace :is(button, input, a):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .theme-workspace :is(button, input) { font-family: inherit; }
+  .theme-workspace :is(button, a) { touch-action: manipulation; }
+  .theme-workspace button:active { transform: scale(.97); }
+  .workspace-nav, .workspace-brand, .workspace-nav-actions, .workspace-card-head, .workspace-chart-labels {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .workspace-nav, .workspace-card-head, .workspace-chart-labels { justify-content: space-between; }
+  .workspace-nav { padding: 8px clamp(12px, 3vw, 24px); min-height: 55px; border-bottom: 1px solid var(--border); background: var(--card); color: var(--card-foreground); }
+  .workspace-brand { font: 700 .98rem var(--font-heading); }
+  .workspace-mark, .workspace-avatar { display: grid; width: 29px; height: 29px; place-items: center; }
+  .workspace-mark { background: var(--primary); color: var(--primary-foreground); border-radius: min(var(--radius), 8px); }
+  .workspace-avatar { background: var(--accent); color: var(--accent-foreground); border-radius: 50%; font: 600 .78rem var(--font-body); }
+  .workspace-demo { border-left: 1px solid var(--border); padding-left: 10px; color: var(--card-muted-foreground); font: 500 .72rem var(--font-body); }
+  .workspace-nav-actions a { display: inline-grid; align-items: center; min-height: 36px; padding-inline: 5px; font-size: .78rem; text-decoration: underline; text-underline-offset: 3px; }
+  .workspace-body { display: grid; gap: 12px; padding: clamp(12px, 3vw, 24px); }
+  .workspace-hero { display: flex; align-items: end; justify-content: space-between; gap: 10px 20px; padding: 7px 0 12px; }
+  .workspace-hero h2 { margin: 4px 0; font: 620 clamp(1.5rem, 3.3vw, 2.55rem)/1.08 var(--font-heading); letter-spacing: -.045em; }
+  .workspace-hero p { color: var(--background-muted-foreground); font-size: .83rem; }
+  .workspace-hero .workspace-meta { font: 500 .72rem var(--font-code); }
+  .workspace-cta, .workspace-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    font-weight: 650;
+    font-size: .79rem;
+  }
+  .theme-workspace .workspace-cta { background: var(--primary); color: var(--primary-foreground); border: 1px solid currentColor; }
+  .theme-workspace .workspace-secondary { background: var(--accent); color: var(--accent-foreground); border: 1px solid var(--input); }
+  .workspace-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+  .workspace-card { min-width: 0; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--workspace-card-radius); padding: clamp(10px, 2vw, 15px); }
+  .workspace-stat p, .workspace-stat span, .workspace-card-head p, .workspace-chart-labels, .workspace-plan-price span { color: var(--card-muted-foreground); font-size: .75rem; }
+  .workspace-stat strong, .workspace-plan-price strong { display: block; margin: 3px 0; font: 630 clamp(1.25rem, 3vw, 1.75rem)/1.12 var(--font-heading); font-variant-numeric: tabular-nums; }
+  .workspace-grid { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 9px; }
+  .workspace-chart { grid-row: span 2; }
+  .workspace-card-head { align-items: start; }
+  .workspace-card-head h3 { font: 650 1rem/1.15 var(--font-heading); margin-bottom: 3px; }
+  .workspace-badge { flex: 0 0 auto; background: var(--accent); color: var(--accent-foreground); border-radius: var(--radius); padding: 3px 8px; font-size: .68rem; font-weight: 650; }
+  .workspace-bars {
+    height: 113px;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    gap: clamp(3px, 1vw, 9px);
+    margin: 11px 0 5px;
+    padding-inline: 3px;
+    border-bottom: 1px solid var(--border);
+    background: repeating-linear-gradient(to top, transparent 0 calc(33.333% - 1px), var(--border) calc(33.333% - 1px) 33.333%);
+  }
+  .workspace-bars span { height: var(--bar-height); background: var(--chart-1); border-radius: min(var(--radius), 5px) min(var(--radius), 5px) 0 0; }
+  .workspace-bars span:nth-child(-n+8) { background: var(--chart-2); }
+  .workspace-chart-labels { font-family: var(--font-code); }
+  .workspace-invite label { display: block; margin: 9px 0 4px; font-size: .75rem; font-weight: 600; }
+  .workspace-invite-fields { display: flex; gap: 5px; flex-wrap: wrap; }
+  .workspace-invite input { flex: 1 1 114px; min-width: 0; padding: 7px 10px; min-height: 42px; border: 1px solid var(--input); background: var(--card); border-radius: var(--radius); font-size: .84rem; }
+  .workspace-invite input::placeholder { color: var(--card-muted-foreground); opacity: 1; }
+  .workspace-plan-price { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
+  .workspace-toast-holder { position: absolute; z-index: 1; inset: auto 10px 10px; display: flex; justify-content: end; pointer-events: none; }
+  .workspace-toast {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 4px 3px 10px;
+    border: 1px solid var(--input);
+    border-radius: var(--workspace-card-radius);
+    background: var(--card);
+    color: var(--card-foreground);
+    box-shadow: 0 5px 20px #0003;
+    opacity: 0;
+    transform: translateY(25%);
+    visibility: hidden;
+    transition: opacity 140ms ease, transform 140ms var(--workspace-ease), visibility 140ms;
+  }
+  .workspace-toast[data-open] { opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto; transition-duration: 200ms; }
+  .workspace-toast button { background: transparent; border: 0; border-radius: var(--workspace-card-radius); width: 42px; height: 42px; display: grid; place-items: center; }
+  .theme-workspace-compact .workspace-grid { display: block; }
+  .theme-workspace-compact .workspace-body { padding: 12px 17px; gap: 7px; }
+  .theme-workspace-compact .workspace-hero { padding: 0 0 6px; }
+  .theme-workspace-compact .workspace-hero h2 { font-size: clamp(1.35rem, 2.8vw, 2rem); }
+  .theme-workspace-compact .workspace-invite { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 8px; padding: 7px 10px; }
+  .theme-workspace-compact .workspace-invite label { margin: 0; }
+
+  @media (min-width: 761px) {
+    .theme-workspace-embedded .workspace-nav { min-height: 48px; }
+    .theme-workspace-embedded .workspace-body { padding: 14px 18px; gap: 9px; }
+    .theme-workspace-embedded .workspace-hero { padding-block: 2px 5px; }
+    .theme-workspace-embedded .workspace-card { padding: 10px 12px; }
+    .theme-workspace-embedded .workspace-bars { height: 94px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-workspace[data-theme-motion], .theme-workspace[data-theme-motion] :is(.workspace-nav, .workspace-card, .workspace-badge, .workspace-bars span, input, button, .workspace-avatar, .workspace-mark, p, a, span) {
+      transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, border-radius 200ms ease, transform 140ms var(--workspace-ease);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .workspace-toast { transform: none; transition: none; }
+    .theme-workspace button:active { transform: none; }
+  }
+  @media (max-width: 620px) {
+    .workspace-hero { align-items: start; flex-direction: column; }
+    .workspace-grid { grid-template-columns: 1fr; }
+    .workspace-chart { grid-row: auto; }
+    .workspace-invite { scroll-margin-block: 80px; }
+    .workspace-cta, .workspace-secondary, .workspace-invite input { min-height: 44px; }
+  }
+  @media (max-width: 430px) {
+    .workspace-nav, .workspace-brand { gap: 6px; }
+    .workspace-nav-actions { gap: 3px; }
+    .workspace-demo { padding-left: 6px; overflow-wrap: anywhere; }
+    .workspace-mark, .workspace-avatar { flex: 0 0 29px; }
+    .theme-workspace-compact .workspace-invite { grid-template-columns: 1fr; gap: 4px; }
+    .workspace-stat span { display: inline-block; }
+  }
+  @media (max-width: 360px) {
+    .workspace-nav:not(:has(.workspace-nav-actions)) { justify-content: start; }
+    .workspace-nav:has(.workspace-nav-actions) { flex-wrap: wrap; }
+  }
+</style>
