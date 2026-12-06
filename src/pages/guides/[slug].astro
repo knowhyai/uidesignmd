@@ -1,4 +1,5 @@
 ---
+import SpecBasket from '../../components/SpecBasket.astro';
 import Site from '../../layouts/Site.astro';
 import CopyButton from '../../components/CopyButton.astro';
 import { categories, techniques, type Technique } from '../../data/techniques';
@@ -40,7 +41,9 @@ const description = `${guide.descEn} Try the demo and copy the implementation pr
     <div class="guide-detail">
       <div class="flow">
         <section class="panel block">
-          <h2>Live demo</h2>
+          <div class="prompt-bar"><h2>Live demo</h2>
+            <button class="button compact" type="button" aria-pressed="false" data-spec-add={guide.id}><span data-spec-off>+ Add to Spec</span><span data-spec-on hidden>✓ Added</span></button>
+          </div>
           <div class="demo-box guide-demo" set:html={demos[guide.demo]} />
         </section>
         <section class="panel block flow">
@@ -75,6 +78,7 @@ const description = `${guide.descEn} Try the demo and copy the implementation pr
     </nav>
   </div>
   <script is:inline src="/guide-demos.js" defer></script>
+  <SpecBasket />
 </Site>
 <style>
   .guide-detail { display: grid; grid-template-columns: minmax(0,2fr) minmax(220px,1fr); align-items: start; gap: 14px; }

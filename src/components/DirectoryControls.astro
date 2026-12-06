@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-const { categories, noun, total, initialCount = total, placeholder, id } = Astro.props;
+const { categories, noun, total, initialCount = total, placeholder, id, showCounts = false } = Astro.props;
 ---
 <div class="directory-controls">
   <div class="directory-search">
@@ -8,8 +8,8 @@ const { categories, noun, total, initialCount = total, placeholder, id } = Astro
     <p class="directory-count mono" data-filter-count role="status">{initialCount === total ? total : `${initialCount} of ${total}`} {noun}</p>
   </div>
   <div class="filters" aria-label="Filter by category" role="group">
-    <button class="filter" type="button" data-filter-category="" aria-pressed="true">All</button>
-    {categories.map((category: { id: string; label: string }) => <button class="filter" type="button" data-filter-category={category.id} aria-pressed="false">{category.label}</button>)}
+    <button class="filter" type="button" data-filter-category="" aria-pressed="true"><span>All</span>{showCounts && <span>({total})</span>}</button>
+    {categories.map((category: { id: string; label: string; count?: number }) => <button class="filter" type="button" data-filter-category={category.id} aria-pressed="false"><span>{category.label}</span>{showCounts && <span>({category.count})</span>}</button>)}
   </div>
 </div>
 <style is:global>
@@ -21,7 +21,7 @@ const { categories, noun, total, initialCount = total, placeholder, id } = Astro
   .searchbox input:focus-visible { outline: none; }
   .directory-count { font-size: .72rem; color: var(--meta); text-align: right; white-space: nowrap; }
   .filters { display: flex; flex-wrap: wrap; gap: 5px; }
-  .filter { border: 1px solid var(--line); background: var(--canvas); color: var(--body); border-radius: 999px; padding: 6px 11px; min-height: 35px; font-size: .76rem; line-height: 1.15; }
+  .filter { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--canvas); color: var(--body); border-radius: 999px; padding: 6px 11px; min-height: 35px; font-size: .76rem; line-height: 1.15; }
   .filter:hover { border-color: var(--line-strong); }
   .filter[aria-pressed="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
   @media (max-width: 520px) {

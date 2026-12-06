@@ -1,38 +1,78 @@
 ---
 import Site from '../../layouts/Site.astro';
 import DirectoryControls from '../../components/DirectoryControls.astro';
+import CopyButton from '../../components/CopyButton.astro';
+import SpecBasket from '../../components/SpecBasket.astro';
 import Icon from '../../components/Icon.astro';
 import { techniques, categories } from '../../data/techniques';
+import { demos } from '../../data/demos';
+import { STARTER_PACKS } from '../../lib/spec-pack';
+import '../../styles/guide-demos.css';
 
 const categoryNames = new Map(categories.map(({ id, en }) => [id, en]));
 ---
 <Site title="UI/UX Guides" description={`Search ${techniques.length} UI/UX pattern guides with interactive demos and copyable prompts for implementation and motion.`}>
   <div class="wrap">
-    <header class="page-head">
+    <header class="page-head guides-head">
       <p class="eyebrow">{techniques.length} pattern references</p>
       <h1>UI/UX guides</h1>
       <p class="lede">Find the pattern you mean, see it in action, and copy an implementation brief.</p>
     </header>
+    <details class="panel starters" data-starters open>
+      <summary>Starter Packs</summary>
+      <p>Add a curated set of techniques to your Spec Pack.</p>
+      <div class="starter-grid">
+        {STARTER_PACKS.map(({ id, name, desc, ids }) => (
+          <button class="starter-card" type="button" data-starter-pack={id} data-spotlight>
+            <span class="mono starter-size">{ids.length} guides</span>
+            <strong>{name.en}</strong><span class="starter-description" title={desc.en}>{desc.en}</span>
+            <Icon name="arrow" size={16} />
+          </button>
+        ))}
+      </div>
+    </details>
     <div data-directory data-noun="guides">
-      <DirectoryControls id="guide-search" categories={categories.map(({ id, en }) => ({ id, label: en }))} noun="guides" total={techniques.length} placeholder="Search patterns, such as toast or focus…" />
+      <DirectoryControls id="guide-search" categories={categories.map(({ id, en }) => ({ id, label: en, count: techniques.filter((guide) => guide.cat === id).length }))} noun="guides" total={techniques.length} showCounts placeholder="Search patterns, such as toast or focus…" />
       <div class="guide-list">
         {techniques.map((guide) => (
-          <a class="panel guide-card" href={`/guides/${guide.id}/`} data-filter-item data-category={guide.cat} data-search={`${guide.id} ${guide.nameEn} ${categoryNames.get(guide.cat)} ${guide.descEn} ${guide.prompt}`.toLowerCase()}>
-            <p class="eyebrow">{categoryNames.get(guide.cat)}</p><h2>{guide.nameEn}</h2><p>{guide.descEn}</p><Icon name="up" size={15} />
-          </a>
+          <article class="panel guide-card" data-spotlight data-filter-item data-guide-id={guide.id} data-category={guide.cat} data-search={`${guide.id} ${guide.nameEn} ${categoryNames.get(guide.cat)} ${guide.descEn} ${guide.prompt}`.toLowerCase()}>
+            <header><p class="eyebrow">{categoryNames.get(guide.cat)}</p><h2><a href={`/guides/${guide.id}/`}>{guide.nameEn} <Icon name="up" size={14} /></a></h2><p>{guide.descEn}</p></header>
+            <div class="demo-box guide-demo" set:html={demos[guide.demo]} />
+            <div class="actions">
+              <CopyButton text={guide.prompt} label="Copy prompt" compact />
+              <button class="button compact" type="button" aria-pressed="false" data-spec-add={guide.id}><span data-spec-off>+ Add to Spec</span><span data-spec-on hidden>✓ Added</span></button>
+            </div>
+          </article>
         ))}
       </div>
       <p data-filter-empty hidden>No guides match. Try another term or choose All.</p>
     </div>
   </div>
+  <SpecBasket />
+  <script is:inline src="/guide-demos.js" defer></script>
+  <script is:inline>
+    if (matchMedia('(max-width: 680px)').matches) document.querySelector('[data-starters]').open = false;
+  </script>
 </Site>
 <style>
-  .guide-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
-  .guide-card { position: relative; display: grid; align-content: start; gap: 5px; padding: 14px 29px 14px 14px; }
-  .guide-card:hover h2 { text-decoration: underline; }
-  .guide-card h2 { font-size: 1.13rem; letter-spacing: -.025em; }
-  .guide-card p:not(.eyebrow) { font-size: .87rem; }
-  .guide-card svg { position: absolute; top: 16px; right: 12px; color: var(--meta); }
-  @media (max-width: 800px) { .guide-list { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-  @media (max-width: 515px) { .guide-list { grid-template-columns: 1fr; } }
+  .guides-head { padding-block: clamp(27px, 3.5vw, 46px) 20px; }
+  .starters { padding: clamp(13px, 2vw, 22px); margin-bottom: 22px; }
+  .starters summary { cursor: pointer; font-size: 1.15rem; font-weight: 600; }
+  .starters > p { margin-block: 5px 12px; font-size: .88rem; }
+  .starter-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+  .starter-card { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto auto 1fr; align-content: start; gap: 6px; background: var(--canvas-inset); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; text-align: start; }
+  .starter-card strong,.starter-description { grid-column: 1/-1; }
+  .starter-card svg { grid-column: 2; grid-row: 1; color: var(--link); }
+  .starter-size { color: var(--link); font-size: .72rem; }
+  .starter-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: var(--body); font-size: .78rem; }
+  .guide-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+  .guide-card { display: grid; grid-template-rows: 1fr auto auto; gap: 10px; padding: 14px; content-visibility: auto; contain-intrinsic-block-size: auto 350px; }
+  .guide-card h2 { font-size: 1.18rem; letter-spacing: -.025em; margin: 5px 0; }
+  .guide-card h2 a:hover { text-decoration: underline; }
+  .guide-card h2 svg { color: var(--link); }
+  .guide-card header > p:not(.eyebrow) { font-size: .86rem; }
+  .guide-card .guide-demo { margin: 0; height: 205px; }
+  .guide-card [data-spec-add][aria-pressed=true] { border-color: var(--blue); color: var(--link); }
+  @media (max-width: 880px) { .starter-grid,.guide-list { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 560px) { .starter-grid,.guide-list { grid-template-columns: minmax(0,1fr); } }
 </style>

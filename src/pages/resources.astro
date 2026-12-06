@@ -1,0 +1,62 @@
+---
+import Site from '../layouts/Site.astro';
+import DirectoryControls from '../components/DirectoryControls.astro';
+import Icon from '../components/Icon.astro';
+import { categories, resourceLabels, learningPath } from '../data/resources';
+
+const count = categories.reduce((total, category) => total + category.resources.length, 0);
+---
+<Site title="Design Resources" description={`Browse ${count} curated design resources for UI terminology, tutorials, inspiration, components, and frontend engineering.`}>
+  <div class="wrap resource-page">
+    <header class="page-head">
+      <h1>Design resources</h1>
+      <p class="lede">Find the terminology, visual references, and components you need to brief a coding assistant.</p>
+    </header>
+    <div data-directory data-noun="resources">
+      <DirectoryControls id="resource-search" categories={categories.map(({ id, resources }) => ({ id, label: resourceLabels[id].en, count: resources.length }))} noun="resources" total={count} showCounts placeholder="Search design resources…" />
+      <div class="flow resource-groups">
+        {categories.map((category) => (
+          <section id={category.id} class="flow" data-filter-group>
+            <header><h2>{category.titleEn}</h2><p>{category.subtitleEn}</p></header>
+            <div class="resource-grid">
+              {category.resources.map(({ name, nameEn, descEn, desc, url, tags }) => (
+                <a class="panel resource-card" href={url} data-spotlight data-reveal data-filter-item data-category={category.id} data-search={`${nameEn ?? name} ${name} ${descEn} ${desc} ${tags.join(' ')} ${url}`.toLowerCase()}>
+                  <h3>{nameEn ?? name}</h3><Icon name="up" size={15} />
+                  <span class="mono resource-host" data-preserve-english>{new URL(url).hostname.replace(/^www\./, '')}</span>
+                  <p>{descEn}</p>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+      <p data-filter-empty hidden>No resources match. Try another term or choose All.</p>
+    </div>
+    <div class="flow resource-aside">
+      <section class="panel resource-path">
+        <h2>Featured resources</h2>
+        <div class="actions">
+          {categories.flatMap(({ resources }) => resources).filter(({ name }) => ['NameThatUI', 'Mobbin', '21st.dev'].includes(name)).map(({ name, url }) =>
+            <a class="button compact" href={url} data-preserve-english>{name} <Icon name="up" size={14} /></a>
+          )}
+        </div>
+      </section>
+      <section id="learning-path" class="panel resource-path">
+        <h2>{learningPath.titleEn}</h2>
+        <ol>{learningPath.steps.map(({ textEn }) => <li>{textEn}</li>)}</ol>
+      </section>
+    </div>
+  </div>
+</Site>
+<style>
+  .resource-groups { gap: 28px; }
+  .resource-aside { margin-top: 28px; }
+  .resource-aside .actions { margin-top: 12px; }
+  .resource-host { grid-column: 1/-1; font-size: .7rem; color: var(--meta); overflow-wrap: anywhere; }
+  .resource-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: 9px; }
+  .resource-card { display: grid; grid-template-columns: minmax(0,1fr) auto; align-content: start; gap: 6px; padding: 14px; }
+  .resource-card p { grid-column: 1/-1; font-size: .88rem; }
+  .resource-card svg { color: var(--link); }
+  .resource-path { padding: 18px; }
+  .resource-path ol { padding-inline-start: 22px; color: var(--body); }
+</style>

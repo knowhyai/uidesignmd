@@ -114,9 +114,9 @@ async function interactive(page) {
   assert.equal(await page.locator('[data-sample-action]').getAttribute('aria-pressed'), 'true');
 
   await open(page, '/guides/');
-  await page.getByRole('button', { name: 'Navigation', exact: true }).click();
+  await page.getByRole('button', { name: 'Navigation (10)', exact: true }).click();
   await page.getByRole('searchbox').fill('tabs');
-  await page.getByRole('link', { name: /Navigation.*Tabs/ }).first().click();
+  await page.locator('[data-guide-id=tabs] h2 a').click();
   assert.equal(new URL(page.url()).pathname, '/guides/tabs/');
   await page.locator('.dm-tabbar button').nth(1).click();
   assert.equal(await page.locator('.dm-tabbar button').nth(1).evaluate((button) => button.classList.contains('on')), true);

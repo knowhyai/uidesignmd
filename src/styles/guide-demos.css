@@ -912,3 +912,13 @@
 @keyframes dvGrow { 0% { transform: scaleY(0); } 30%,86% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
 @keyframes dvLine { 0%,26% { stroke-dashoffset: 210; } 70%,88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 210; } }
 @keyframes dvCap { 0%,56% { opacity: 0; transform: translateY(6px); } 70%,88% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
+
+/* The specimen canvas owns its colors; the surrounding controls follow the site theme. */
+.guide-demo { color: var(--ink); }
+.guide-demo:not(.demo-active) *,
+.guide-demo:not(.demo-active) *::before,
+.guide-demo:not(.demo-active) *::after { animation-play-state: paused !important; }
+[data-theme="dark"] .guide-demo :is(.dm-modal-card, .dm-resp-bar button, .dm-cmd-bar, .dm-page button:not(.on), .dm-avatars i.more) { background: var(--paper); color: var(--ink); }
+[data-theme="dark"] .guide-demo .dm-crumb a { color: var(--link); }
+.guide-demo .dm-plx-fg { color: #171717; }
+.guide-demo :is(.dm-tip:hover, .dm-tip:focus-visible)::after { opacity: 1; }

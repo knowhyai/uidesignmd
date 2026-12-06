@@ -1,11 +1,66 @@
 (function () {
   "use strict";
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const strings = JSON.parse(document.querySelector("#localized-messages")?.textContent ?? "{}");
+  const local = (text) => strings[text] || text;
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+  const visible = new Map();
+  const observers = new Map();
+  const automatic = new Map();
+  const stages = [...document.querySelectorAll(".guide-demo")];
+
+  function updateMotion(stage) {
+    const inView = visible.get(stage) && !document.hidden;
+    stage.classList.toggle("demo-active", Boolean(inView));
+    for (const update of observers.get(stage) || []) update(Boolean(inView));
+    for (const update of automatic.get(stage) || []) update(Boolean(inView && !reducedMotion.matches));
+  }
+
+  const stageObserver = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      visible.set(target, isIntersecting);
+      updateMotion(target);
+    }
+  });
+  stages.forEach((stage) => stageObserver.observe(stage));
+  document.addEventListener("visibilitychange", () => stages.forEach(updateMotion));
+  reducedMotion.addEventListener("change", () => stages.forEach(updateMotion));
+
+  function onVisibility(el, update, motion = true) {
+    const stage = el.closest(".guide-demo");
+    const registry = motion ? automatic : observers;
+    if (!registry.has(stage)) registry.set(stage, []);
+    registry.get(stage).push(update);
+  }
+
+  function onScreenInterval(el, run, delay, motion = true) {
+    let timer;
+    const update = (active) => {
+      if (active && !timer) timer = setInterval(() => {
+        if (!el.contains(document.activeElement)) run();
+      }, delay);
+      if (!active && timer) {
+        clearInterval(timer);
+        timer = undefined;
+      }
+    };
+    onVisibility(el, update, motion);
+    return () => {
+      clearInterval(timer);
+      timer = undefined;
+      const registry = motion ? automatic : observers;
+      const callbacks = registry.get(el.closest(".guide-demo"));
+      const index = callbacks.indexOf(update);
+      if (index >= 0) callbacks.splice(index, 1);
+    };
+  }
+
   document.addEventListener("click", function (e) {
     var el = e.target.closest("[data-action]");
     if (!el) return;
     var action = el.getAttribute("data-action");
-    var scope = el.closest("[data-demo]") || document;
+    var scope = el.closest("[data-demo]") || el.closest(".guide-demo");
+    if (!scope) return;
 
 
     if (action === "toast" || action === "toast-ok" || action === "toast-err" || action === "toast-info") {
@@ -13,7 +68,7 @@
       var msgs = { "toast": ["Copied ✓", ""], "toast-ok": ["Saved ✓", "ok"], "toast-err": ["Submission failed. Try again.", "err"], "toast-info": ["3 unread messages", "info"] };
       var cfg = msgs[action] || msgs["toast"];
       t.className = "dm-toast" + (cfg[1] ? " " + cfg[1] : "");
-      t.textContent = cfg[0];
+      t.textContent = local(cfg[0]);
       scope.appendChild(t);
       setTimeout(function () { t.classList.add("out"); }, 2000);
       setTimeout(function () { t.remove(); }, 2400);
@@ -33,7 +88,7 @@
       el.disabled = true;
       el.classList.add("is-loading");
       el.setAttribute("data-label", el.textContent);
-      el.innerHTML = '<span class="dm-spinner"></span>Submitting…';
+      el.innerHTML = '<span class="dm-spinner"></span>' + local("Submitting…");
       setTimeout(function () {
         el.disabled = false;
         el.classList.remove("is-loading");
@@ -162,7 +217,7 @@ if (action === "pickup") {
   var texts = ["+100 gold", "+50 XP", "Iron sword acquired", "Quest complete!"];
   var el = document.createElement("div");
   el.className = "dm-floattext";
-  el.textContent = texts[Math.floor(Math.random() * texts.length)];
+  el.textContent = local(texts[Math.floor(Math.random() * texts.length)]);
   zone.appendChild(el);
   setTimeout(function () { el.remove(); }, 1050);
 }
@@ -267,6 +322,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
   // typewriter
   function typewrite(elm) {
     var text = elm.getAttribute("data-text") || "";
+    if (reducedMotion.matches) { elm.textContent = text; return; }
     var i = 0;
     elm.textContent = "";
     var timer = setInterval(function () {
@@ -291,14 +347,16 @@ if (action === "pop-cancel" || action === "pop-ok") {
       "Traveler, the slimes outside town are gathering. Please help!",
       "Take this wooden sword. May fortune guide you."
     ];
-    var idx = 0;
+    var idx = 0, timer;
     var textElm = root.querySelector(".dm-dlg-text");
     function play() {
-      var text = lines[idx % lines.length];
+      var text = local(lines[idx % lines.length]);
       idx++;
+      clearInterval(timer);
+      if (reducedMotion.matches) { textElm.textContent = text; return; }
       var i = 0;
       textElm.textContent = "";
-      var timer = setInterval(function () {
+      timer = setInterval(function () {
         i++;
         textElm.textContent = text.slice(0, i);
         if (i >= text.length) clearInterval(timer);
@@ -316,6 +374,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
   // countup
   function countUp(elm) {
     var to = parseInt(elm.getAttribute("data-to") || "100", 10);
+    if (reducedMotion.matches) { elm.textContent = to.toLocaleString(); return; }
     var start = null;
     function fmt(n) { return n.toLocaleString("en-US"); }
     function step(ts) {
@@ -358,8 +417,9 @@ if (action === "pop-cancel" || action === "pop-ok") {
     var cv = stage.querySelector("canvas");
     var ctx = cv.getContext("2d");
     function size() { cv.width = stage.clientWidth; cv.height = stage.clientHeight; }
-    size();
     var parts = [];
+    var frame = 0;
+    var started = false;
     function burst(x, y) {
       for (var k = 0; k < 28; k++) {
         var a = Math.random() * Math.PI * 2;
@@ -368,10 +428,13 @@ if (action === "pop-cancel" || action === "pop-ok") {
       }
     }
     stage.addEventListener("click", function (ev) {
+      if (reducedMotion.matches) return;
+      if (cv.width !== stage.clientWidth || cv.height !== stage.clientHeight) size();
       var r = cv.getBoundingClientRect();
       burst(ev.clientX - r.left, ev.clientY - r.top);
+      if (!frame) frame = requestAnimationFrame(loop);
     });
-    (function loop() {
+    function loop() {
       ctx.clearRect(0, 0, cv.width, cv.height);
       parts = parts.filter(function (p) { return p.life > 0; });
       parts.forEach(function (p) {
@@ -381,9 +444,21 @@ if (action === "pop-cancel" || action === "pop-ok") {
         ctx.fillRect(p.x, p.y, 3, 3);
       });
       ctx.globalAlpha = 1;
-      requestAnimationFrame(loop);
-    })();
-    burst(cv.width / 2, cv.height / 2);
+      frame = parts.length ? requestAnimationFrame(loop) : 0;
+    }
+    onVisibility(stage, (active) => {
+      if (!active) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        return;
+      }
+      size();
+      if (!started) {
+        started = true;
+        burst(cv.width / 2, cv.height / 2);
+      }
+      if (!frame && parts.length) frame = requestAnimationFrame(loop);
+    });
   });
 
   // starfield
@@ -391,12 +466,12 @@ if (action === "pop-cancel" || action === "pop-ok") {
     var cv = stage.querySelector("canvas");
     var ctx = cv.getContext("2d");
     function size() { cv.width = stage.clientWidth; cv.height = stage.clientHeight; }
-    size();
+    var frame = 0;
     var stars = [];
     for (var i = 0; i < 70; i++) {
       stars.push({ x: Math.random(), y: Math.random(), s: Math.random() * 1.6 + 0.4, v: 0.0004 + Math.random() * 0.0012, tw: Math.random() * Math.PI * 2 });
     }
-    (function loop(t) {
+    function paint(t) {
       ctx.fillStyle = "#0b1f3a";
       ctx.fillRect(0, 0, cv.width, cv.height);
       stars.forEach(function (st) {
@@ -408,22 +483,32 @@ if (action === "pop-cancel" || action === "pop-ok") {
         ctx.fillRect(st.x * cv.width, st.y * cv.height, st.s, st.s);
       });
       ctx.globalAlpha = 1;
-      requestAnimationFrame(loop);
-    })(0);
+    }
+    function loop(t) {
+      paint(t);
+      frame = requestAnimationFrame(loop);
+    }
+    onVisibility(stage, (active) => {
+      if (active) { size(); paint(0); }
+    }, false);
+    onVisibility(stage, (active) => {
+      if (active && !frame) frame = requestAnimationFrame(loop);
+      if (!active) { cancelAnimationFrame(frame); frame = 0; }
+    });
   });
 
   // carousel autoplay (pause on hover)
   document.querySelectorAll('[data-demo="carousel"]').forEach(function (root) {
-    var timer = setInterval(function () {
+    var timer = onScreenInterval(root, function () {
       var next = root.querySelector(".dm-next");
       if (next && !root.matches(":hover")) next.click();
     }, 3000);
-    root.addEventListener("pointerdown", function () { clearInterval(timer); }, { once: true });
+    root.addEventListener("pointerdown", function () { timer(); }, { once: true });
   });
 
   // switch auto-flip demo
   document.querySelectorAll('[data-demo] .dm-switch input').forEach(function (inp, i) {
-    setInterval(function () { inp.checked = !inp.checked; }, 4000 + i * 700);
+    onScreenInterval(inp, function () { inp.checked = !inp.checked; }, 4000 + i * 700);
   });
 
   // countdown (live)
@@ -437,7 +522,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
       cells.forEach(function (c, i) { c.textContent = vals[i]; });
     }
     tick();
-    setInterval(tick, 1000);
+    onScreenInterval(root, tick, 1000, false);
   });
 
   // confetti burst
@@ -445,10 +530,19 @@ if (action === "pop-cancel" || action === "pop-ok") {
     var cv = stage.querySelector("canvas");
     var ctx = cv.getContext("2d");
     function size() { cv.width = stage.clientWidth; cv.height = stage.clientHeight; }
-    size();
     var parts = [];
-    var running = false;
+    var frame = 0, introTimer;
+    var introduced = false;
     function boom() {
+      if (cv.width !== stage.clientWidth || cv.height !== stage.clientHeight) size();
+      if (reducedMotion.matches) {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        for (let i = 0; i < 28; i++) {
+          ctx.fillStyle = `hsl(${i * 39 % 360}, 85%, 60%)`;
+          ctx.fillRect(Math.random() * cv.width, Math.random() * cv.height, 4, 4);
+        }
+        return;
+      }
       for (var k = 0; k < 120; k++) {
         parts.push({
           x: Math.random() * cv.width, y: -10 - Math.random() * 40,
@@ -459,7 +553,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
           life: 1
         });
       }
-      if (!running) { running = true; requestAnimationFrame(loop); }
+      if (!frame) frame = requestAnimationFrame(loop);
     }
     function loop() {
       ctx.clearRect(0, 0, cv.width, cv.height);
@@ -474,11 +568,20 @@ if (action === "pop-cancel" || action === "pop-ok") {
         ctx.restore();
       });
       parts = parts.filter(function (p) { return p.y < cv.height + 20 && p.life > 0; });
-      if (parts.length) { requestAnimationFrame(loop); }
-      else { running = false; ctx.clearRect(0, 0, cv.width, cv.height); }
+      frame = parts.length ? requestAnimationFrame(loop) : 0;
+      if (!frame) ctx.clearRect(0, 0, cv.width, cv.height);
     }
     stage.querySelector('[data-action="confetti"]').addEventListener("click", boom);
-    setTimeout(boom, 1200);
+    onVisibility(stage, (active) => {
+      clearTimeout(introTimer);
+      if (!active) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        return;
+      }
+      if (parts.length && !frame) frame = requestAnimationFrame(loop);
+      if (!introduced) introTimer = setTimeout(() => { introduced = true; boom(); }, 900);
+    });
   });
 
   // infinite scroll feed
@@ -524,7 +627,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
 
   // screenshake auto demo
   document.querySelectorAll('[data-demo="screenshake"] .dm-scene').forEach(function (box) {
-    setInterval(function () {
+    onScreenInterval(box, function () {
       if (document.hidden) return;
       box.classList.remove("shaking");
       void box.offsetWidth;
@@ -545,7 +648,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
     var label = root.querySelector("b");
     var bar = root.querySelector(".dm-prog i");
     var t0 = Date.now();
-    setInterval(function () {
+    onScreenInterval(root, function () {
       var p = ((Date.now() - t0) % 4000) / 4000;
       var v = p < 0.7 ? Math.round(p / 0.7 * 92) : Math.round(92 - (p - 0.7) / 0.3 * 92);
       label.textContent = v + "%";
@@ -565,7 +668,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
 
   // darkmode auto toggle
   document.querySelectorAll('[data-demo="darkmode"]').forEach(function (root) {
-    setInterval(function () {
+    onScreenInterval(root, function () {
       if (document.hidden) return;
       var btn = root.querySelector('[data-action="theme"]');
       if (btn && document.activeElement !== btn) root.classList.toggle("dark");
@@ -585,7 +688,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
     btns.forEach(function (b, i) {
       b.addEventListener("click", function () { setW(i); });
     });
-    setInterval(function () {
+    onScreenInterval(root, function () {
       if (!document.hidden) setW((idx + 1) % btns.length);
     }, 3200);
   });
@@ -614,12 +717,10 @@ if (action === "pop-cancel" || action === "pop-ok") {
         timers.push(setTimeout(play, 1600));
       }, 700 + 6 * 380 + 1800));
     }
-    var otpObs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { play(); otpObs.disconnect(); }
-      });
-    }, { threshold: 0.4 });
-    otpObs.observe(root);
+    onVisibility(root, (active) => {
+      if (active && !busy()) play();
+      else clearTimers();
+    });
   });
 
   // rating auto demo (stops after the user clicks)
@@ -631,7 +732,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
         x.classList.toggle("lit", parseInt(x.getAttribute("data-v"), 10) <= n);
       });
     }
-    timer = setInterval(function () {
+    timer = onScreenInterval(root, function () {
       if (document.hidden || userTookOver) return;
       v = v % 5 + 1;
       paint(v);
@@ -639,7 +740,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
     stars.forEach(function (s) {
       s.addEventListener("click", function () {
         userTookOver = true;
-        if (timer) clearInterval(timer);
+        if (timer) timer();
       }, { once: true });
     });
   });
@@ -648,7 +749,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
   document.querySelectorAll('[data-demo="stepper"]').forEach(function (root) {
     var num = root.querySelector("b");
     var v = 1, dir = 1, timer = null, userTookOver = false;
-    timer = setInterval(function () {
+    timer = onScreenInterval(root, function () {
       if (document.hidden || userTookOver || root.contains(document.activeElement)) return;
       v += dir;
       if (v >= 5) { v = 5; dir = -1; }
@@ -658,7 +759,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
     root.querySelectorAll("[data-s]").forEach(function (b) {
       b.addEventListener("click", function () {
         userTookOver = true;
-        if (timer) clearInterval(timer);
+        if (timer) timer();
       }, { once: true });
     });
   });
@@ -676,18 +777,19 @@ if (action === "pop-cancel" || action === "pop-ok") {
         timers.push(setTimeout(function () { type(i + 1); }, 450));
       } else {
         timers.push(setTimeout(function () {
+          timers = [];
+          if (root.contains(document.activeElement)) { type(0); return; }
           input.value = "";
           input.dispatchEvent(new Event("input", { bubbles: true }));
           timers.push(setTimeout(function () { type(0); }, 2200));
         }, 2400));
       }
     }
-    var sObs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { type(0); sObs.disconnect(); }
-      });
-    }, { threshold: 0.4 });
-    sObs.observe(root);
+    onVisibility(root, (active) => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      if (active && !root.contains(document.activeElement)) type(0);
+    });
   });
 
   // back-to-top demo
@@ -715,6 +817,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
 
   var SCRAMBLE_CHARS = "!<>-_\\/[]{}=+*^?#01";
   function runScramble(el) {
+    if (reducedMotion.matches) return;
     var target = el.getAttribute("data-text") || "";
     var resolved = 0, frame = 0, total = target.length;
     clearInterval(el._sct);
@@ -745,20 +848,21 @@ if (action === "pop-cancel" || action === "pop-ok") {
     var t = scope.querySelector('[data-demo="fontload"] .dm-fl-text');
     if (t) {
       t.classList.toggle("swapped");
-      t.textContent = t.classList.contains("swapped") ? "Web font loaded (simulated)" : "Showing system font";
-      el.textContent = t.classList.contains("swapped") ? "Reset" : "Simulate font swap";
+      t.textContent = t.classList.contains("swapped") ? local("Web font loaded (simulated)") : local("Showing system font");
+      el.textContent = t.classList.contains("swapped") ? local("Reset") : local("Simulate font swap");
     }
   });
 
   function initNewDemos(root) {
     root = root || document;
     root.querySelectorAll('[data-demo="scramble"] .dm-scramble').forEach(function (el) {
-      if (!el._sctInit) { el._sctInit = true; runScramble(el); }
+      onVisibility(el, (active) => { if (active && !el._sctInit) { el._sctInit = true; runScramble(el); } });
     });
     root.querySelectorAll('[data-demo="magbtn"]').forEach(function (zone) {
       if (zone._magInit) return; zone._magInit = true;
       var btn = zone.querySelector(".dm-mag");
       zone.addEventListener("pointermove", function (ev) {
+        if (reducedMotion.matches || !finePointer.matches || ev.pointerType === "touch") return;
         var b = btn.getBoundingClientRect();
         var dx = ev.clientX - (b.left + b.width / 2), dy = ev.clientY - (b.top + b.height / 2);
         var dist = Math.sqrt(dx * dx + dy * dy), pull = Math.max(0, 1 - dist / 90);
@@ -780,6 +884,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
       if (zone._curInit) return; zone._curInit = true;
       var dot = zone.querySelector(".dm-curd");
       zone.addEventListener("pointermove", function (ev) {
+        if (reducedMotion.matches || !finePointer.matches || ev.pointerType === "touch") return;
         var r = zone.getBoundingClientRect();
         dot.style.left = (ev.clientX - r.left) + "px";
         dot.style.top = (ev.clientY - r.top) + "px";
@@ -792,6 +897,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
     root.querySelectorAll('[data-demo="tiltcard"]').forEach(function (card) {
       if (card._tiltInit) return; card._tiltInit = true;
       card.addEventListener("pointermove", function (ev) {
+        if (reducedMotion.matches || !finePointer.matches || ev.pointerType === "touch") return;
         var r = card.getBoundingClientRect();
         var px = (ev.clientX - r.left) / r.width - 0.5, py = (ev.clientY - r.top) / r.height - 0.5;
         card.style.transform = "perspective(500px) rotateY(" + (px * 16).toFixed(1) + "deg) rotateX(" + (-py * 16).toFixed(1) + "deg)";
@@ -801,6 +907,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
     root.querySelectorAll('[data-demo="spotlight"]').forEach(function (sp) {
       if (sp._spotInit) return; sp._spotInit = true;
       sp.addEventListener("pointermove", function (ev) {
+        if (reducedMotion.matches || !finePointer.matches || ev.pointerType === "touch") return;
         var r = sp.getBoundingClientRect();
         sp.style.setProperty("--mx", ((ev.clientX - r.left) / r.width * 100).toFixed(1) + "%");
         sp.style.setProperty("--my", ((ev.clientY - r.top) / r.height * 100).toFixed(1) + "%");

@@ -15,3 +15,6 @@
 - [Pro Engineering Pack](https://uidesignmd.com/pro/): Pricing and availability.
 - [About](https://uidesignmd.com/about/): Attribution and method.
 - [Sitemap](https://uidesignmd.com/sitemap.xml): All public pages.
+- [Open-Source Icon Library](https://uidesignmd.com/icons/): Search 22,461 self-hosted SVG icons and download or copy any icon. [Simplified Chinese](https://uidesignmd.com/zh/icons/).
+- [Design Resources](https://uidesignmd.com/resources/): 29 curated design references and a learning path.
+- [Spec Pack Builder](https://uidesignmd.com/guides/): Combine techniques and export DESIGN_SPEC.md, CLAUDE.md, or .cursorrules.

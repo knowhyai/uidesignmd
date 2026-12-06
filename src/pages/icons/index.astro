@@ -1,0 +1,90 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import CopyButton from '../../components/CopyButton.astro';
+import iconIndex from '../../../public/icons-data/index.json';
+
+const descriptions: Record<string, string> = {
+  lucide: 'Clean outline icons for everyday interfaces.',
+  tabler: 'An expansive set of consistent outline symbols.',
+  ph: 'Rounded shapes across a family of weights.',
+  heroicons: 'Outline and solid icons from the Tailwind team.',
+  'simple-icons': 'Brand marks for products and organizations.',
+  mdi: 'Filled symbols in the Material Design style.',
+};
+const setNames: Record<string, string> = { tabler: 'Tabler', heroicons: 'Heroicons', mdi: 'Material (MDI)' };
+const sets = iconIndex.sets.map((set) => ({ ...set, label: setNames[set.prefix] ?? set.name }));
+const total = sets.reduce((sum, { count }) => sum + count, 0).toLocaleString('en-US');
+const description = `Search ${total} self-hosted SVG icons from six open-source sets. Inspect, copy SVG, download a file, or copy a prompt for your coding assistant.`;
+---
+<Site title="Open-Source Icon Library" description={description} schema={{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Open-Source Icon Library', description }}>
+  <div class="wrap icons-library">
+    <header class="page-head">
+      <p class="eyebrow">{total} SVG icons</p>
+      <h1>Open-source icon library</h1>
+      <p class="lede">{description}</p>
+    </header>
+    <label class="icon-search" for="icon-q"><Icon name="search" /><span class="sr-only">Search icons</span><input id="icon-q" type="search" placeholder="Search icons, e.g. arrow, user, heart…" autocomplete="off" /></label>
+    <div class="icon-filters" id="icon-sets" role="group" aria-label="Filter by icon set">
+      <button type="button" data-iconset="featured" aria-pressed="true">Featured</button>
+      {sets.map(({ prefix, label }) => <button type="button" data-iconset={prefix} aria-pressed="false" data-preserve-english>{label}</button>)}
+    </div>
+    <p id="icons-status" class="mono icons-status" role="status" hidden></p>
+    <div class="icons-setgrid" id="icons-idle">
+      {sets.map(({ prefix, label, count, license }) => (
+        <button class="panel icon-setcard" type="button" data-iconset={prefix} data-spotlight>
+          <span class="set-top"><strong data-preserve-english>{label}</strong><span class="mono">{count.toLocaleString('en-US')}</span></span>
+          <span>{descriptions[prefix]}</span>
+          <span class="set-license mono" data-preserve-english>{license.spdx}</span>
+          <Icon name="arrow" size={16} />
+        </button>
+      ))}
+    </div>
+    <div id="icons-grid" class="icon-grid" hidden></div>
+    <button class="button" id="icons-more" type="button" hidden>Show more icons</button>
+    <p id="icons-empty" role="status" hidden>No icons matched. Try another English keyword.</p>
+    <p class="icons-license"><a class="text-link" href="/icons-data/LICENSES.txt">Icon licenses and attribution</a></p>
+  </div>
+  <dialog class="site-dialog" id="icon-modal" aria-labelledby="icon-modal-title">
+    <div class="dialog-head"><h2>Icon details</h2><button class="button compact" id="icon-modal-close" type="button">Close</button></div>
+    <div class="icon-preview" id="icon-modal-preview" aria-hidden="true"></div>
+    <h3 id="icon-modal-title"></h3>
+    <p class="mono" id="icon-modal-meta"></p>
+    <span id="icon-svg-source" hidden></span><span id="icon-prompt-source" hidden></span>
+    <div class="actions icon-actions">
+      <CopyButton id="icon-svg-source" label="Copy SVG" primary />
+      <button class="button" id="icon-act-dl" type="button">Download .svg</button>
+      <CopyButton id="icon-prompt-source" label="Copy AI Prompt" />
+    </div>
+  </dialog>
+  <script is:inline src="/icons-page.js" defer></script>
+</Site>
+<style is:global>
+  .icons-library .page-head { padding-bottom: 20px; }
+  .icon-search { display: flex; align-items: center; gap: 9px; width: min(100%, 600px); background: var(--canvas); color: var(--meta); border: 1px solid var(--line-strong); border-radius: var(--radius); padding-inline: 12px; }
+  .icon-search input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: none; color: var(--ink); }
+  .icon-search input:focus-visible { outline: 0; }
+  .icon-search:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .icon-filters { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0 22px; }
+  .icon-filters button { min-height: 39px; padding: 5px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--canvas); color: var(--ink); font-size: .82rem; }
+  .icon-filters [aria-pressed=true] { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+  .icons-setgrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+  .icon-setcard { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 9px; padding: clamp(12px, 2vw, 18px); border: 1px solid var(--line); text-align: start; color: var(--body); font-size: .88rem; }
+  .icon-setcard .set-top,.icon-setcard > span:nth-child(2) { grid-column: 1/-1; }
+  .set-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
+  .set-top strong { color: var(--ink); font-size: 1.05rem; }
+  .set-top .mono, .set-license { color: var(--meta); font-size: .76rem; }
+  .icon-setcard svg { color: var(--link); }
+  .icons-status,.icons-license { margin-block: 14px; font-size: .82rem; }
+  .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 7px; margin-bottom: 12px; }
+  .icon-cell { display: grid; place-items: center; gap: 6px; min-width: 0; min-height: 78px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); color: var(--ink); }
+  .icon-cell:hover { border-color: var(--blue); }
+  .icon-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .7rem; color: var(--body); }
+  .icon-ph,.icon-ph svg { width: 25px; height: 25px; }
+  #icon-modal { --dialog-width: 490px; }
+  .icon-preview { display: grid; place-items: center; min-height: 106px; margin-bottom: 14px; border-radius: var(--radius); background: var(--canvas-inset); }
+  .icon-preview svg { width: 58px; height: 58px; }
+  #icon-modal-title { overflow-wrap: anywhere; }
+  #icon-modal-meta { font-size: .82rem; margin-block: 6px 14px; }
+  @media (max-width: 740px) { .icons-setgrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+</style>

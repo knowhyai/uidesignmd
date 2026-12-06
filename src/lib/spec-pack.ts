@@ -144,7 +144,7 @@ export interface StarterPack {
 export const STARTER_PACKS: readonly StarterPack[] = [
   {
     id: "saas-dashboard",
-    name: { zh: "SaaS 仪表盘质感包", en: "SaaS Dashboard Polish" },
+    name: { zh: "SaaS 仪表盘质感包", en: "SaaS Dashboard Polish Pack" },
     desc: {
       zh: "后台首页一眼专业：顶栏、KPI 数据卡、等宽数字、内容卡片与悬停抬升，配上骨架屏、空状态、标签页与轻提示补齐加载 / 空 / 切换 / 反馈四态。",
       en: "A dashboard that reads professional at a glance: navbar, KPI stat cards, tabular numbers, content cards with hover lift, plus skeleton, empty state, tabs, and toast to cover loading, empty, switching, and feedback.",
@@ -153,7 +153,7 @@ export const STARTER_PACKS: readonly StarterPack[] = [
   },
   {
     id: "indie-landing",
-    name: { zh: "独立工具站首屏转化包", en: "Indie Tool Landing Conversion" },
+    name: { zh: "独立工具站首屏转化包", en: "Indie Tool Above-the-Fold Pack" },
     desc: {
       zh: "独立开发者产品落地页的转化骨架：顶栏 + 左右分屏首屏，淡入与交错入场，流光 CTA 按钮，定价表、用户评价与滚动数字建立信任，页脚收口。",
       en: "The conversion skeleton for an indie product landing page: navbar + split-screen hero, fade-in and staggered entrances, a shimmer CTA button, then pricing, testimonials, and count-up numbers for trust, closed by a footer.",
@@ -162,7 +162,7 @@ export const STARTER_PACKS: readonly StarterPack[] = [
   },
   {
     id: "mobile-rescue",
-    name: { zh: "移动端防翻车排错包", en: "Mobile Anti-fail Rescue" },
+    name: { zh: "移动端防翻车排错包", en: "Mobile Bulletproof Pack" },
     desc: {
       zh: "手机上最容易翻车的地方逐条兜底：响应式列数、抽屉导航、横向滚动留 swipe、流式字号、验证码输入、即时表单校验、防重复点击的加载按钮、减少动态偏好与返回顶部。",
       en: "A checklist for the places mobile UI most often breaks: responsive columns, drawer navigation, swipe-friendly horizontal scroll, fluid type, OTP input, inline validation, a loading button that blocks double taps, reduced motion, and back-to-top.",
@@ -171,7 +171,7 @@ export const STARTER_PACKS: readonly StarterPack[] = [
   },
   {
     id: "dark-premium",
-    name: { zh: "暗黑模式高级感包", en: "Dark Mode Premium" },
+    name: { zh: "暗黑模式高级感包", en: "Dark Mode Craft Pack" },
     desc: {
       zh: "深色主题不显廉价的组合拳：深浅色切换与 60-30-10 配色比例打底，毛玻璃与弥散渐变玻璃做层次，霓虹发光点睛，噪点质感与流体形状去塑料感，最后用缓动曲线统一动效性格。",
       en: "The combo that keeps dark themes from feeling cheap: dark mode toggle and a 60-30-10 palette as the base, glassmorphism and aurora glass for depth, neon glow as the accent, grain and blob shapes to kill the plastic look, all unified by easing curves.",

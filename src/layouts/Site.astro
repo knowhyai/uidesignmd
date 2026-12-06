@@ -17,6 +17,16 @@ const image = new URL('/og.svg', SITE_URL);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fafafa" />
+    <script is:inline>
+      (() => {
+        const preferred = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        let saved;
+        try { saved = localStorage.getItem('uidesignmd-theme'); } catch {}
+        const theme = saved === 'dark' || saved === 'light' ? saved : preferred;
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#09090b' : '#fafafa';
+      })();
+    </script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -49,6 +59,9 @@ const image = new URL('/og.svg', SITE_URL);
               {label}{href === '/pro/' && <Icon name="up" size={13} />}
             </a>
           ))}
+          <button class="nav-link theme-switch" type="button" aria-label="Dark theme" aria-pressed="false" data-theme-toggle>
+            <span class="theme-moon"><Icon name="moon" /></span><span class="theme-sun"><Icon name="sun" /></span>
+          </button>
           <a class="nav-link language-switch" href={`/zh${canonical.pathname}`} lang="zh-CN" hreflang="zh-Hans">中文</a>
         </nav>
       </div>
@@ -65,6 +78,7 @@ const image = new URL('/og.svg', SITE_URL);
     <p class="sr-only" id="clipboard-status" role="status"></p>
     <script>
       import '../client/copy';
+      import '../client/site-effects';
       const switcher = document.querySelector<HTMLAnchorElement>('.language-switch');
       if (switcher) {
         const keepLocation = () => {

@@ -23,7 +23,7 @@ const standalone = standaloneScript && [
   '</html>',
 ].join('\n');
 ---
-<section class="lab-card panel" id={id} aria-labelledby={`${id}-heading`}>
+<section class="lab-card panel" data-spotlight data-reveal id={id} aria-labelledby={`${id}-heading`}>
   <header><h2 id={`${id}-heading`}>{title}</h2><p>{description}</p></header>
   <div class="lab-demo"><slot /></div>
   <details class="lab-code">
@@ -59,7 +59,7 @@ const standalone = standaloneScript && [
   .lab-code pre { max-height: 215px; }
   .lab-quick { margin-top: 6px; }
   .lab-stage { display: grid; place-items: center; min-height: 158px; padding: 12px; position: relative; isolation: isolate; }
-  .lab-stage-dark { background: var(--ink); color: var(--canvas); border-radius: 7px; }
+  .lab-stage-dark { background: var(--dark-surface); color: var(--dark-ink); border-radius: 7px; }
   .lab-stage-dark p { color: #d1d1d1; }
   .lab-stage output { font: 500 .72rem var(--mono); }
   .lab-control-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }

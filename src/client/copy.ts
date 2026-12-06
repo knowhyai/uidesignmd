@@ -9,7 +9,7 @@ function fallbackCopy(value: string) {
   field.value = value;
   field.readOnly = true;
   field.style.cssText = 'position:fixed;inset:0;opacity:0;pointer-events:none';
-  document.body.append(field);
+  (previous?.closest('dialog[open]') ?? document.body).append(field);
   field.select();
   try {
     if (!document.execCommand('copy')) throw new Error('Clipboard unavailable');

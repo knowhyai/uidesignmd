@@ -7,16 +7,18 @@ export const SUPPORT_SLA = 'two business days';
 
 export const navigation = [
   { label: 'DESIGN.md', href: '/design-md/' },
+  { label: 'Guides', href: '/guides/' },
+  { label: 'Icons', href: '/icons/' },
   { label: 'Motion', href: '/motion-lab/' },
   { label: 'Scroll', href: '/scroll-lab/' },
   { label: 'VFX', href: '/vfx-controls/' },
   { label: 'Anti-Slop', href: '/anti-slop/' },
-  { label: 'Guides', href: '/guides/' },
   { label: 'Skills', href: '/skills/' },
   { label: 'MCP', href: '/mcp/' },
   { label: 'Pro', href: '/pro/' },
 ];
 export const legalNavigation = [
+  { label: 'Resources', href: '/resources/' },
   { label: 'About', href: '/about/' },
   { label: 'Terms', href: '/terms/' },
   { label: 'Privacy', href: '/privacy/' },

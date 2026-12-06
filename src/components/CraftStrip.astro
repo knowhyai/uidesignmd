@@ -1,0 +1,81 @@
+---
+import Icon from './Icon.astro';
+import iconIndex from '../../public/icons-data/index.json';
+import { brands } from '../data/brands';
+import { techniques } from '../data/techniques';
+
+const figures = [
+  { value: brands.length, label: 'Systems' },
+  { value: techniques.length, label: 'Live demos' },
+  { value: iconIndex.sets.reduce((total, set) => total + set.count, 0), label: 'Icons' },
+];
+---
+<div class="craft-strip" aria-label="Interactive homepage demos">
+  <div class="panel craft-tile magnetic-tile" data-magnetic data-spotlight>
+    <span class="craft-label mono">Magnetic button</span>
+    <a class="button primary magnetic-button" href="/guides/">Try the guides <Icon name="arrow" size={14} /></a>
+  </div>
+  <a class="panel craft-tile spotlight-tile" href="/icons/" data-spotlight>
+    <span class="craft-label mono">Pointer spotlight</span>
+    <span class="spotlight-link"><Icon name="grid" size={17} /> Browse icons <Icon name="arrow" size={14} /></span>
+  </a>
+  <div class="panel craft-tile metrics-tile" data-spotlight>
+    <div class="metrics-head">
+      <span class="craft-label mono">Library counts</span>
+      <button type="button" class="metric-replay" aria-label="Replay the counter" data-count-replay><Icon name="replay" size={14} /></button>
+    </div>
+    <div class="craft-metrics">
+      {figures.map(({ value, label }) => (
+        <div><strong aria-hidden="true" data-roll-to={value}>{value.toLocaleString('en-US')}</strong><span class="sr-only">{value}</span><span>{label}</span></div>
+      ))}
+    </div>
+  </div>
+</div>
+<style>
+  .craft-strip { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 8px; max-width: 900px; margin: 0 auto 20px; }
+  .craft-tile { min-height: 91px; display: grid; align-content: space-between; justify-items: start; gap: 8px; padding: 11px 13px; border: 1px solid var(--line); }
+  .craft-label { color: var(--meta); font-size: .7rem; }
+  .magnetic-button { min-height: 36px; border-radius: var(--radius-pill); padding-inline: 11px; font-size: .77rem; }
+  .spotlight-tile { background: radial-gradient(165px circle at var(--spot-x, 70%) var(--spot-y, 75%), color-mix(in srgb, var(--blue), transparent 90%), transparent), var(--canvas); }
+  .spotlight-link { display: flex; align-items: center; gap: 7px; min-height: 36px; font-size: .84rem; font-weight: 600; }
+  .spotlight-link :global(svg) { color: var(--link); }
+  .metrics-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .metric-replay { background: none; color: var(--link); border: 1px solid var(--line); border-radius: 5px; min-width: 30px; min-height: 27px; }
+  .craft-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; width: 100%; }
+  .craft-metrics > div { display: grid; gap: 2px; }
+  .craft-metrics strong { font-size: 1rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .craft-metrics span { color: var(--meta); font-size: .68rem; }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .magnetic-button { translate: var(--mag-x, 0px) var(--mag-y, 0px); transition: translate 160ms var(--ease-out), background-color 160ms, transform 160ms; }
+  }
+  @media (max-width: 620px) {
+    .craft-strip { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .metrics-tile { grid-column: 1/-1; min-height: auto; }
+    .craft-metrics { grid-template-columns: 52px 72px minmax(0,1fr); gap: 10px; }
+  }
+</style>
+<script>
+  const counters = [...document.querySelectorAll<HTMLElement>('[data-roll-to]')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const numberFormat = new Intl.NumberFormat(document.documentElement.lang);
+  let frame: number;
+  function roll() {
+    cancelAnimationFrame(frame);
+    const start = performance.now();
+    function tick(now: number) {
+      const progress = reduced.matches ? 1 : Math.min(1, (now - start) / 850);
+      const eased = 1 - (1 - progress) ** 3;
+      for (const counter of counters) counter.textContent = numberFormat.format(Math.round(Number(counter.dataset.rollTo) * eased));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  const replay = document.querySelector<HTMLButtonElement>('[data-count-replay]')!;
+  replay.addEventListener('click', roll);
+  if (reduced.matches) replay.hidden = true;
+  reduced.addEventListener('change', () => {
+    replay.hidden = reduced.matches;
+    if (reduced.matches) roll();
+  });
+  if (!reduced.matches) roll();
+</script>

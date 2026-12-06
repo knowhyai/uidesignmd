@@ -1,0 +1,64 @@
+---
+import { techniques } from '../data/techniques';
+import CopyButton from './CopyButton.astro';
+import { SPEC_BASKET_LIMIT, SPEC_FORMATS, SPEC_STACKS } from '../lib/spec-pack';
+---
+<script id="spec-known" type="application/json" set:html={JSON.stringify(techniques.map(({ id }) => id))} />
+<div data-spec-root>
+  <aside class="spec-bar" data-spec-bar hidden aria-label="Spec Pack">
+    <p role="status"><b data-spec-count>0</b> selected</p>
+    <button class="button compact primary" type="button" data-spec-open>Open Spec Pack</button>
+    <button class="button compact" type="button" data-spec-clear>Clear</button>
+  </aside>
+  <dialog class="site-dialog spec-dialog" data-spec-dialog aria-labelledby="spec-title">
+    <header class="dialog-head">
+      <div><h2 id="spec-title">Spec Pack</h2><p>Export implementation rules and links from your selected guides.</p></div>
+      <button class="button compact" data-spec-close type="button">Close</button>
+    </header>
+    <div class="spec-layout">
+      <div class="spec-config">
+        <label>Target format<select data-spec-format>{SPEC_FORMATS.map(({ id, file }) => <option value={id}>{file}</option>)}</select></label>
+        <label>Stack hint<select data-spec-stack>{SPEC_STACKS.map(({ id, name }) => <option value={id}>{name.en}</option>)}</select></label>
+        <label>Project name (optional)<input type="text" data-spec-name maxlength="60" autocomplete="off" /></label>
+        <label>Output language<select data-spec-lang><option value="en" data-preserve-english>English</option><option value="zh">中文</option></select></label>
+        <section aria-labelledby="spec-selection">
+          <h3 id="spec-selection">Selected guides <span class="mono" data-spec-total>0 / {SPEC_BASKET_LIMIT}</span></h3>
+          <ul data-spec-list></ul>
+          <button class="button compact" type="button" data-spec-clear>Clear</button>
+        </section>
+      </div>
+      <div class="spec-document">
+        <div class="actions">
+          <CopyButton id="spec-preview" label="Copy Full Spec" compact primary />
+          <button class="button compact" type="button" data-spec-download>Download File</button>
+          <CopyButton id="spec-share" label="Copy Shareable URL" compact />
+        </div>
+        <span id="spec-share" hidden></span>
+        <p class="mono" data-spec-filename></p>
+        <pre id="spec-preview" tabindex="0" aria-label="Spec document preview"></pre>
+        <p data-spec-status role="status"></p>
+      </div>
+    </div>
+  </dialog>
+  <p class="spec-feedback" data-spec-feedback role="status" hidden></p>
+</div>
+<style>
+  .spec-bar { position: fixed; z-index: 20; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 6px 6px 12px; width: max-content; max-width: calc(100% - 18px); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--canvas); box-shadow: 0 8px 30px #0003; }
+  .spec-feedback { position: fixed; z-index: 21; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100% - 18px); width: max-content; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--canvas-inset); color: var(--ink); box-shadow: 0 8px 25px #0003; font-size: .85rem; }
+  .spec-bar p { font-size: .8rem; }
+  .spec-bar .button { border-radius: var(--radius-pill); }
+  :global(body:has([data-spec-bar]:not([hidden]))) { padding-bottom: 65px; }
+  .spec-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 18px; }
+  .spec-config,.spec-document { min-width: 0; display: grid; align-content: start; gap: 10px; }
+  .spec-config label { display: grid; gap: 4px; color: var(--body); font-size: .85rem; }
+  .spec-config :is(input,select) { width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--canvas-inset); color: var(--ink); }
+  .spec-config ul { display: grid; gap: 4px; padding: 0; margin: 10px 0; max-height: 190px; overflow: auto; list-style: none; }
+  .spec-config ul :global(li) { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; }
+  [data-spec-total] { color: var(--meta); font-size: .72rem; margin-inline-start: 5px; }
+  [data-spec-filename], [data-spec-status] { color: var(--meta); font-size: .8rem; }
+  pre { border: 1px solid var(--line); min-height: 180px; max-height: min(54dvh, 540px); white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 680px) { .spec-layout { grid-template-columns: minmax(0,1fr); } }
+</style>
+<script>
+  import '../client/spec-basket';
+</script>

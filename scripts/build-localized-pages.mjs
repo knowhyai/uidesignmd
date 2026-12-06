@@ -4,6 +4,8 @@ import { dirname, join } from 'node:path';
 import { parse, parseFragment, serialize, serializeOuter } from 'parse5';
 import { categories, techniques } from '../src/data/techniques.ts';
 import { CATEGORY_GUIDE } from '../src/data/categoryGuide.ts';
+import { STARTER_PACKS, SPEC_STACKS, SPEC_FORMATS } from '../src/lib/spec-pack.ts';
+import { categories as resourceCategories, resourceLabels, learningPath } from '../src/data/resources.ts';
 import { SITE_URL } from '../src/config/site.ts';
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
@@ -12,6 +14,24 @@ const extract = process.argv.includes('--extract');
 const source = {};
 const runtimeMessages = [
   'Action selected',
+  'Remove',
+  'Saved ✓',
+  'Submission failed. Try again.',
+  '3 unread messages',
+  'Submitting…',
+  'Traveler, the slimes outside town are gathering. Please help!',
+  'Take this wooden sword. May fortune guide you.',
+  'Web font loaded (simulated)',
+  'Showing system font',
+  'Reset',
+  'Simulate font swap',
+  '+100 gold',
+  'Iron sword acquired',
+  'Quest complete!',
+  'Remove {guide}',
+  'The pack reached its 20-guide limit.',
+  'Loading spec preview…',
+  'Could not load the preview. Close and reopen the pack to retry.',
   'AI Slop',
   'All eight specimens show {variant}.',
   'Arguments must be valid JSON.',
@@ -38,6 +58,16 @@ const brandTranslations = extract ? {} : readJson('src/i18n/brands-zh.json');
 const brandKey = (slug) => slug.replaceAll('.', '_');
 const brandDescriptions = Object.fromEntries(brands.map(({ slug, description }) => [brandKey(slug), description]));
 const original = new Map([
+  ...STARTER_PACKS.flatMap(({ name, desc }) => [[name.en, name.zh], [desc.en, desc.zh]]),
+  ...SPEC_STACKS.map(({ name }) => [name.en, name.zh]),
+  ...SPEC_FORMATS.map(({ file }) => [file, file]),
+  ...Object.values(resourceLabels).map(({ en, zh }) => [en, zh]),
+  ...resourceCategories.flatMap(({ titleEn, title, subtitleEn, subtitle, resources }) => [
+    [titleEn, title], [subtitleEn, subtitle],
+    ...resources.flatMap(({ nameEn, name, descEn, desc }) => [[nameEn ?? name, name], [descEn, desc]]),
+  ]),
+  [learningPath.titleEn, learningPath.title],
+  ...learningPath.steps.map(({ textEn, text }) => [textEn, text]),
   ...Object.values(CATEGORY_GUIDE).flatMap(({ whenEn, whenZh }) => whenEn.map((value, index) => [value, whenZh[index]])),
   ...categories.map(({ en, name }) => [en, name]),
   ...techniques.flatMap(({ nameEn, name, descEn, desc }) => [[nameEn, name], [descEn, desc]]),
@@ -53,7 +83,7 @@ const files = readdirSync('dist', { recursive: true }).filter((file) => /(?:^|\/
 const routes = new Set(files.map(route));
 const missing = new Set(extract ? [] : Object.keys(brandDescriptions).filter((key) => !brandTranslations[key]).map((key) => 'Brand: ' + key));
 const excludedTags = new Set(['style', 'script', 'code', 'pre', 'kbd', 'svg', 'textarea']);
-const localizedAttrs = new Set(['aria-label', 'placeholder', 'alt', 'data-demo-action']);
+const localizedAttrs = new Set(['aria-label', 'placeholder', 'alt', 'data-demo-action', 'data-tip', 'data-text']);
 const attr = (node, name) => node?.attrs?.find((item) => item.name === name)?.value;
 const hasClass = (node, name) => attr(node, 'class')?.split(/\s+/).includes(name);
 
@@ -180,9 +210,9 @@ function visit(node, english) {
       if (label === 'og:locale') item.value = 'zh_CN';
       if (/^(description|(?:og|twitter):(?:title|description)|og:image:alt)$/.test(label ?? '')) item.value = translate(item.value);
     }
-    if (localizedAttrs.has(item.name)) item.value = translate(item.value);
+    if (localizedAttrs.has(item.name) || (item.name === 'title' && hasClass(node, 'starter-description'))) item.value = translate(item.value);
     if (item.name === 'data-search') {
-      const guide = techniques.find(({ id }) => attr(node, 'href')?.split('/').at(-2) === id);
+      const guide = techniques.find(({ id }) => (attr(node, 'data-guide-id') ?? attr(node, 'href')?.split('/').at(-2)) === id);
       if (guide) item.value += ' ' + [guide.name, guide.desc, ...guide.plain].join(' ');
       const brand = brands.find(({ slug }) => item.value.startsWith(slug + ' ') || item.value.includes(' ' + slug + ' '));
       if (brand) item.value += ' ' + [translate(brand.category), original.get(brand.description)].filter(Boolean).join(' ');
@@ -210,7 +240,9 @@ for (const file of files) {
   writeFileSync(join('dist', file), html.replace('</head>', links + '</head>'));
 }
 if (extract) {
-  writeFileSync('src/i18n/en.json', JSON.stringify(source, null, 2) + '\n');
+  const previous = readJson('src/i18n/en.json');
+  const ordered = { ...Object.fromEntries(Object.keys(previous).filter((key) => key in source).map((key) => [key, source[key]])), ...source };
+  writeFileSync('src/i18n/en.json', JSON.stringify(ordered, null, 2) + '\n');
   writeFileSync('src/i18n/brands-en.json', JSON.stringify(brandDescriptions, null, 2) + '\n');
 }
 if (missing.size) {
