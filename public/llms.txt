@@ -1,13 +1,13 @@
 # UIDesignMD
 
-> 84 MIT-licensed design system references, 20 interactive UI demos, and 156 UI/UX design guides.
+> 84 MIT-licensed design system references, 42 interactive UI demos, and 156 UI/UX design guides.
 
 - [DESIGN.md Library](https://uidesignmd.com/design-md/): Visual palettes, specimens, raw Markdown, and implementation prompts.
 - [Motion Lab](https://uidesignmd.com/motion-lab/): Six motion and micro-interaction demos.
 - [Scroll Lab](https://uidesignmd.com/scroll-lab/): Eight interactive scrollytelling patterns.
 - [VFX Controls](https://uidesignmd.com/vfx-controls/): Six tactile animation demos.
 - [UI/UX Guides](https://uidesignmd.com/guides/): 156 pattern references, demos, and coding prompts.
-- [Remote MCP](https://uidesignmd.com/mcp/): Set up a Streamable HTTP client and try the five tools.
+- [Remote MCP](https://uidesignmd.com/mcp/): Set up a Streamable HTTP client and try the seven read-only tools.
 - [MCP API discovery](https://uidesignmd.com/api/mcp): JSON discovery and JSON-RPC 2.0 endpoint.
 - [Anti-Slop Lab](https://uidesignmd.com/anti-slop/): Eight interactive before-and-after specimens with audit rules.
 - [Agent UI Skills](https://uidesignmd.com/skills/): Curated skills, install commands, and source repositories.

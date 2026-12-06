@@ -1,4 +1,5 @@
 ---
+import { labTotal } from '../data/labs';
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
 import { brands } from '../data/brands';
@@ -20,7 +21,7 @@ const launchMail = `mailto:${SUPPORT_EMAIL}?subject=UIDesignMD%20Pro%20Pack`;
         <p class="price">$0</p>
         <ul>
           <li><Icon name="check" /> <span>{brands.length} full DESIGN.md references with swatches and free downloads</span></li>
-          <li><Icon name="check" /> <span>20 interactive lab demos with code and AI prompts</span></li>
+          <li><Icon name="check" /> <span>{labTotal} interactive lab demos with code and AI prompts</span></li>
           <li><Icon name="check" /> <span>{techniques.length} UI/UX guides with demos and implementation prompts</span></li>
         </ul>
         <a class="button" href="/design-md/">Open the free library <Icon name="arrow" size={16} /></a>

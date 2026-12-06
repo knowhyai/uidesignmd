@@ -1,26 +1,28 @@
 ---
 import Site from '../layouts/Site.astro';
 import LabCard from '../components/LabCard.astro';
+import StudioSpecimens from '../components/StudioSpecimens.astro';
+import { baseMotion, labCounts, motionGroups, motionFilters } from '../data/labs';
 import { sampleSection, reducedMotionCSS } from '../lib/lab-samples';
 import css from '../styles/motion-lab.css?raw';
 import js from '../client/motion-lab.ts?raw';
 import '../styles/motion-lab.css';
 
-const motion = [
-  ['press', 'Tactile press feedback', 'Hold each button. Tune the duration and scale on the right.', 'Compare delayed feedback with a fast 160ms press at scale(.97). Expose duration and scale on labeled controls. Use explicit transform transitions and keep focus and reduced-motion behavior.'],
-  ['popover', 'Origin-aware popover', 'Open from any corner. Turn on center origin to compare.', 'Anchor a popover to each trigger. Derive transform-origin from its corner. Transition opacity and scale from .95, close with Escape and outside clicks, and restore focus on keyboard dismissal.'],
-  ['morph', 'Blur-masked state morph', 'Save to see Idle, Saving, and Saved in one stable button.', 'Layer three labels in one fixed-size grid cell. Crossfade opacity with blur(2px) and minimal travel. Expose saving and saved states to assistive technologies and guard against duplicate submissions.'],
-  ['segmented', 'Clip-path tabs and hold-to-delete', 'Switch tabs, then hold Delete for two seconds. Release to cancel.', 'Clip a duplicate tab label track to the active item. Support arrow keys and visible focus. Require two seconds of pointer or keyboard hold, reverse the fill in 200ms on cancellation, and provide an accessible reset.'],
-  ['toast', 'Interruptible stacked toasts', 'Spawn several toasts, then hover or focus the stack to expand.', 'Stack at most three visible toasts with translate and scale. Use interruptible transitions for stacking, expansion, and dismissal. Keep dismiss buttons keyboard-accessible and announce each update.'],
-  ['spring', 'Spring curve playground', 'Drag the ball or tap Move to see the ball and card follow the same spring.', 'Use a damped spring equation with capped integration steps. Make the ball draggable, drive the card with the same spring, and add a keyboard-operable Move action. Draw the measured spring response and settle immediately in reduced motion.'],
-] as const;
 ---
-<Site title="Motion Lab" description="Six hands-on motion playgrounds for press feedback, anchored popovers, blur transitions, hold gestures, toasts, and spring physics.">
+<Site title="Motion Lab" description="Try pointer effects, borders, type, and state transitions with copyable code.">
   <div class="wrap">
-    <header class="page-head"><p class="eyebrow">6 interactive playgrounds</p><h1>Motion Lab</h1><p class="lede">Tune timing, origin, and spring physics on the controls themselves.</p></header>
+    <header class="page-head"><p class="eyebrow">{labCounts.motion} interactive playgrounds</p><h1>Motion Lab</h1><p class="lede">Tune the demos in place, then copy the interaction into your own project.</p></header>
+    <div class="lab-filter" aria-label="Filter motion patterns">
+      <div class="lab-pills">
+        {Object.entries(motionFilters).map(([id, label]) => <button class="button compact" type="button" data-lab-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}>{label}</button>)}
+      </div>
+      <label class="lab-search"><span class="sr-only">Search motion patterns</span><input type="search" placeholder="Search motion patterns" data-lab-search /></label>
+    </div>
+    <p data-lab-empty role="status" hidden>No patterns match your search.</p>
     <div class="lab-grid">
-      {motion.map(([id, title, description, prompt]) => (
-        <LabCard id={id} title={title} description={description} samples={[
+      <StudioSpecimens lab="motion" />
+      {baseMotion.map(([id, title, description, prompt]) => (
+        <LabCard id={id} title={title} description={description} group={motionGroups[id]} tags={motionFilters[motionGroups[id]]} samples={[
           { label: 'CSS / Tailwind', code: sampleSection(css, id) + '\n\n' + reducedMotionCSS() },
           { label: 'TypeScript', code: js.split('\n')[0] + '\n\n' + sampleSection(js, id) },
           { label: 'AI Prompt', code: prompt },
@@ -67,4 +69,40 @@ const motion = [
 </Site>
 <script>
   import '../client/motion-lab';
+
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-lab-filter]')];
+  const search = document.querySelector<HTMLInputElement>('[data-lab-search]')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-lab-group]')];
+  const empty = document.querySelector<HTMLElement>('[data-lab-empty]')!;
+  let group = 'all';
+  function filterCards() {
+    const terms = search.value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const card of cards) {
+      const text = card.dataset.labSearchText!.toLowerCase();
+      const words = text.split(/[^a-z0-9]+/);
+      const matches = terms.every((term) => /^[a-z0-9]+$/.test(term) ? words.includes(term) : text.includes(term));
+      card.hidden = !(group === 'all' || card.dataset.labGroup === group) || !matches;
+      if (!card.hidden) shown++;
+    }
+    empty.hidden = shown !== 0;
+  }
+  for (const filter of filters) {
+    filter.addEventListener('click', () => {
+      group = filter.dataset.labFilter!;
+      filters.forEach((item) => item.setAttribute('aria-pressed', String(item === filter)));
+      filterCards();
+    });
+  }
+  search.addEventListener('input', filterCards);
 </script>
+
+<style>
+  .lab-filter { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-bottom:16px; }
+  .lab-pills { display:flex; flex-wrap:wrap; gap:6px; }
+  .lab-pills button { border-radius:99px; }
+  .lab-pills [aria-pressed="true"] { background:var(--ink); color:var(--canvas); }
+  .lab-search { flex:1 1 180px; max-width:265px; }
+  .lab-search input { display:block; width:100%; min-height:36px; padding:5px 11px; border:1px solid var(--line-strong); border-radius:8px; background:var(--canvas); color:var(--ink); font-size:.83rem; }
+  @media (max-width: 660px) { .lab-search { max-width:none; } }
+</style>

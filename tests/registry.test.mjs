@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
 const read = (path) => readFileSync(`dist/${path}`, 'utf8');
@@ -13,9 +13,9 @@ test('Pages invokes the Function for the MCP route only', () => {
 
 test('registry index contains every lab exactly once', () => {
   expect(registry).toMatchObject({ $schema: 'https://ui.shadcn.com/schema/registry.json', name: 'uidesignmd', homepage: 'https://uidesignmd.com' });
-  expect(labs).toHaveLength(20);
+  expect(labs).toHaveLength(42);
   expect(registry.items.map(({ name }) => name)).toEqual(labs.map(({ id }) => id));
-  expect(new Set(labs.map(({ id }) => id)).size).toBe(20);
+  expect(new Set(labs.map(({ id }) => id)).size).toBe(42);
 });
 
 test.each(labs)('$lab/$id ships installable code and matches the public card', (lab) => {
@@ -28,6 +28,9 @@ test.each(labs)('$lab/$id ships installable code and matches the public card', (
   expect(file).toMatchObject({ path: `components/uidesignmd/${lab.id}.tsx`, type: 'registry:component' });
   expect(file.content).toContain('sandbox="allow-scripts"');
   const document = JSON.parse(file.content.match(/^const specimen = (.+)$/m)[1]);
+  expect(document).toBe(lab.standaloneHtml);
+  expect(lab.titleZh).toMatch(/\p{Script=Han}/u);
+  expect(lab.summaryZh).toMatch(/\p{Script=Han}/u);
   expect(document).toContain(lab.html);
   expect(document).toContain(lab.css);
   expect(document).toContain(lab.js);
@@ -47,3 +50,34 @@ test('exported references match the same canonical pages and licensed source', (
   }
   expect(json('api/anti-slop.json')).toHaveLength(8);
 });
+
+test('ships the public MCP registry manifest', () => {
+  expect(json('server.json')).toMatchObject({
+    $schema: 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json',
+    name: 'com.uidesignmd/uidesignmd',
+    remotes: [{ type: 'streamable-http', url: 'https://uidesignmd.com/api/mcp' }],
+  });
+});
+
+test('keeps 84 licensed references with correct brand names and no retired branding', () => {
+  const files = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(?:astro|ts|m?js|css|js|svg|md|txt|json|xml|html)$/i.test(entry.name))
+    .map((entry) => `${entry.parentPath}/${entry.name}`);
+  expect(files('src/data/design-md').filter((file) => file.endsWith('.md'))).toHaveLength(84);
+  expect(allBrandSpecs()).toHaveLength(84);
+  for (const folder of ['src', 'public', 'functions', 'dist']) {
+    for (const file of files(folder)) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/knowhy|stripi|sentri-inspired|shopifi-inspired|slacc-inspired|superhumon-inspired|supabaze-inspired/i);
+    }
+  }
+});
+
+function allBrandSpecs() {
+  const systems = json('api/design-systems.json');
+  for (const system of systems) {
+    expect(system.summaryZh).toMatch(/\p{Script=Han}/u);
+    expect(system.categoryZh).toMatch(/\p{Script=Han}/u);
+    expect(system.keyGuidelines.length).toBeGreaterThan(0);
+  }
+  return systems;
+}

@@ -1,0 +1,127 @@
+---
+import LabCard from './LabCard.astro';
+import { sampleSection } from '../lib/lab-samples';
+import { motionSpecimens, scrollSpecimens, vfxSpecimens, motionGroups, motionFilters } from '../data/labs';
+import style from '../styles/studio-labs.css?raw';
+import script from '../client/studio-labs.js?raw';
+import '../styles/studio-labs.css';
+
+const { lab } = Astro.props as { lab: 'motion' | 'scroll' | 'vfx' };
+const specimens = { motion: motionSpecimens, scroll: scrollSpecimens, vfx: vfxSpecimens }[lab];
+const ranges: Record<string, [string, string, number, number, number, number, string?]> = {
+  'magnetic-button': ['Pull', 'pull', 0, 35, 18, 1, ' px'],
+  'tilt-3d-card': ['Tilt', 'tilt', 0, 20, 12, 1, '°'],
+  'spotlight-card': ['Light radius', 'radius', 55, 175, 115, 5, ' px'],
+  'border-beam': ['Lap duration', 'duration', 2, 9, 4, .5, ' s'],
+  'number-ticker': ['Count duration', 'duration', 300, 1400, 840, 20, ' ms'],
+  'velocity-marquee': ['Speed', 'speed', 12, 100, 38, 2, ' px/s'],
+  'progressive-blur-edge': ['Blur', 'blur', 0, 18, 12, 1, ' px'],
+  'scroll-comparison-slider': ['Split', 'split', 0, 100, 50, 1, '%'],
+  'aurora-mesh-card': ['Glow', 'glow', 10, 100, 70, 5, '%'],
+  'liquid-glass-surface': ['Frost', 'frost', 0, 25, 12, 1, ' px'],
+  'sonar-pulse-radar': ['Cadence', 'cadence', 1, 4, 2, .25, ' s'],
+};
+const actions: Record<string, string> = {
+  'animated-beam': 'Send signal', 'number-ticker': 'Replay count', 'text-scramble': 'Decode',
+  'blur-word-stagger': 'Replay headline', 'velocity-marquee': 'Pause tracks',
+  'bento-stagger-reveal': 'Replay tiles', 'dot-grid-ripple': 'Pulse grid', 'sonar-pulse-radar': 'Pause pulse',
+};
+const glyphs = [
+  ['Library', 'M3 4h6v16H3zM13 4h8v7h-8zM13 15h8v5h-8z'],
+  ['Layers', 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5'],
+  ['Activity', 'M3 12h4l3-7 4 14 3-7h4'],
+  ['Settings', 'M5 4v16M12 4v16M19 4v16M2 9h6m1 6h6m1-6h6'],
+];
+const headline = ['Make', 'the', 'next', 'step', 'clear.'];
+const passage = ['A', 'good', 'interface', 'makes', 'the', 'next', 'step', 'easy', 'to', 'see.'];
+const bento = [['Sessions', '8,402'], ['Conversion', '4.8%'], ['Latency', '42 ms'], ['Uptime', '99.9%']];
+---
+{specimens.map(([id, title, description, prompt]) => {
+  const css = sampleSection(style, 'shared') + '\n\n/* specimen */\n' + sampleSection(style, id);
+  const js = `{${sampleSection(script, 'shared')}\nconst mount = ${sampleSection(script, id)};\nwireStudio('${id}', mount);\n}`;
+  const range = ranges[id];
+  const action = actions[id];
+  const pause = id === 'sonar-pulse-radar' || id === 'velocity-marquee';
+  const group = lab === 'motion' ? motionGroups[id] : undefined;
+  return (
+    <LabCard id={id} title={title} description={description} group={group} tags={group && motionFilters[group]}
+      samples={[{ label: 'CSS', code: css }, { label: 'JavaScript', code: js }, { label: 'AI Prompt', code: prompt }]}>
+      <div class="studio" data-studio={id}>
+        <div class="studio-stage">
+          {id === 'magnetic-button' && <div class="studio-magnet-zone"><button class="studio-cta" type="button" data-target>Launch preview <span aria-hidden="true">↗</span></button><output data-status role="status" data-success="Preview active"></output></div>}
+          {id === 'macos-dock' && <div class="studio-dock">
+            {glyphs.map(([name, path], index) => <button aria-label={name} aria-pressed={index === 0 ? 'true' : 'false'} type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path}/></svg>
+            </button>)}
+          </div>}
+          {id === 'spotlight-card' && <div class="studio-object studio-spotlight" data-target><small>Workspace</small><strong>Night shift</strong><span>Pointer spotlight</span></div>}
+          {id === 'tilt-3d-card' && <div class="studio-tilt-zone"><div class="studio-object studio-tilt-card" data-target><span class="studio-chip" aria-hidden="true">◇</span><small>Access card</small><strong>Studio Pass</strong></div></div>}
+          {id === 'border-beam' && <div class="studio-object studio-beam-box"><small>Deployment</small><strong><i class="studio-live"></i> Ready to ship</strong>
+            <svg viewBox="0 0 250 94" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="studio-beam-gradient"><stop stop-color="#6a91ff"/><stop offset="1" stop-color="#a06dff"/></linearGradient></defs>
+              <rect x="1.5" y="1.5" width="247" height="91" rx="11" pathLength="100" fill="none" stroke="url(#studio-beam-gradient)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>}
+          {id === 'animated-beam' && <div class="studio-signal" data-target>
+            <svg viewBox="0 0 264 94" aria-hidden="true"><path d="M 29 66 C 105 66 156 27 235 27" pathLength="100"/><path d="M 29 66 C 105 66 156 27 235 27" pathLength="100"/></svg>
+            <span>API</span><span>App</span>
+          </div>}
+          {id === 'number-ticker' && <div class="studio-object studio-metric"><small>Monthly revenue</small><strong data-target aria-hidden="true">$48,250</strong><span class="sr-only" data-status aria-live="polite">$48,250</span><span class="studio-up">↑ 12.4%</span></div>}
+          {id === 'text-scramble' && <div class="studio-object studio-decode"><small>Terminal</small><strong data-target aria-hidden="true">SIGNAL READY</strong><span class="sr-only">Signal ready</span></div>}
+          {id === 'blur-word-stagger' && <div class="studio-headline" data-target><span class="sr-only">{headline.join(' ')}</span>{headline.map((word) => <span data-word aria-hidden="true">{word}</span>)}</div>}
+          {id === 'morphing-dialog' && <>
+            <button type="button" class="studio-object studio-dialog-trigger" data-target aria-haspopup="dialog"><small>Release notes</small><strong>Workspace update <span aria-hidden="true">↗</span></strong></button>
+            <dialog class="studio-dialog" aria-labelledby="studio-dialog-title"><small>Release notes</small><h3 id="studio-dialog-title">Workspace update</h3><p>Review recent changes and keep your team in sync.</p><form method="dialog"><button class="studio-cta" autofocus>Close preview</button></form></dialog>
+          </>}
+          {id === 'spring-accordion' && <div class="studio-object studio-accordion">
+            <button type="button" aria-expanded="false" aria-controls="studio-accordion-body" data-target>Delivery options <span aria-hidden="true">⌄</span></button>
+            <div id="studio-accordion-body" aria-hidden="true" class="studio-accordion-body"><div><p>Standard delivery takes 3–5 business days.</p></div></div>
+          </div>}
+          {id === 'copy-morph-button' && <div class="studio-copy">
+            <code>--radius: 12px;</code>
+            <button class="studio-cta" data-target type="button"><span>Copy token</span><i aria-hidden="true">⧉</i><i aria-hidden="true">✓</i><i class="studio-burst" aria-hidden="true">✧</i></button>
+            <output data-status role="status" data-success="Copied to clipboard." data-failure="Copy failed"></output>
+          </div>}
+          {id === 'velocity-marquee' && <div class="studio-marquee" tabindex="0" role="region" aria-label="Marquee speed scroll area" data-scroll>
+            <div><div data-track aria-hidden="true">{[0, 1, 2, 3].map(() => <span>Orbit ◇ Relay ◇ Signal ◇ Console ◇ </span>)}</div>
+            <div data-track aria-hidden="true">{[0, 1, 2, 3].map(() => <span>Studio ✦ Frame ✦ Vector ✦ Layer ✦ </span>)}</div></div><div class="studio-scroll-spacer"></div>
+          </div>}
+          {id === 'word-highlight-scroll' && <div class="studio-scroll" tabindex="0" role="region" aria-label="Word highlight scroll area" data-scroll>
+            <div class="studio-scroll-story"><div class="studio-pin"><p class="studio-passage"><span class="sr-only">{passage.join(' ')}</span>{passage.map((word, index) => <span aria-hidden="true" data-passage-word={index}>{word}{' '}</span>)}</p></div></div>
+          </div>}
+          {id === 'perspective-tilt-scroll' && <div class="studio-scroll" tabindex="0" role="region" aria-label="Perspective scroll area" data-scroll>
+            <div class="studio-scroll-story"><div class="studio-pin"><div class="studio-object studio-dashboard" data-target><small>Traffic overview</small><strong>8,402</strong><div aria-hidden="true">{[22, 40, 31, 53, 45, 67, 64, 86, 77, 94].map((height) => <i style={`--height:${height}%`}/>)}</div></div></div></div>
+          </div>}
+          {id === 'progressive-blur-edge' && <div class="studio-fade-frame">
+            <div class="studio-scroll" tabindex="0" role="region" aria-label="Activity list" data-scroll>
+              <ul>{['New workspace', 'Invite accepted', 'Design published', 'Tokens synced', 'Review completed', 'Version restored', 'Export ready'].map((item) => <li><i class="studio-live"></i>{item}</li>)}</ul>
+            </div>
+          </div>}
+          {id === 'bento-stagger-reveal' && <div class="studio-scroll" tabindex="0" role="region" aria-label="Bento reveal scroll area" data-scroll>
+            <p class="studio-bento-instruction">Scroll to the metrics ↓</p>
+            <div class="studio-bento" data-target>{bento.map(([label, value]) => <div class="studio-object"><small>{label}</small><strong>{value}</strong></div>)}</div>
+          </div>}
+          {id === 'scroll-comparison-slider' && <div class="studio-scroll" tabindex="0" role="region" aria-label="Comparison scroll area" data-scroll>
+            <div class="studio-scroll-story"><div class="studio-pin"><div class="studio-compare" data-target>
+              <div><small>After</small><strong>Surface</strong><span aria-hidden="true"></span></div>
+              <div><small>Before</small><strong>Surface</strong><span aria-hidden="true"></span></div><i aria-hidden="true"></i>
+            </div></div></div>
+          </div>}
+          {id === 'dot-grid-ripple' && <canvas width="340" height="126" data-target aria-hidden="true"></canvas>}
+          {id === 'aurora-mesh-card' && <div class="studio-object studio-aurora"><small>Atmosphere</small><strong>Aurora</strong><span>Ambient lighting</span></div>}
+          {id === 'liquid-glass-surface' && <div class="studio-glass-field"><div class="studio-object studio-glass"><small>Material study</small><strong>Liquid glass</strong></div></div>}
+          {id === 'sonar-pulse-radar' && <div class="studio-radar"><div aria-hidden="true"><i></i><i></i><b></b></div><span><i class="studio-live"></i> Signal active</span></div>}
+        </div>
+        {(range || action) && <div class="studio-controls">
+          {range && <label><span>{range[0]}</span><output for={`studio-${id}-range`}>{range[4]}{range[6]}</output>
+            <input id={`studio-${id}-range`} type="range" data-range={range[1]} data-unit={range[6] ?? ''} min={range[2]} max={range[3]} value={range[4]} step={range[5]} />
+          </label>}
+          {action && <button type="button" class="studio-action" data-action aria-pressed={pause ? 'false' : undefined}>{action}</button>}
+        </div>}
+      </div>
+    </LabCard>
+  );
+})}
+<script>
+  import '../client/studio-labs.js';
+</script>

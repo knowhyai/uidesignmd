@@ -7,11 +7,12 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/build-agent-assets.mjs && node scripts/build-localized-pages.mjs",
+    "build": "astro build && node scripts/build-localized-pages.mjs && node scripts/build-agent-assets.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "test": "npm run build && vitest run",
     "test:e2e": "node scripts/verify-uidesignmd.mjs",
+    "test:e2e:r4b": "node scripts/verify-r4b.mjs",
     "pack:pro": "node scripts/build-pro-pack.mjs"
   },
   "dependencies": {

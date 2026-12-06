@@ -1,9 +1,9 @@
 # UIDesignMD
 
-Standalone English design references, UI engineering labs, and pattern guides for `uidesignmd.com`.
+Bilingual design references, UI engineering labs, and pattern guides for `uidesignmd.com`.
 
 - 84 MIT-licensed DESIGN.md files with visual specimens and copyable prompts.
-- 20 interactive examples across the Motion, Scroll, and VFX labs.
+- 42 interactive examples across the Motion, Scroll, and VFX labs.
 - 156 migrated design guides with live demos and English implementation prompts.
 - Pro pricing, support policies, and a configurable Creem checkout link.
 
@@ -17,19 +17,22 @@ npm run dev
 npm run build
 npm test
 npm run test:e2e
+npm run test:e2e:r4b
 ```
 
-The site builds to `dist/`. Static pages and datasets are served directly by Cloudflare Pages. The only route handled by a Pages Function is `/api/mcp`. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory and `SCREENSHOT_SET=r2` to capture the eight R2 screenshots. The verification script starts and stops its own local preview.
+The site builds to `dist/`. Static pages and datasets are served directly by Cloudflare Pages. The only route handled by a Pages Function is `/api/mcp`. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory and `SCREENSHOT_SET=r2` to capture the eight R2 screenshots. Each verification script manages its own preview. The R4b suite exercises the Pages Function over local HTTP in both languages and themes.
 
 ## Agent endpoints and registry
 
 `/mcp/` documents the Streamable HTTP endpoint and includes a Tool Inspector. `npm run preview` serves the same response data from the generated files under `dist/api/`. For a local Pages runtime, run `npx wrangler pages dev dist` after building.
 
+The MCP registry manifest is available at `/server.json`.
+
 The shadcn registry index is `/r/index.json`. Install an individual example with `npx shadcn@latest add https://uidesignmd.com/r/press.json`. Each example includes the lab's HTML, CSS, and JavaScript in a sandboxed React iframe so the demo keeps its own styles and state.
 
 ## Reference provenance
 
-The vendored collection corresponds to the MIT-licensed files in [VoltAgent/awesome-design-md at revision 2f5d107](https://github.com/VoltAgent/awesome-design-md/tree/2f5d1079d7401716c2fc6f49a7fa4e0974c28e61). The MIT notice accompanies the source and every user-facing export. Each page links to the reference at that revision. The ingestion script also normalizes one malformed metadata key to English.
+The vendored collection corresponds to the MIT-licensed files in [VoltAgent/awesome-design-md at revision 2f5d107](https://github.com/VoltAgent/awesome-design-md/tree/2f5d1079d7401716c2fc6f49a7fa4e0974c28e61). The MIT notice accompanies the source and every user-facing export. Each page links to the reference at that revision. The vendored metadata includes corrections for malformed fields and brand-name typos.
 
 The build consumes the committed Markdown and index. Refresh the data explicitly with a local copy of the permitted upstream collection.
 

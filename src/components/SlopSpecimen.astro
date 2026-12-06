@@ -1,9 +1,11 @@
 ---
+import { labTotal } from '../data/labs';
+import { tools } from '../lib/mcp-tools';
 const { focus } = Astro.props;
 const features = [
   { icon: '⚡', hype: 'Lightning fast', title: 'Token export', proof: 'CSS variables', detail: 'Copy a palette into your theme.' },
-  { icon: '🚀', hype: 'Super scalable', title: 'Pattern library', proof: '20 live demos', detail: 'Try the control before installing.' },
-  { icon: '✨', hype: 'AI-powered', title: 'Agent access', proof: '5 MCP tools', detail: 'Query the source from your editor.' },
+  { icon: '🚀', hype: 'Super scalable', title: 'Pattern library', proof: `${labTotal} live demos`, detail: 'Try the control before installing.' },
+  { icon: '✨', hype: 'AI-powered', title: 'Agent access', proof: `${tools.length} MCP tools`, detail: 'Query the source from your editor.' },
 ];
 const metrics = [['Sessions', '12,480', '+4.2%'], ['Qualified', '864', '+1.8%'], ['Conversion', '6.92%', '−0.2 pt']];
 ---

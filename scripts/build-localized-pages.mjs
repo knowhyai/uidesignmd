@@ -83,7 +83,7 @@ const files = readdirSync('dist', { recursive: true }).filter((file) => /(?:^|\/
 const routes = new Set(files.map(route));
 const missing = new Set(extract ? [] : Object.keys(brandDescriptions).filter((key) => !brandTranslations[key]).map((key) => 'Brand: ' + key));
 const excludedTags = new Set(['style', 'script', 'code', 'pre', 'kbd', 'svg', 'textarea']);
-const localizedAttrs = new Set(['aria-label', 'placeholder', 'alt', 'data-demo-action', 'data-tip', 'data-text']);
+const localizedAttrs = new Set(['aria-label', 'placeholder', 'alt', 'data-demo-action', 'data-tip', 'data-text', 'data-success', 'data-failure']);
 const attr = (node, name) => node?.attrs?.find((item) => item.name === name)?.value;
 const hasClass = (node, name) => attr(node, 'class')?.split(/\s+/).includes(name);
 
@@ -196,13 +196,39 @@ function visit(node, english) {
     messages.parentNode = node;
     node.childNodes.push(messages);
   }
+  if (attr(node, 'data-lab-prompt') !== undefined) {
+    const code = node.childNodes.find(({ tagName }) => tagName === 'code');
+    if (code) {
+      for (const child of code.childNodes) if (child.nodeName === '#text') child.value = translate(child.value);
+      return;
+    }
+  }
   if (excludedTags.has(tag) || attr(node, 'data-preserve-english') !== undefined) return;
   if (hasClass(node, 'sample-note') && brands.some(({ slug, fonts }) => fonts.length && english === `/design-md/${slug}/`)) return;
+  const passageIndex = attr(node, 'data-passage-word');
+  if (passageIndex !== undefined) {
+    const words = ['好', '的', '界', '面', '让', '下', '一', '步', '一目', '了然。'];
+    node.childNodes[0].value = words[Number(passageIndex)];
+    return;
+  }
   if (node.nodeName === '#text') node.value = translate(node.value);
   for (const item of node.attrs ?? []) {
     if (tag === 'html' && item.name === 'lang') item.value = 'zh-CN';
     if (item.name === 'href' && tag === 'a') item.value = localHref(item.value);
     if (item.name === 'href' && attr(node, 'rel') === 'canonical') item.value = SITE_URL + '/zh' + english;
+    if (item.name === 'data-lab-search-text') {
+      const header = node.childNodes.find(({ tagName }) => tagName === 'header');
+      const tag = item.value.split(' ').slice(1).join(' ');
+      const filterNames = ['Buttons & Pointer', 'Cards & Borders', 'Text & Numbers', 'Overlays & Feedback'];
+      const filter = filterNames.find((name) => tag.endsWith(name));
+      if (filter) item.value += ' ' + translate(filter);
+      for (const child of header.childNodes) {
+        if (child.tagName === 'h2' || child.tagName === 'p') {
+          const content = child.childNodes.map(({ value }) => value ?? '').join('');
+          item.value += ' ' + translate(content);
+        }
+      }
+    }
     if (item.name === 'data-search') item.value = item.value.toLowerCase();
     if (item.name === 'content') {
       const label = attr(node, 'name') ?? attr(node, 'property');

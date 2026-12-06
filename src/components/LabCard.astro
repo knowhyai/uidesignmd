@@ -1,5 +1,8 @@
 ---
 import CopyButton from './CopyButton.astro';
+import { stripTypeScriptTypes } from 'node:module';
+import { standaloneCSS, standaloneDocument } from '../lib/lab-samples';
+import siteCSS from '../styles/site.css?raw';
 import { registryCommand } from "../lib/mcp-tools";
 
 interface Props {
@@ -7,51 +10,45 @@ interface Props {
   title: string;
   description: string;
   samples: { label: string; code: string }[];
-  standaloneStyle?: string;
-  standaloneScript?: string;
+  group?: string;
+  tags?: string;
 }
-const { id, title, description, samples, standaloneStyle, standaloneScript } = Astro.props;
-const html = standaloneScript ? await Astro.slots.render('default') : '';
-const standalone = standaloneScript && [
-  '<!DOCTYPE html>',
-  '<html lang="en"><meta charset="utf-8">',
-  '<meta name="viewport" content="width=device-width, initial-scale=1">',
-  `<title>${title}</title>`,
-  `<style>\n${standaloneStyle}\n</style>`,
-  `<main>\n${html}\n</main>`,
-  '<script>\n' + standaloneScript + '\n</' + 'script>',
-  '</html>',
-].join('\n');
+const { id, title, description, samples, group, tags } = Astro.props;
+const markup = `<div class="lab-demo">${await Astro.slots.render('default')}</div>`;
+const [styles, script, prompt] = samples;
+const js = script.label === 'TypeScript' ? stripTypeScriptTypes(script.code) : script.code;
+const standalone = standaloneDocument(title, markup, standaloneCSS(siteCSS) + '\n\n' + styles.code, js);
+const tabs = [styles, { label: script.label === 'TypeScript' ? 'JavaScript' : script.label, code: js }, prompt, { label: 'HTML', code: markup }];
 ---
-<section class="lab-card panel" data-spotlight data-reveal id={id} aria-labelledby={`${id}-heading`}>
+<section class="lab-card panel" data-spotlight data-lab-group={group} data-lab-search-text={group && [id, title, description, tags].join(" ")} id={id} aria-labelledby={`${id}-heading`}>
   <header><h2 id={`${id}-heading`}>{title}</h2><p>{description}</p></header>
   <div class="lab-demo"><slot /></div>
   <details class="lab-code">
     <summary>Code &amp; AI prompt</summary>
     <div class="lab-tabs" role="tablist" aria-label={`${title} examples`}>
-      {samples.map(({ label }, index) => <button type="button" class="button compact" role="tab" id={`${id}-tab-${index}`} aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`${id}-panel-${index}`} tabindex={index === 0 ? 0 : -1}>{label}</button>)}
+      {tabs.map(({ label }, index) => <button type="button" class="button compact" role="tab" id={`${id}-tab-${index}`} aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`${id}-panel-${index}`} tabindex={index === 0 ? 0 : -1}>{label}</button>)}
     </div>
-    {samples.map(({ label, code }, index) => (
+    {tabs.map(({ label, code }, index) => (
       <div role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={index !== 0}>
         <div class="lab-code-actions"><CopyButton id={`${id}-code-${index}`} label={label === 'AI Prompt' ? 'Copy AI prompt' : `Copy ${label}`} compact /></div>
-        <pre tabindex="0"><code id={`${id}-code-${index}`}>{code}</code></pre>
+        <pre tabindex="0" data-lab-prompt={index === 2 ? "" : undefined}><code id={`${id}-code-${index}`}>{code}</code></pre>
       </div>
     ))}
   </details>
   <div class="actions lab-quick">
-    {standalone && <pre id={`${id}-standalone`} hidden>{standalone}</pre>}
-    <CopyButton id={standalone ? `${id}-standalone` : `${id}-code-0`} label={samples[0].label === 'CSS / Tailwind' ? 'Copy CSS / Tailwind' : 'Copy code'} compact />
-    <CopyButton id={`${id}-code-${samples.length - 1}`} label="Copy AI prompt" compact />
+    <pre id={`${id}-standalone`} hidden>{standalone}</pre>
+    <CopyButton id={`${id}-standalone`} label="Copy code" compact />
+    <CopyButton id={`${id}-code-2`} label="Copy AI prompt" compact />
     <CopyButton text={registryCommand(id)} label="Copy shadcn CLI" compact />
   </div>
 </section>
 <style is:global>
   .lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; gap: 12px; }
-  .lab-card { padding: 14px; }
+  .lab-card { padding: 14px; scroll-margin-top: 16px; }
   .lab-card header { display: grid; gap: 4px; margin-bottom: 10px; }
   .lab-card h2 { font-size: clamp(1.13rem,2.6vw,1.5rem); letter-spacing: -.035em; }
   .lab-card header p { font-size: .86rem; }
-  .lab-demo { min-width: 0; border: 1px solid var(--line); background: var(--canvas-inset); border-radius: var(--radius); }
+  .lab-demo { min-width: 0; border: 1px solid var(--line); background: radial-gradient(circle, color-mix(in srgb, var(--ink), transparent 83%) .65px, transparent 1px) center / 13px 13px, var(--canvas-inset); border-radius: var(--radius); }
   .lab-code { margin-top: 9px; }
   .lab-code summary { cursor: pointer; width: fit-content; padding: 4px 2px; font-size: .8rem; color: var(--body); }
   .lab-tabs,.lab-code-actions { display: flex; flex-wrap: wrap; gap: 4px; padding-block: 4px; }
@@ -59,8 +56,8 @@ const standalone = standaloneScript && [
   .lab-code pre { max-height: 215px; }
   .lab-quick { margin-top: 6px; }
   .lab-stage { display: grid; place-items: center; min-height: 158px; padding: 12px; position: relative; isolation: isolate; }
-  .lab-stage-dark { background: var(--dark-surface); color: var(--dark-ink); border-radius: 7px; }
-  .lab-stage-dark p { color: #d1d1d1; }
+  .lab-stage-dark { color: var(--ink); border-radius: 7px; }
+  .lab-stage-dark p { color: var(--body); }
   .lab-stage output { font: 500 .72rem var(--mono); }
   .lab-control-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
   .lab-controls { display: flex; flex-wrap: wrap; gap: 10px; }

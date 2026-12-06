@@ -1,12 +1,19 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { stripTypeScriptTypes } from 'node:module';
+import { standaloneCSS, standaloneDocument } from '../src/lib/lab-samples.ts';
+import { labCounts, labTotal } from '../src/data/labs.ts';
+
 import { parse, serialize, serializeOuter } from 'parse5';
 import { categories, techniques } from '../src/data/techniques.ts';
 import { antiSlopRules } from '../src/data/anti-slop.ts';
 import { registryCommand, registryUrl, labPaths } from '../src/lib/mcp-tools.ts';
 import { SITE_URL } from '../src/config/site.ts';
 
+const brandCategoriesZh = {
+  'Developer & AI': '开发者与AI', 'Editorial & Docs': '编辑与文档', 'Consumer & Creative': '消费与创意',
+  'Finance & Data': '金融与数据', 'Hardware & Auto': '硬件与汽车',
+};
 const brands = JSON.parse(await readFile('src/data/design-md/index.json', 'utf8'));
+const brandZH = JSON.parse(await readFile('src/i18n/brands-zh.json', 'utf8'));
 const json = (path, value) => writeFile(`dist/${path}`, JSON.stringify(value, null, 2) + '\n');
 const source = (path) => readFile(path, 'utf8');
 const registrySchema = 'https://ui.shadcn.com/schema/registry.json';
@@ -26,36 +33,30 @@ function first(node, test) {
 // controls, code, and prompt as the demos visitors use on the site.
 async function labItems(lab, path, baseCSS) {
   const document = parse(await source(`dist${path}index.html`));
+  const localized = parse(await source(`dist/zh${path}index.html`));
+  const localizedCards = new Map([...elements(localized, (node) => hasClass(node, 'lab-card'))].map((node) => [attr(node, 'id'), node]));
   return [...elements(document, (node) => hasClass(node, 'lab-card'))].map((card) => {
     const id = attr(card, 'id');
     const title = readText(first(card, (node) => node.tagName === 'h2'));
     const description = readText(first(card, (node) => node.tagName === 'p'));
-    const [styles, script, prompt] = [...elements(card, (node) => node.tagName === 'code')].map(readText);
+    const samples = first(card, (node) => hasClass(node, 'lab-code'));
+    const [styles, script, prompt] = [...elements(samples, (node) => node.tagName === 'code')].map(readText);
     const demo = first(card, (node) => hasClass(node, 'lab-demo'));
     const html = serializeOuter(demo);
     if (!id || !title || !description || !styles || !script || !prompt || !serialize(demo)) {
       throw new Error(`Incomplete lab export in ${path}: ${id}`);
     }
     const css = `${baseCSS}\n\n${styles}`;
-    const js = lab === 'motion' ? stripTypeScriptTypes(script) : script;
-    return { id, lab, title, description, url: `${SITE_URL}${path}#${id}`, registryUrl: registryUrl(id),
-      html, css, js, prompt, install: registryCommand(id) };
+    const localizedCard = localizedCards.get(id);
+    const titleZh = readText(first(localizedCard, (node) => node.tagName === 'h2'));
+    const summaryZh = readText(first(localizedCard, (node) => node.tagName === 'p'));
+    const js = script;
+    return { id, lab, title, description, titleZh, summaryZh, url: `${SITE_URL}${path}#${id}`, registryUrl: registryUrl(id),
+      html, css, js, standaloneHtml: standaloneDocument(title, html, css, js), prompt, install: registryCommand(id) };
   });
 }
 
-function registryItem({ id, lab, title, description, html, css, js }) {
-  const srcDoc = `<!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-${css}
-</style>
-<main>${html}</main>
-<script>
-${js}
-</script>
-</html>`;
+function registryItem({ id, lab, title, description, standaloneHtml }) {
   const component = id.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('') + 'Demo';
   return {
     name: id,
@@ -65,15 +66,16 @@ ${js}
     files: [{
       path: `components/uidesignmd/${id}.tsx`,
       type: 'registry:component',
-      content: `const specimen = ${JSON.stringify(srcDoc)}
+      content: `const specimen = ${JSON.stringify(standaloneHtml)}
 
 export function ${component}() {
   return (
     <iframe
       title={${JSON.stringify(title)}}
       sandbox="allow-scripts"
+      allow="clipboard-write"
       srcDoc={specimen}
-      style={{ width: "100%", height: ${lab === 'scroll' ? 270 : id === 'spring' ? 280 : 225}, border: 0 }}
+      style={{ width: "100%", height: ${lab === 'scroll' ? 270 : id === 'spring' ? 280 : 260}, border: 0 }}
     />
   )
 }
@@ -84,38 +86,29 @@ export function ${component}() {
 
 // Keep the standalone scaffolding aligned with the site tokens without
 // depending on its compiled assets, fonts, or a host application's CSS.
-const siteCSS = await source('src/styles/site.css');
-const tokens = siteCSS.match(/:root \{[\s\S]*?\n\}/)?.[0];
-if (!tokens) throw new Error('Missing global CSS tokens');
-const baseCSS = `${tokens}
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 12px; color: var(--ink); font: 16px/1.5 var(--font); }
-h2, h3, p { margin: 0; }
-button, input { font: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.button { min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); color: var(--ink); }
-.button.primary { background: var(--ink); color: var(--canvas); }
-.button.compact { min-height: 36px; font-size: .78rem; }
-.lab-demo { min-width: 0; border: 1px solid var(--line); border-radius: 8px; }
-.lab-stage { min-height: 158px; display: grid; place-items: center; padding: 12px; position: relative; isolation: isolate; }
-.lab-stage-dark { background: var(--ink); color: var(--canvas); border-radius: 7px; }
-.lab-control-row, .lab-controls { display: flex; flex-wrap: wrap; gap: 8px; }
-.lab-controls label { display: grid; flex: 1 1 90px; font-size: .75rem; }
-.lab-controls input { width: 100%; accent-color: var(--ink); }
-.mono, output { font-family: var(--mono); }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }`;
-
+const baseCSS = standaloneCSS(await source('src/styles/site.css'));
 const labs = (await Promise.all(Object.entries(labPaths).map(([lab, path]) => labItems(lab, path, baseCSS)))).flat();
-if (labs.length !== 20 || new Set(labs.map(({ id }) => id)).size !== labs.length) {
-  throw new Error('Expected 20 unique lab patterns');
+if (labs.length !== labTotal || new Set(labs.map(({ id }) => id)).size !== labTotal ||
+    Object.entries(labCounts).some(([lab, count]) => labs.filter((item) => item.lab === lab).length !== count)) {
+  throw new Error(`Expected ${labTotal} unique lab patterns split across Motion, Scroll and VFX`);
 }
-const systems = brands.map(({ slug, name, category, description, palette, fonts, colors, radius, prompt }) =>
-  ({ slug, name, category, summary: description, swatches: palette, fonts, colors, radius, prompt,
-    url: `${SITE_URL}/design-md/${slug}/` }));
-const guides = techniques.map(({ id, nameEn, cat, descEn, prompt }) =>
-  ({ slug: id, title: nameEn, category: categories.find(({ id }) => id === cat).en, categoryId: cat,
-    summary: descEn, brief: prompt, url: `${SITE_URL}/guides/${id}/` }));
+const systems = await Promise.all(brands.map(async ({ slug, name, category, description, palette, fonts, colors, radius, prompt }) => {
+  const markdown = await source(`src/data/design-md/${slug}.md`);
+  const sections = [...markdown.matchAll(/^#{2,4} (.+)\n([\s\S]*?)(?=^#{2,4} |$(?![\s\S]))/gm)];
+  const rules = sections.filter(([, heading]) => /^(do|don.t|rules|guidelines|key characteristics)\b/i.test(heading));
+  const bullets = (rules.length ? rules : sections).flatMap(([, , body]) =>
+    [...body.matchAll(/^(?:[-*] |\d+\. )(.+)$/gm)].map(([, line]) => line.replaceAll('**', '').trim()));
+  const keyGuidelines = [...new Set(bullets)].slice(0, 5)
+    .map((line) => line.length > 140 ? line.slice(0, 139).replace(/\s+\S*$/, '') + '…' : line);
+  return { slug, name, titleZh: name, category, categoryZh: brandCategoriesZh[category] ?? category,
+    summary: description, summaryZh: brandZH[slug.replaceAll('.', '_')], swatches: palette, fonts, colors, radius, keyGuidelines, prompt,
+    url: `${SITE_URL}/design-md/${slug}/` };
+}));
+const guides = techniques.map(({ id, nameEn, name, cat, descEn, desc, prompt }) => {
+  const category = categories.find(({ id }) => id === cat);
+  return { slug: id, title: nameEn, titleZh: name, category: category.en, categoryZh: category.name, categoryId: cat,
+    summary: descEn, summaryZh: desc, brief: prompt, url: `${SITE_URL}/guides/${id}/` };
+});
 const items = labs.map(registryItem);
 
 await Promise.all(['dist/api/design-md', 'dist/r'].map((dir) => mkdir(dir, { recursive: true })));

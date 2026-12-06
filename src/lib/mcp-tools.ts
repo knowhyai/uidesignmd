@@ -2,8 +2,10 @@ import { SITE_URL } from '../config/site.ts';
 
 export const endpoint = `${SITE_URL}/api/mcp`;
 export const protocolVersion = '2025-03-26';
+export const supportedProtocolVersions = ['2025-11-25', '2025-06-18', protocolVersion, '2024-11-05'];
 export const serverInfo = { name: 'uidesignmd', version: '2.0.0' };
 export const claudeCommand = `claude mcp add --transport http uidesignmd ${endpoint}`;
+export const codexCommand = `codex mcp add uidesignmd --url ${endpoint}`;
 export const labPaths = { motion: '/motion-lab/', scroll: '/scroll-lab/', vfx: '/vfx-controls/' };
 
 export function registryUrl(id: string) {
@@ -15,7 +17,10 @@ export function registryCommand(id: string) {
 
 const focusAreas = ['all', 'hero', 'cards', 'pricing', 'buttons', 'dashboard', 'motion', 'typography', 'forms'] as const;
 type Property = { type: 'string'; maxLength?: number; minLength?: number; enum?: readonly string[] }
-  | { type: 'integer'; minimum: number; maximum: number };
+  | { type: 'integer'; minimum: number; maximum: number }
+  | { anyOf: readonly [{ type: 'string'; maxLength: number }, { type: 'array'; maxItems: number; items: { type: 'string'; maxLength: number } }] };
+const iconSets = ['lucide', 'tabler', 'ph', 'heroicons', 'simple-icons', 'mdi'];
+const keywords = { anyOf: [{ type: 'string', maxLength: 400 }, { type: 'array', maxItems: 8, items: { type: 'string', maxLength: 100 } }] } as const;
 const text = { type: 'string', maxLength: 200 } as const;
 const identifier = { type: 'string', minLength: 1, maxLength: 120 } as const;
 const resultLimit = (maximum: number) => ({ type: 'integer', minimum: 1, maximum }) as const;
@@ -25,19 +30,21 @@ function schema(properties: Record<string, Property>, required: string[] = []) {
 
 export const tools = [
   { name: 'search_design_systems', label: 'Design systems', description: 'Search 84 MIT design references by brand, category, swatch, or font.', inputSchema: schema({ query: text, category: text, limit: resultLimit(84) }) },
-  { name: 'get_design_md', label: 'DESIGN.md', description: 'Read a full MIT DESIGN.md with extracted tokens and an implementation prompt.', inputSchema: schema({ slug: identifier }, ['slug']) },
-  { name: 'get_interaction_snippet', label: 'Interactions', description: 'Find runnable Motion, Scroll, and VFX patterns with prompts and shadcn install commands.', inputSchema: schema({ query: text, lab: { type: 'string', enum: Object.keys(labPaths) }, id: identifier }) },
+  { name: 'get_design_md', label: 'DESIGN.md', description: 'Read compact design rules and tokens or the full MIT DESIGN.md.', inputSchema: schema({ slug: identifier, mode: { type: 'string', enum: ['compact', 'full'] } }, ['slug']) },
+  { name: 'get_interaction_snippet', label: 'Interactions', description: 'Find runnable Motion, Scroll, and VFX patterns with prompts and shadcn install commands.', inputSchema: schema({ query: text, lab: { type: 'string', enum: Object.keys(labPaths) }, id: identifier, limit: resultLimit(42) }) },
   { name: 'search_ui_guides', label: 'UI guides', description: 'Search 156 UI/UX patterns and retrieve their implementation briefs.', inputSchema: schema({ query: text, category: text, limit: resultLimit(156) }) },
   { name: 'audit_anti_ai_slop', label: 'Anti-Slop audit', description: 'Retrieve concrete UI audit rules and before/after engineering diffs.', inputSchema: schema({ focus: { type: 'string', enum: focusAreas } }) },
+  { name: 'search_icons', label: 'SVG icons', description: 'Find licensed inline SVG icons by name in six self-hosted collections.', inputSchema: schema({ query: identifier, set: { type: 'string', enum: iconSets }, limit: resultLimit(20) }, ['query']) },
+  { name: 'compose_ui_blueprint', label: 'UI blueprint', description: 'Compose a concise UI build brief with design tokens, interaction code, guide rules, and audit checks.', inputSchema: schema({ designSystem: identifier, goal: { type: 'string', minLength: 1, maxLength: 400 }, interactions: keywords, guides: keywords, stack: { type: 'string', enum: ['vanilla', 'tailwind', 'react-tailwind'] } }, ['goal']) },
 ] as const;
 
 type ToolName = (typeof tools)[number]['name'];
-export const toolList = tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }));
+export const toolList = tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
 export const discovery = {
   ...serverInfo,
   protocolVersion,
   endpoint,
-  install: { claudeCode: claudeCommand },
+  install: { claudeCode: claudeCommand, codex: codexCommand },
   tools: tools.map(({ name, description }) => ({ name, description })),
 };
 export const examples: Record<ToolName, Record<string, string | number>> = {
@@ -46,21 +53,26 @@ export const examples: Record<ToolName, Record<string, string | number>> = {
   get_interaction_snippet: { lab: 'motion', id: 'press' },
   search_ui_guides: { query: 'masonry', limit: 1 },
   audit_anti_ai_slop: { focus: 'hero' },
+  search_icons: { query: 'arrow', set: 'lucide', limit: 3 },
+  compose_ui_blueprint: { goal: 'Dark developer SaaS landing page with bento grid and border beam', designSystem: 'linear' },
 };
 
 type AssetReader = (pathname: string) => Promise<Response>;
 type System = {
   name: string; slug: string; category: string; swatches: string[]; fonts: string[];
-  summary: string; colors: Record<string, string>; radius: string; prompt: string; url: string;
+  summary: string; titleZh: string; summaryZh: string; categoryZh: string; keyGuidelines: string[]; colors: Record<string, string>; radius: string; prompt: string; url: string;
 };
 type Guide = {
-  slug: string; title: string; category: string; categoryId: string; summary: string; brief: string; url: string;
+  slug: string; title: string; category: string; categoryId: string; summary: string; titleZh: string; summaryZh: string; categoryZh: string; brief: string; url: string;
 };
 type Lab = {
   id: string; lab: keyof typeof labPaths; title: string; description: string; url: string;
-  registryUrl: string; html: string; css: string; js: string; standaloneHtml: string; prompt: string; install: string;
+  titleZh: string; summaryZh: string; registryUrl: string; html: string; css: string; js: string; standaloneHtml: string; prompt: string; install: string;
 };
-type Rule = { focus: typeof focusAreas[number] };
+type Rule = { focus: typeof focusAreas[number]; title: string; summary: string; diffs: { after: string; why: string }[] };
+type IconSet = { prefix: string; license: { spdx: string } };
+type IconIndex = { sets: IconSet[]; names: Record<string, string[]> };
+type IconData = { defaultWidth: number; defaultHeight: number; icons: Record<string, { body: string; width?: number; height?: number }> };
 
 export class ToolInputError extends Error {}
 class MissingEntry extends Error {}
@@ -78,7 +90,11 @@ function validateArguments(name: ToolName, input: unknown) {
   for (const [key, value] of Object.entries(args)) {
     const property = Object.hasOwn(properties, key) ? properties[key] : undefined;
     if (!property) throw new ToolInputError(`Unknown argument: ${key}`);
-    const valid = property.type === 'integer'
+    const valid = 'anyOf' in property
+      ? typeof value === 'string' && value.length <= property.anyOf[0].maxLength
+        || Array.isArray(value) && value.length <= property.anyOf[1].maxItems
+          && value.every((item) => typeof item === 'string' && item.length <= property.anyOf[1].items.maxLength)
+      : property.type === 'integer'
       ? typeof value === 'number' && Number.isInteger(value) && value >= property.minimum && value <= property.maximum
       : typeof value === 'string'
         && value.trim().length >= (property.minLength ?? 0)
@@ -86,19 +102,103 @@ function validateArguments(name: ToolName, input: unknown) {
         && (!property.enum || property.enum.includes(value));
     if (!valid) throw new ToolInputError(`Invalid value for argument: ${key}`);
   }
-  return args as Record<string, string | number | undefined>;
+  return args as Record<string, string | number | string[] | undefined>;
 }
 
-const normalize = (value: string) => value.trim().toLowerCase();
-const matches = (query: string, ...parts: string[]) =>
-  normalize(query).split(/\s+/).every((word) => normalize(parts.join(' ')).includes(word));
+const normalize = (value: string) => value.normalize('NFKC').trim().toLowerCase();
+const searchable = (value: string) => normalize(value).replace(/[^\p{L}\p{N}#]+/gu, ' ').trim();
+const synonyms: Record<string, string> = {
+  '暗黑|深色|黑夜': 'dark', '极简|简约': 'minimal monochrome', '瀑布流': 'masonry', '便当盒|便当': 'bento',
+  '弹窗|模态框': 'modal dialog popover', '轻提示|吐司': 'toast', '骨架屏|加载': 'skeleton loading shimmer',
+  '导航|吸顶': 'navbar sticky navigation', '按钮|磁吸': 'button magnetic', '卡片|聚光灯': 'card spotlight tilt',
+  '滚动': 'scroll', '金融|支付': 'finance fintech stripe', '电商|购物': 'ecommerce commerce shopify',
+  '仪表盘|后台': 'dashboard saas linear', '玻璃|毛玻璃': 'glass glassmorphism', '边框|流光': 'border beam glow',
+  '图标': 'icon', '箭头': 'arrow', '字体|排版': 'typography font', '搜索': 'search', '设置': 'settings', '用户': 'user',
+  '月亮': 'moon', '太阳': 'sun', '复制': 'copy', '关闭': 'close x', '星星': 'star', '闪电': 'zap bolt',
+  fintech: 'finance stripe wise coinbase', ecommerce: 'shopify commerce stripe',
+  dashboard: 'linear vercel raycast supabase stripe', skeleton: 'shimmer loading placeholder',
+  saas: 'linear vercel stripe notion raycast figma', dark: 'obsidian black midnight',
+  hover: 'magnetic spotlight tilt press', loading: 'skeleton shimmer',
+};
+const chineseTerms = Object.keys(synonyms).filter((key) => /[\p{Script=Han}]/u.test(key)).join('|');
+const expansion = Object.fromEntries(Object.entries(synonyms).flatMap(([key, value]) =>
+  key.split('|').map((term) => [term, value.split(' ')])));
 
-function nameRank(query: string, ...names: string[]) {
-  const term = normalize(query);
-  if (!term) return 0;
-  if (names.some((name) => normalize(name) === term)) return 2;
-  return Number(matches(term, ...names));
+const stopWords = new Set(['a', 'an', 'the', 'for', 'to', 'and', 'with', 'on', 'of', 'in']);
+function scorer(query: string) {
+  const phrase = searchable(query);
+  const rawTokens = phrase.replace(new RegExp(chineseTerms, 'gu'), ' $& ').split(/\s+/).filter(Boolean);
+  const meaningful = rawTokens.filter((word) => !stopWords.has(word));
+  const tokens = [...new Set(meaningful.length ? meaningful : rawTokens)];
+  const translated = Object.hasOwn(expansion, phrase) && /[\p{Script=Han}]/u.test(phrase) ? expansion[phrase] : [];
+  return (names: string[], fields: string[]) => {
+    if (!tokens.length) return 1;
+    const titles = names.map(searchable);
+    if (titles.includes(phrase)) return 1000;
+    if (titles.some((title) => title.startsWith(phrase))) return 700 - Math.min(90, titles[0].length);
+    if (/\p{Script=Han}/u.test(phrase) && titles.some((title) => title.includes(phrase))) return 180;
+    if (translated.some((word) => titles.includes(word))) return 80;
+    if (translated.some((word) => word.length > 1 && titles.some((title) => title.startsWith(word + ' ')))) return 60;
+    const titleWords = titles.flatMap((title) => title.split(' '));
+    const title = titles.join(' ');
+    const body = fields.map(searchable).join(' ');
+    // Prefer direct coverage. Related terms and prefix matches contribute only once per token.
+    const scores = tokens.map((word) => {
+      if (titleWords.includes(word)) return 20;
+      if (title.includes(word)) return 15;
+      if (body.includes(word)) return 9;
+      let relatedScore = 0;
+      for (const related of Object.hasOwn(expansion, word) ? expansion[word] : []) {
+        if (titleWords.includes(related)) relatedScore = Math.max(relatedScore, 8);
+        else if (related.length > 1 && title.includes(related)) relatedScore = Math.max(relatedScore, 6);
+        else if (related.length > 1 && body.includes(related)) relatedScore = Math.max(relatedScore, 3);
+      }
+      if (relatedScore) return relatedScore;
+      return Number(word.length >= 5 && titleWords.some((candidate) => candidate[0] === word[0]
+        && Math.abs(candidate.length - word.length) < 2 && editDistance(word, candidate) <= 1)) * 2;
+    });
+    return scores.reduce((sum, value) => sum + value, scores.every((value) => value >= 9) ? 100 : 0);
+  };
 }
+
+function rank<T>(items: T[], score: (item: T) => number) {
+  return items.map((item) => ({ item, score: score(item) })).filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score).map(({ item }) => item);
+}
+
+const alias = (value: string) => normalize(value).replace(/\.(app|com|io|dev|ai)$/, '');
+function editDistance(left: string, right: string) {
+  let row = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (const [index, letter] of Array.from(left).entries()) {
+    const next = [index + 1];
+    for (let column = 1; column <= right.length; column++) {
+      next[column] = Math.min(next[column - 1] + 1, row[column] + 1, row[column - 1] + Number(letter !== right[column - 1]));
+    }
+    row = next;
+  }
+  return row.at(-1)!;
+}
+
+function resolveSystem(systems: System[], input: string) {
+  const slug = normalize(input);
+  const system = systems.find((entry) => entry.slug === slug)
+    ?? systems.find((entry) => normalize(entry.name) === slug)
+    ?? systems.find((entry) => alias(entry.slug) === alias(slug));
+  if (system) return system;
+  const suggestions = systems.map((entry) => ({ slug: entry.slug, distance: editDistance(alias(slug), alias(entry.slug)) }))
+    .sort((a, b) => a.distance - b.distance).slice(0, 3).map((entry) => entry.slug);
+  throw new MissingEntry(`Unknown design system: ${slug}. Try ${suggestions.join(', ')}.`);
+}
+
+const systemRank = (score: ReturnType<typeof scorer>, item: System) =>
+  score([item.name, item.slug, item.titleZh], [item.category, item.categoryZh, item.summary, item.summaryZh, ...item.swatches, ...item.fonts]);
+const labRank = (score: ReturnType<typeof scorer>, item: Lab) =>
+  score([item.title, item.id, item.titleZh], [item.description, item.summaryZh, item.lab, item.prompt]);
+const guideRank = (score: ReturnType<typeof scorer>, item: Guide) =>
+  score([item.title, item.slug, item.titleZh], [item.category, item.categoryZh, item.summary, item.summaryZh, item.brief]);
+const compactText = (value: string, max: number) => value.length <= max ? value : value.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
+const asList = (value: unknown) => Array.isArray(value) ? value.map(String).map((item) => item.trim()).filter(Boolean)
+  : typeof value === 'string' ? value.split(/[,，]/).map((item) => item.trim()).filter(Boolean) : [];
 
 async function asset(read: AssetReader, path: string) {
   const response = await read(`/api/${path}`);
@@ -109,41 +209,111 @@ async function dataset<T>(read: AssetReader, filename: string): Promise<T[]> {
   return (await asset(read, filename)).json();
 }
 
+async function iconSearch(read: AssetReader, args: ReturnType<typeof validateArguments>) {
+  const request = async (set: string) => {
+    const response = await read(`/icons-data/${set}.json`);
+    if (!response.ok) throw new Error(`Icon data unavailable: ${set}`);
+    return response.json();
+  };
+  const index: IconIndex = await request('index');
+  const query = args.query as string;
+  const score = scorer(query);
+  const found = rank(index.sets.filter(({ prefix }) => !args.set || prefix === args.set)
+    .flatMap(({ prefix, license }) => index.names[prefix].map((name) => ({ set: prefix, name, license: license.spdx }))),
+  ({ name }) => score([name], []));
+  const shortlist = found.slice(0, Number(args.limit ?? 8));
+  const sets = Object.fromEntries(await Promise.all([...new Set(shortlist.map(({ set }) => set))].map(async (set) =>
+    [set, await request(set) as IconData])));
+  const results = shortlist.map((item) => {
+    const set = sets[item.set];
+    const icon = set.icons[item.name];
+    const viewBox = `0 0 ${icon.width ?? set.defaultWidth} ${icon.height ?? set.defaultHeight}`;
+    return { ...item, viewBox, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${icon.body}</svg>`,
+      url: `${SITE_URL}/icons/?q=${encodeURIComponent(item.name)}` };
+  });
+  return { total: found.length, results };
+}
+
+function designResponse(system: System) {
+  const { slug, name, url, summary, swatches, colors, radius, fonts, prompt } = system;
+  return { slug, name, url, license: 'MIT', summary, tokens: { swatches, colors, radius, fonts }, prompt };
+}
+
+async function blueprint(read: AssetReader, args: ReturnType<typeof validateArguments>) {
+  const [systems, labs, guides, rules] = await Promise.all([
+    dataset<System>(read, 'design-systems.json'), dataset<Lab>(read, 'labs.json'),
+    dataset<Guide>(read, 'guides.json'), dataset<Rule>(read, 'anti-slop.json'),
+  ]);
+  const goal = args.goal as string;
+  const score = scorer(goal);
+  const system = args.designSystem ? resolveSystem(systems, args.designSystem as string)
+    : rank(systems, (item) => systemRank(score, item))[0] ?? resolveSystem(systems, 'linear');
+  const stack = (args.stack ?? 'tailwind') as 'vanilla' | 'tailwind' | 'react-tailwind';
+  const approach = {
+    vanilla: 'Put tokens in CSS custom properties and bind behavior with native DOM events.',
+    tailwind: 'Map tokens to Tailwind theme variables and keep behavior in a small vanilla script.',
+    'react-tailwind': 'Map tokens to Tailwind theme variables and isolate behavior in components with effect cleanup.',
+  };
+  const choose = <T>(items: T[], hints: unknown, measure: (score: ReturnType<typeof scorer>, item: T) => number, count: number) => {
+    const criteria = asList(hints).map(scorer);
+    const pinned = criteria.flatMap((criterion) => rank(items, (item) => measure(criterion, item)).slice(0, 1));
+    return [...new Set([...pinned, ...rank(items, (item) => measure(score, item)), ...items])].slice(0, count);
+  };
+  const { slug, name, url, tokens } = designResponse(system);
+  const selectedLabs = choose(labs, args.interactions, labRank, 2);
+  const selectedGuides = choose(guides, args.guides, guideRank, 5);
+  const relevant = rank(rules, (rule) => score([rule.focus, rule.title], []));
+  return {
+    goal, stack, approach: approach[stack],
+    designSystem: { slug, name, url, tokens: { ...tokens, colors: Object.fromEntries(Object.entries(tokens.colors).slice(0, 10)) },
+      keyGuidelines: system.keyGuidelines.slice(0, 5) },
+    snippets: selectedLabs.map(({ id, title, prompt, install, url, html, css, js }) => ({
+      id, title, prompt: compactText(prompt, 210), install, url,
+      code: { htmlExcerpt: compactText(html, 180), cssExcerpt: compactText(css.split('/* specimen */').at(-1)!.trim(), 170),
+        jsExcerpt: compactText(js.split('const mount = ')[1] ?? js, 310) },
+      fullCode: { tool: 'get_interaction_snippet', arguments: { id } },
+    })),
+    guides: selectedGuides.map(({ title, summary, brief, url }) => ({ title, summary: compactText(summary, 130), rule: compactText(brief, 215), url })),
+    antiSlopRules: [...new Set([...relevant, ...rules])].slice(0, 4)
+      .map(({ focus, title, summary }) => ({ focus, title, rule: compactText(summary, 135) })),
+  };
+}
+
 async function queryTool(name: ToolName, args: ReturnType<typeof validateArguments>, read: AssetReader) {
   const query = (args.query ?? '') as string;
+  const score = scorer(query);
   const category = normalize((args.category ?? '') as string);
-  const limit = (args.limit ?? 12) as number;
+  const limit = Number(args.limit ?? 12);
   switch (name) {
     case 'search_design_systems': {
       const systems = await dataset<System>(read, 'design-systems.json');
-      const found = systems.filter((system) => (!category || normalize(system.category) === category)
-        && matches(query, system.name, system.slug, system.category, system.summary, ...system.swatches, ...system.fonts))
-        .sort((left, right) => nameRank(query, right.name, right.slug) - nameRank(query, left.name, left.slug));
+      const found = rank(systems.filter((item) => !category || [item.category, item.categoryZh].map(normalize).includes(category)),
+        (item) => systemRank(score, item));
       return { total: found.length, results: found.slice(0, limit).map(({ name, slug, category, swatches, fonts, url }) =>
         ({ name, slug, category, swatches, fonts, url })) };
     }
     case 'get_design_md': {
-      const systems = await dataset<System>(read, 'design-systems.json');
-      const slug = normalize(args.slug as string);
-      const system = systems.find((entry) => entry.slug === slug);
-      if (!system) throw new MissingEntry(`Unknown design system: ${slug}`);
-      const markdown = await (await asset(read, `design-md/${system.slug}.md`)).text();
-      const { name, url, summary, swatches, colors, radius, fonts, prompt } = system;
-      return { slug, name, url, license: 'MIT', markdown, summary, tokens: { swatches, colors, radius, fonts }, prompt };
+      const system = resolveSystem(await dataset<System>(read, 'design-systems.json'), args.slug as string);
+      const details = designResponse(system);
+      if (args.mode === 'full') return { ...details, markdown: await (await asset(read, `design-md/${system.slug}.md`)).text() };
+      return { ...details, summary: compactText(details.summary, 590), prompt: compactText(details.prompt, 450),
+        tokens: { ...details.tokens, colors: Object.fromEntries(Object.entries(details.tokens.colors).slice(0, 14)) },
+        keyGuidelines: system.keyGuidelines, fullMarkdownHint: "Pass mode='full' for the complete DESIGN.md document." };
     }
     case 'get_interaction_snippet': {
       const labs = await dataset<Lab>(read, 'labs.json');
       const id = args.id ? normalize(args.id as string) : '';
-      const found = labs.filter((item) => (!args.lab || item.lab === args.lab) && (!id || item.id === id)
-        && matches(query, item.title, item.description, item.id, item.lab, item.prompt));
+      const found = rank(labs.filter((item) => (!args.lab || item.lab === args.lab) && (!id || item.id === id)),
+        (item) => id ? 1 : labRank(score, item));
       if (id && !found.length) throw new MissingEntry(`Interaction not found: ${id}`);
-      return id ? found[0] : { total: found.length, results: found };
+      if (id) return found[0];
+      const results = found.slice(0, Number(args.limit ?? (query.trim() ? 4 : 42)));
+      return { total: found.length, results: results.map(({ standaloneHtml, ...item }) => item) };
     }
     case 'search_ui_guides': {
       const guides = await dataset<Guide>(read, 'guides.json');
-      const found = guides.filter((guide) => (!category || [normalize(guide.category), guide.categoryId].includes(category))
-        && matches(query, guide.slug, guide.title, guide.category, guide.summary, guide.brief))
-        .sort((left, right) => nameRank(query, right.title, right.slug) - nameRank(query, left.title, left.slug));
+      const found = rank(guides.filter((item) => !category || [item.category, item.categoryId, item.categoryZh].map(normalize).includes(category)),
+        (item) => guideRank(score, item));
       return { total: found.length, results: found.slice(0, limit) };
     }
     case 'audit_anti_ai_slop': {
@@ -151,6 +321,10 @@ async function queryTool(name: ToolName, args: ReturnType<typeof validateArgumen
       const focus = args.focus ?? 'all';
       return { focus, url: `${SITE_URL}/anti-slop/`, rules: rules.filter((rule) => focus === 'all' || rule.focus === focus) };
     }
+    case 'search_icons':
+      return iconSearch(read, args);
+    case 'compose_ui_blueprint':
+      return blueprint(read, args);
   }
 }
 
@@ -161,7 +335,9 @@ export async function callTool(params: unknown, read: AssetReader) {
   const args = validateArguments(tool.name, params.arguments);
   try {
     const data = await queryTool(tool.name, args, read);
-    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+    const pretty = JSON.stringify(data, null, 2);
+    const text = tool.name === 'compose_ui_blueprint' && pretty.length > 7000 ? JSON.stringify(data) : pretty;
+    return { content: [{ type: 'text', text }] };
   } catch (error) {
     if (!(error instanceof MissingEntry)) throw error;
     return { isError: true, content: [{ type: 'text', text: error.message }] };

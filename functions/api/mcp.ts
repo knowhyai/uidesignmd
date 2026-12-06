@@ -1,4 +1,4 @@
-import { callTool, discovery, isRecord, protocolVersion, serverInfo, ToolInputError, toolList } from '../../src/lib/mcp-tools.ts';
+import { callTool, discovery, isRecord, protocolVersion, supportedProtocolVersions, serverInfo, ToolInputError, toolList } from '../../src/lib/mcp-tools.ts';
 
 type Context = {
   request: Request;
@@ -31,6 +31,8 @@ export async function onRequest({ request, env }: Context) {
   const url = new URL(request.url);
   if (!acceptsOrigin(request, url)) return empty(403);
   if (request.method === 'OPTIONS') return empty(204);
+  const protocol = request.headers.get('MCP-Protocol-Version');
+  if (protocol !== null && !supportedProtocolVersions.includes(protocol)) return empty(400);
   if (request.method === 'GET') {
     if ((request.headers.get('Accept') ?? '').split(',').some((type) => type.split(';')[0].trim() === 'text/event-stream')) {
       return empty(405, { Allow: 'POST, OPTIONS' });
@@ -45,9 +47,6 @@ export async function onRequest({ request, env }: Context) {
   } catch {
     return json(error(null, -32700, 'Parse error'));
   }
-
-  const protocol = request.headers.get('MCP-Protocol-Version');
-  if (protocol && protocol !== protocolVersion) return empty(400);
 
   function readAsset(path: string) {
     const assetRequest = new Request(new URL(path, url));
@@ -74,9 +73,13 @@ export async function onRequest({ request, env }: Context) {
           if (!isRecord(message.params) || typeof message.params.protocolVersion !== 'string') {
             throw new ToolInputError('Expected initialize params with a protocolVersion');
           }
-          return reply({ protocolVersion, capabilities: { tools: {} }, serverInfo });
+          return reply({ protocolVersion: supportedProtocolVersions.includes(message.params.protocolVersion) ? message.params.protocolVersion : protocolVersion, capabilities: { tools: {} }, serverInfo });
         case 'ping':
           return reply({});
+        case 'resources/list':
+          return reply({ resources: [] });
+        case 'prompts/list':
+          return reply({ prompts: [] });
         case 'tools/list':
           return reply({ tools: toolList });
         case 'tools/call':

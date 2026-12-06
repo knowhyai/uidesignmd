@@ -9,16 +9,19 @@ import { techniques } from '../data/techniques';
 import { faq } from '../data/faq';
 import { SITE_NAME, SITE_URL } from '../config/site';
 
-const description = `Browse ${brands.length} real DESIGN.md systems, try 20 interactive Motion, Scroll, and VFX demos, and search ${techniques.length} UI/UX design guides.`;
+import { labCounts, labTotal } from '../data/labs';
+import { tools } from '../lib/mcp-tools';
+
+const description = `Browse ${brands.length} real DESIGN.md systems, try ${labTotal} interactive Motion, Scroll, and VFX demos, and search ${techniques.length} UI/UX design guides.`;
 const schema = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL, description },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(({ question, answer }) =>
     ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
 ];
 const labs = [
-  { icon: 'motion', label: 'Motion Lab', href: '/motion-lab/', count: 6, detail: 'Tune press feedback, popovers, transitions, and springs.' },
-  { icon: 'scroll', label: 'Scroll Lab', href: '/scroll-lab/', count: 8, detail: 'Try sticky stories, scroll-snap, and progress-driven reveals.' },
-  { icon: 'vfx', label: 'VFX Controls', href: '/vfx-controls/', count: 6, detail: 'Play with impact frames, directional sweeps, and particle bursts.' },
+  { icon: 'motion', label: 'Motion Lab', href: '/motion-lab/', count: labCounts.motion, detail: 'Tune press feedback, popovers, transitions, and springs.' },
+  { icon: 'scroll', label: 'Scroll Lab', href: '/scroll-lab/', count: labCounts.scroll, detail: 'Try sticky stories, scroll-snap, and progress-driven reveals.' },
+  { icon: 'vfx', label: 'VFX Controls', href: '/vfx-controls/', count: labCounts.vfx, detail: 'Play with impact frames, directional sweeps, and particle bursts.' },
 ];
 ---
 <Site description={description} schema={schema}>
@@ -26,7 +29,7 @@ const labs = [
     <div class="wrap hero-inner">
       <div class="hero-copy">
         <h1>Design systems you can use.</h1>
-        <p class="lede">Browse {brands.length} real <code>DESIGN.md</code><span> files, then try the motion, scroll, and VFX patterns that bring an interface to life.</span></p>
+        <p class="lede">Browse {brands.length} real <code>DESIGN.md</code><span> files and try {labTotal} interactive motion, scroll, and VFX patterns.</span></p>
         <div class="actions hero-links">
           {labs.map((lab) => <a class="button" href={lab.href}><Icon name={lab.icon} size={16} />{lab.label}<Icon name="arrow" size={13} /></a>)}
         </div>
@@ -40,7 +43,7 @@ const labs = [
   </section>
   <section class="dark-band section">
     <div class="wrap">
-      <div class="section-title"><div><h2>Test the interaction in the browser.</h2><p>Twenty playgrounds with copyable code and AI prompts.</p></div></div>
+      <div class="section-title"><div><h2>Test the interaction in the browser.</h2><p>Every playground includes copyable code and an AI prompt.</p></div></div>
       <div class="lab-links">
         {labs.map((lab) => (
           <a href={lab.href} data-spotlight data-reveal><div class="lab-icon"><Icon name={lab.icon} size={25} /></div><div><span class="mono">{lab.count} demos</span><h3>{lab.label}</h3><p>{lab.detail}</p></div><Icon name="up" size={16} /></a>
@@ -49,7 +52,7 @@ const labs = [
     </div>
   </section>
   <section class="wrap agent-band" aria-label="Tools for design engineering">
-    <a href="/mcp/" data-spotlight data-reveal><span class="mono">Remote MCP</span><h3>Connect your coding agent</h3><p>Query design tokens, lab code, and guides from your editor.</p><Icon name="arrow" size={16} /></a>
+    <a href="/mcp/" data-spotlight data-reveal><span class="mono">{tools.length} MCP tools</span><h3>Connect your coding agent</h3><p>Query design tokens, lab code, and guides from your editor.</p><Icon name="arrow" size={16} /></a>
     <a href="/anti-slop/" data-spotlight data-reveal><span class="mono">Anti-Slop Lab</span><h3>See what better UI changes</h3><p>Flip eight working specimens and copy the engineering rules.</p><Icon name="arrow" size={16} /></a>
     <a href="/skills/" data-spotlight data-reveal><span class="mono">Agent UI Skills</span><h3>Give your agent a playbook</h3><p>Find skills for design review, motion, and component discovery.</p><Icon name="arrow" size={16} /></a>
   </section>
