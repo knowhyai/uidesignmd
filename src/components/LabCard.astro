@@ -1,0 +1,91 @@
+---
+import CopyButton from './CopyButton.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  description: string;
+  samples: { label: string; code: string }[];
+  standaloneStyle?: string;
+  standaloneScript?: string;
+}
+const { id, title, description, samples, standaloneStyle, standaloneScript } = Astro.props;
+const html = standaloneScript ? await Astro.slots.render('default') : '';
+const standalone = standaloneScript && [
+  '<!DOCTYPE html>',
+  '<html lang="en"><meta charset="utf-8">',
+  '<meta name="viewport" content="width=device-width, initial-scale=1">',
+  `<title>${title}</title>`,
+  `<style>\n${standaloneStyle}\n</style>`,
+  `<main>\n${html}\n</main>`,
+  '<script>\n' + standaloneScript + '\n</' + 'script>',
+  '</html>',
+].join('\n');
+---
+<section class="lab-card panel" id={id} aria-labelledby={`${id}-heading`}>
+  <header><h2 id={`${id}-heading`}>{title}</h2><p>{description}</p></header>
+  <div class="lab-demo"><slot /></div>
+  <details class="lab-code">
+    <summary>Code &amp; AI prompt</summary>
+    <div class="lab-tabs" role="tablist" aria-label={`${title} examples`}>
+      {samples.map(({ label }, index) => <button type="button" class="button compact" role="tab" id={`${id}-tab-${index}`} aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`${id}-panel-${index}`} tabindex={index === 0 ? 0 : -1}>{label}</button>)}
+    </div>
+    {samples.map(({ label, code }, index) => (
+      <div role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={index !== 0}>
+        <div class="lab-code-actions"><CopyButton id={`${id}-code-${index}`} label={label === 'AI Prompt' ? 'Copy AI prompt' : `Copy ${label}`} compact /></div>
+        <pre tabindex="0"><code id={`${id}-code-${index}`}>{code}</code></pre>
+      </div>
+    ))}
+  </details>
+  <div class="actions lab-quick">
+    {standalone && <pre id={`${id}-standalone`} hidden>{standalone}</pre>}
+    <CopyButton id={standalone ? `${id}-standalone` : `${id}-code-0`} label={samples[0].label === 'CSS / Tailwind' ? 'Copy CSS / Tailwind' : 'Copy code'} compact />
+    <CopyButton id={`${id}-code-${samples.length - 1}`} label="Copy AI prompt" compact />
+  </div>
+</section>
+<style is:global>
+  .lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; gap: 12px; }
+  .lab-card { padding: 14px; }
+  .lab-card header { display: grid; gap: 4px; margin-bottom: 10px; }
+  .lab-card h2 { font-size: clamp(1.13rem,2.6vw,1.5rem); letter-spacing: -.035em; }
+  .lab-card header p { font-size: .86rem; }
+  .lab-demo { min-width: 0; border: 1px solid var(--line); background: var(--canvas-inset); border-radius: var(--radius); }
+  .lab-code { margin-top: 9px; }
+  .lab-code summary { cursor: pointer; width: fit-content; padding: 4px 2px; font-size: .8rem; color: var(--body); }
+  .lab-tabs,.lab-code-actions { display: flex; flex-wrap: wrap; gap: 4px; padding-block: 4px; }
+  .lab-tabs [aria-selected="true"] { background: var(--ink); color: var(--canvas); }
+  .lab-code pre { max-height: 215px; }
+  .lab-quick { margin-top: 6px; }
+  .lab-stage { display: grid; place-items: center; min-height: 158px; padding: 12px; position: relative; isolation: isolate; }
+  .lab-stage-dark { background: var(--ink); color: var(--canvas); border-radius: 7px; }
+  .lab-stage-dark p { color: #d1d1d1; }
+  .lab-stage output { font: 500 .72rem var(--mono); }
+  .lab-control-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  .lab-controls { display: flex; flex-wrap: wrap; gap: 10px; }
+  .lab-controls label { display: grid; flex: 1 1 90px; gap: 2px; font-size: .72rem; }
+  .lab-controls input[type=range] { width: 100%; accent-color: var(--ink); }
+  @media (max-width: 780px) { .lab-grid { grid-template-columns: 1fr; } }
+</style>
+<script>
+  for (const list of document.querySelectorAll<HTMLElement>('.lab-tabs')) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    function select(next: number, focus: boolean) {
+      tabs.forEach((tab, index) => {
+        const active = index === next;
+        tab.tabIndex = active ? 0 : -1;
+        tab.setAttribute('aria-selected', String(active));
+        document.getElementById(tab.getAttribute('aria-controls')!)!.hidden = !active;
+      });
+      if (focus) tabs[next].focus();
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(index, false));
+      tab.addEventListener('keydown', (event) => {
+        const next = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        select(next, true);
+      });
+    });
+  }
+</script>

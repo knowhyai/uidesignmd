@@ -1,7 +1,9 @@
-// @ts-check
 import { defineConfig } from 'astro/config';
+import { SITE_URL } from './src/config/site.ts';
 
-// https://astro.build/config
 export default defineConfig({
-  site: 'https://design.knowhy.net',
+  site: SITE_URL,
+  output: 'static',
+  trailingSlash: 'always',
+  build: { concurrency: 1 },
 });

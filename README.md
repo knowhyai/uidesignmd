@@ -1,41 +1,40 @@
-// design.knowhy.net
-//
-// Vibe Coding 设计学习资源汇总站（KNOWHY · 新知无尽旗下）：156 条 UI 设计技巧（实时演示 + AI Prompt）、
-// 开源图标库、精选资源、AI Design Skills，以及「规范收藏夹 → AI Coding 设计规范 Prompt Pack」生成器。
+# UIDesignMD
 
-- Astro 静态站点，中英双语（`<html data-lang>` 前端切换，`localStorage(knowhy-lang)` 记忆）
-- 技巧数据在 `src/data/techniques.ts`（156 条），分类守则在 `src/data/categoryGuide.ts`
-- 部署：Cloudflare Pages，构建命令 `npm run build`，输出目录 `dist`
+Standalone English design references, UI engineering labs, and pattern guides for `uidesignmd.com`.
 
-## 规范包 / Prompt Pack（R4）
+- 84 MIT-licensed DESIGN.md files with visual specimens and copyable prompts.
+- 20 interactive examples across the Motion, Scroll, and VFX labs.
+- 156 migrated design guides with live demos and English implementation prompts.
+- Pro pricing, support policies, and a configurable Creem checkout link.
 
-- `src/lib/spec-pack.ts`：纯逻辑层（无 DOM），浏览器与 `node:test` 共用同一份实现。
-  生成 `DESIGN_SPEC.md` / `CLAUDE.md` / `.cursorrules` 三种格式，所有技巧内容逐字来自技巧数据。
-- `src/shared/SpecBasket.astro`：底部工具条 + 打包面板（`<dialog>`），首页与详情页共用。
-- 分享链接：`/?spec=id1,id2&format=…&stack=…`；Starter Pack 深链：`/?pack=<id>`。
-- `/spec-data.json`：完整技巧数据，仅在打开面板 / 导入分享链接时懒加载。
+## Local development
 
-## 本地开发
+Use the Node version in `.nvmrc`.
 
 ```sh
-npm install
+npm ci
 npm run dev
+npm run build
+npm test
+npm run test:e2e
 ```
 
-## 测试
+The site builds to `dist/` with no runtime server. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory. The verification script starts and stops its own local preview.
+
+## Reference provenance
+
+The vendored collection corresponds to the MIT-licensed files in [VoltAgent/awesome-design-md at revision 2f5d107](https://github.com/VoltAgent/awesome-design-md/tree/2f5d1079d7401716c2fc6f49a7fa4e0974c28e61). The MIT notice accompanies the source and every user-facing export. Each page links to the reference at that revision. The ingestion script also normalizes one malformed metadata key to English.
+
+The build consumes the committed Markdown and index. Refresh the data explicitly with a local copy of the permitted upstream collection.
 
 ```sh
-npm run build            # 先构建（tests/build.test.mjs 校验 dist 产物，缺 dist 时跳过）
-npm test                 # node:test 单测：生成器 / Starter Packs 0 死 ID / URL 解析去重 / 构建产物
-npm run test:e2e         # Playwright 1440×900 与 390×844 实测：脚本自带静态服务器托管 dist，输出截图 + REPORT.md
+node scripts/ingest-design-md.mjs /path/to/design-md
 ```
 
-Playwright **有意不作为项目依赖**（避免拖慢 Cloudflare Pages 构建）。运行 e2e 前请在仓库外准备好：
+## Checkout and ads
 
-```sh
-npm i -g playwright && npx playwright install chromium          # 或
-PLAYWRIGHT_MODULE=/path/to/node_modules npm run test:e2e       # 指定已安装的 playwright 目录
-```
+The checkout link is configured in `src/config/site.ts`. An empty `CREEM_CHECKOUT_URL` keeps the launch-notice email active. The ads.txt file is present and the site makes no advertising or analytics requests.
 
-可选环境变量：`E2E_BASE_URL`（改测已运行的服务，如 `npm run preview` 的 `http://127.0.0.1:4321`；不设则内置静态服务器）、
-`E2E_OUT_DIR`（截图与报告输出目录，默认 `.e2e-r4/`）、`CHROME_EXE`（指定 Chromium 可执行文件路径）。
+## Pro pack assembly
+
+Run `npm run pack:pro` to assemble the private engineering pack in `.pro-pack/`, or supply a custom directory with `npm run pack:pro -- /path/to/output`. The pack contains the 84 token and agent-rule sets, the interaction component kit, and the 156-point audit. The static site build does not publish this directory.

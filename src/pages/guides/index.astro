@@ -1,0 +1,38 @@
+---
+import Site from '../../layouts/Site.astro';
+import DirectoryControls from '../../components/DirectoryControls.astro';
+import Icon from '../../components/Icon.astro';
+import { techniques, categories } from '../../data/techniques';
+
+const categoryNames = new Map(categories.map(({ id, en }) => [id, en]));
+---
+<Site title="UI/UX Guides" description={`Search ${techniques.length} UI/UX pattern guides with interactive demos and copyable prompts for implementation and motion.`}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">{techniques.length} pattern references</p>
+      <h1>UI/UX guides</h1>
+      <p class="lede">Find the pattern you mean, see it in action, and copy an implementation brief.</p>
+    </header>
+    <div data-directory data-noun="guides">
+      <DirectoryControls id="guide-search" categories={categories.map(({ id, en }) => ({ id, label: en }))} noun="guides" total={techniques.length} placeholder="Search patterns, such as toast or focus…" />
+      <div class="guide-list">
+        {techniques.map((guide) => (
+          <a class="panel guide-card" href={`/guides/${guide.id}/`} data-filter-item data-category={guide.cat} data-search={`${guide.id} ${guide.nameEn} ${categoryNames.get(guide.cat)} ${guide.descEn} ${guide.prompt}`.toLowerCase()}>
+            <p class="eyebrow">{categoryNames.get(guide.cat)}</p><h2>{guide.nameEn}</h2><p>{guide.descEn}</p><Icon name="up" size={15} />
+          </a>
+        ))}
+      </div>
+      <p data-filter-empty hidden>No guides match. Try another term or choose All.</p>
+    </div>
+  </div>
+</Site>
+<style>
+  .guide-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+  .guide-card { position: relative; display: grid; align-content: start; gap: 5px; padding: 14px 29px 14px 14px; }
+  .guide-card:hover h2 { text-decoration: underline; }
+  .guide-card h2 { font-size: 1.13rem; letter-spacing: -.025em; }
+  .guide-card p:not(.eyebrow) { font-size: .87rem; }
+  .guide-card svg { position: absolute; top: 16px; right: 12px; color: var(--meta); }
+  @media (max-width: 800px) { .guide-list { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 515px) { .guide-list { grid-template-columns: 1fr; } }
+</style>

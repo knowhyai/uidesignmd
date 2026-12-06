@@ -2034,7 +2034,7 @@ export const techniques: Technique[] = [
     desc: "中国传统红剪纸的层叠动画：对称镂空纹样、红色层次、白底衬托，节庆与国风叙事的高辨识度语言。",
     descEn: "Red papercut: layered Chinese paper-cut animation—symmetric cut-outs, stacked reds on white, a highly recognizable language for festivals and folk tales.",
     say: "做一个红色剪纸动画：对称窗花纹样逐层展开，红色深浅分层，白底，喜庆但不俗。",
-    prompt: "Design a red papercut frame: symmetric cut-out motifs (flora, zodiac or lattice) in 2-3 depths of red paper on clean white, connected negative-space cuts (everything one piece), fine interior slivers, a square composition like a window flower (窗花).",
+    prompt: "Design a red papercut frame: symmetric cut-out motifs (flora, zodiac or lattice) in 2-3 depths of red paper on clean white, connected negative-space cuts (everything one piece), fine interior slivers, a square composition like a window flower.",
     promptAnim: "Animate layer by layer: the deepest red unfolds first (scale from the fold axis), mid and light layers follow with a slight rotation settle, fine slivers catch light as layers separate 2-4px in z. Festive but unhurried; 8s loop.",
     demo: "film-papercut-red",
   },

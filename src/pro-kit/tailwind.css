@@ -1,0 +1,10 @@
+/* Import after your Tailwind v4 entry and selected reference @theme. */
+@import './components.css' layer(components);
+
+@utility uid-control-theme {
+  --uid-action: var(--color-uid-action, #171717);
+  --uid-on-action: var(--color-uid-on-action, #fff);
+  --uid-focus: var(--color-uid-focus, #0761d1);
+  --uid-border: var(--color-uid-border, #ebebeb);
+  --uid-radius: var(--radius-uid-control, 8px);
+}

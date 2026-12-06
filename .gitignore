@@ -30,3 +30,7 @@ playwright-report/
 .mimosa/
 .v2c/
 .video_agent/
+
+# UIDesignMD local verification and private Pro exports
+.e2e-r1/
+.pro-pack/

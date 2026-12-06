@@ -1,130 +1,21 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import SharedHeader from "../shared/SharedHeader.astro";
-import SharedFooter from "../shared/SharedFooter.astro";
+import Site from '../layouts/Site.astro';
+import { CREEM_CHECKOUT_URL, SUPPORT_EMAIL } from '../config/site';
 ---
-
-<Layout
-  title="隐私政策 · KNOWHY"
-  description="Knowhy Design 隐私政策：数据收集、本地存储、AI 对话处理、Cookie 与第三方服务说明。Privacy Policy for Knowhy Design."
-  lang="zh-CN"
-  path="/privacy/"
->
-  <SharedHeader current="privacy" />
-
-  <div class="hero">
-    <div class="wrap">
-      <span class="kicker"><span class="t-zh">DESIGN · 隐私</span><span class="t-en">DESIGN · PRIVACY</span></span>
-      <h1><span class="t-zh">隐私政策</span><span class="t-en">Privacy Policy</span></h1>
-      <p class="sub"><span class="t-zh">最后更新日期：2026年10月25日</span><span class="t-en">Last Updated: October 25, 2026</span></p>
-    </div>
-  </div>
-
-  <main id="main" class="wrap">
-    <article class="doc">
-      <h2><span class="t-zh">1. 我们收集的信息</span><span class="t-en">1. Information We Collect</span></h2>
-      <p><span class="t-zh">本网站（Knowhy Design）在您访问时可能通过以下方式收集信息：</span><span class="t-en">Knowhy Design may collect the following during your visit:</span></p>
-      <ul>
-        <li><span class="t-zh"><strong>自动收集数据</strong>：包括IP地址、浏览器类型、设备信息、访问时间及页面浏览记录，通过Google Analytics 4（GA4）进行统计。</span><span class="t-en"><strong>Automated Data</strong>: IP address, browser type, device info, visit timestamps, and page interactions (via Google Analytics 4).</span></li>
-        <li><span class="t-zh"><strong>AI对话内容</strong>：当您使用站内AI助手时，您输入的提问内容会被发送至第三方AI模型服务以生成回复。</span><span class="t-en"><strong>AI Conversations</strong>: Queries submitted to the AI assistant are sent to third-party AI models for processing.</span></li>
-        <li><span class="t-zh"><strong>广告相关数据</strong>：通过Google AdSense投放广告时，Google可能收集非个人身份的浏览兴趣数据以提供相关性广告。</span><span class="t-en"><strong>Ad-related Data</strong>: Google AdSense may use non-personal browsing interest data for ad targeting.</span></li>
-      </ul>
-
-      <h2><span class="t-zh">2. 本地存储说明</span><span class="t-en">2. Local Storage</span></h2>
-      <ul>
-        <li><span class="t-zh"><strong>收藏夹功能</strong>：本站使用浏览器本地存储（localStorage）保存用户收藏的内容，所有数据仅存于您的设备中，不会上传至服务器。您可通过浏览器设置随时清除这些数据。</span><span class="t-en"><strong>Bookmarks</strong>: Saved locally via browser localStorage; not transmitted to servers. Clear via browser settings.</span></li>
-      </ul>
-
-      <h2><span class="t-zh">3. AI 对话数据的处理说明</span><span class="t-en">3. AI Data Processing</span></h2>
-      <ul>
-        <li><span class="t-zh">您通过AI助手提交的问题会传输至第三方AI服务提供商进行处理，用于生成回复，服务商可能按其自身隐私政策处理相关数据。请勿在对话中输入敏感个人信息。</span><span class="t-en">Your AI queries are sent to third-party AI providers for processing to generate replies; providers may handle the data under their own privacy policies. Please do not enter sensitive personal information.</span></li>
-      </ul>
-
-      <h2><span class="t-zh">4. Cookie 与第三方服务</span><span class="t-en">4. Cookies &amp; Third Parties</span></h2>
-      <ul>
-        <li>
-          <span class="t-zh"><strong>Google服务</strong>：</span><span class="t-en"><strong>Google Services</strong>:</span>
-          <ul>
-            <li><span class="t-zh"><strong>广告</strong>：Google AdSense使用Cookie投放个性化广告，您可通过<a href="https://adssettings.google.com">Google广告设置页面</a>退出个性化广告。</span><span class="t-en"><strong>Ads</strong>: Google AdSense uses cookies for personalized ads. Opt-out via <a href="https://adssettings.google.com">Google Ads Settings</a>.</span></li>
-            <li><span class="t-zh"><strong>统计</strong>：GA4通过Cloudflare Zaraz注入，用于分析流量数据，不识别个人身份。</span><span class="t-en"><strong>Analytics</strong>: GA4 (injected via Cloudflare Zaraz) tracks anonymized traffic.</span></li>
-          </ul>
-        </li>
-        <li><span class="t-zh"><strong>Cloudflare</strong>：本站托管于Cloudflare，其可能出于安全目的处理访问日志。</span><span class="t-en"><strong>Cloudflare</strong>: Hosting logs for security purposes.</span></li>
-      </ul>
-
-      <h2><span class="t-zh">5. 数据用途</span><span class="t-en">5. Data Use</span></h2>
-      <p><span class="t-zh">收集的数据仅用于以下目的：</span><span class="t-en">Purposes include:</span></p>
-      <ul>
-        <li><span class="t-zh">优化网站内容与用户体验</span><span class="t-en">Site optimization</span></li>
-        <li><span class="t-zh">分析访问趋势（GA4）</span><span class="t-en">Traffic analysis (GA4)</span></li>
-        <li><span class="t-zh">提供AI助手服务</span><span class="t-en">AI service provision</span></li>
-        <li><span class="t-zh">投放广告（Google AdSense）</span><span class="t-en">Ad delivery (AdSense)</span></li>
-      </ul>
-
-      <h2><span class="t-zh">6. 数据共享</span><span class="t-en">6. Data Sharing</span></h2>
-      <ul>
-        <li><span class="t-zh">我们不会出售或交易您的个人信息。</span><span class="t-en">No sale of personal data.</span></li>
-        <li><span class="t-zh">数据仅与必要的第三方服务（如Google、Cloudflare、AI模型供应商）共享，且仅限实现上述用途。</span><span class="t-en">Limited sharing with essential providers (Google, Cloudflare, AI vendors).</span></li>
-      </ul>
-
-      <h2><span class="t-zh">7. 数据安全</span><span class="t-en">7. Data Security</span></h2>
-      <ul>
-        <li><span class="t-zh">本站通过HTTPS协议传输数据，Cloudflare提供基础安全防护。</span><span class="t-en">HTTPS encryption; Cloudflare security measures.</span></li>
-        <li><span class="t-zh">本地存储的收藏夹数据仅存在于您的设备，请注意设备本身的安全风险。</span><span class="t-en">Bookmarks are device-local only.</span></li>
-      </ul>
-
-      <h2><span class="t-zh">8. 您的权利与选择</span><span class="t-en">8. Your Rights</span></h2>
-      <ul>
-        <li><span class="t-zh">清除本地数据：通过浏览器设置删除localStorage中的收藏夹内容。</span><span class="t-en">Clear localStorage via browser settings.</span></li>
-        <li><span class="t-zh">退出广告追踪：通过Google广告设置选择退出个性化广告。</span><span class="t-en">Opt out of personalized ads via Google Ads Settings.</span></li>
-        <li><span class="t-zh">禁用Cookie：通过浏览器设置限制或禁用Cookie，但可能影响部分功能。</span><span class="t-en">Disable cookies (may affect functionality).</span></li>
-      </ul>
-
-      <h2><span class="t-zh">9. 联系我们</span><span class="t-en">9. Contact Us</span></h2>
-      <p><span class="t-zh">如对隐私政策有疑问，请联系：<strong>knowhyai@knowhy.net</strong></span><span class="t-en">Email: <strong>knowhyai@knowhy.net</strong></span></p>
-
-      <h2><span class="t-zh">10. 本政策的更新</span><span class="t-en">10. Policy Updates</span></h2>
-      <p><span class="t-zh">我们可能不定期修订本政策，更新日期将标注于页面顶部。继续使用本网站即视为接受修订后的政策。</span><span class="t-en">Updates will be marked with revised dates. Continued use implies acceptance.</span></p>
+<Site title="Privacy Policy" description="Learn what UIDesignMD processes, how support and Creem orders work, and how cookies, analytics, and future advertising are handled.">
+  <div class="wrap">
+    <header class="page-head"><h1>Privacy Policy</h1><p class="lede">Effective December 6, 2026</p></header>
+    <article class="prose">
+      <h2>Site visits and tools</h2>
+      <p>UIDesignMD is a static reference website. The host may process standard request logs such as IP address, browser information, URLs, and timestamps to deliver the site and maintain security. Searches, lab inputs, and demo actions run in your browser. Copy actions write content to your clipboard on your request.</p>
+      <h2>Cookies, analytics, and advertising</h2>
+      <p>UIDesignMD currently runs without an analytics script or live advertising. If Google AdSense is enabled, Google and its advertising partners may use cookies or similar identifiers to serve ads based on prior visits to this or other sites. UIDesignMD will disclose active vendors and present consent controls where required before enabling those services. You can manage Google ad personalization through <a href="https://myadcenter.google.com/">My Ad Center</a> and read how Google handles data on <a href="https://policies.google.com/technologies/partner-sites">partner sites</a>.</p>
+      <h2>Email and support</h2>
+      <p>If you email us, we receive your address and whatever information you include. We use it to reply, troubleshoot, or send the launch notice you requested. We keep correspondence as long as needed to handle the request and applicable recordkeeping obligations. You can ask us to stop launch updates at any time.</p>
+      <h2>Payments through Creem</h2>
+      <p>{CREEM_CHECKOUT_URL ? 'Pro checkout opens on Creem.' : 'When Pro checkout opens, it will be hosted by Creem.'} As merchant of record, Creem processes payment and billing details under its <a href="https://www.creem.io/privacy">privacy policy</a>. UIDesignMD may receive order identifiers, purchase status, and buyer contact information to provide delivery, support, and refunds. Payment card details stay with the payment provider.</p>
+      <h2>Your choices and rights</h2>
+      <p>Depending on your location, you may be entitled to access, correct, delete, or restrict use of personal information. To make a request or ask about the data associated with support or a purchase, email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. We may ask for information needed to verify your request.</p>
     </article>
-  </main>
-
-  <SharedFooter />
-</Layout>
-
-<style>
-  .doc {
-    max-width: 760px;
-    padding-bottom: 64px;
-  }
-  .doc h2 {
-    font-size: 20px;
-    margin: 36px 0 10px;
-    color: var(--ink);
-  }
-  .doc p,
-  .doc li {
-    font-size: 15px;
-    line-height: 1.8;
-    color: var(--muted);
-  }
-  .doc ul {
-    margin: 8px 0 0;
-    padding-left: 22px;
-  }
-  .doc ul ul {
-    margin-top: 6px;
-  }
-  .doc li {
-    margin: 4px 0;
-  }
-  .doc strong {
-    color: var(--ink);
-  }
-  .doc a {
-    color: var(--orange);
-  }
-  /* R4：移动端内联链接扩大点击热区至 40px（内联元素纵向 padding 不影响排版） */
-  @media (max-width: 720px) {
-    .doc a { padding-top: 11px; padding-bottom: 11px; }
-  }
-</style>
+  </div>
+</Site>

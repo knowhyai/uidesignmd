@@ -1,0 +1,15 @@
+---
+import Site from '../../layouts/Site.astro';
+import BrandDirectory from '../../components/BrandDirectory.astro';
+import { brands } from '../../data/brands';
+---
+<Site title="DESIGN.md Library" description={`Browse ${brands.length} MIT-licensed DESIGN.md files. Preview real brand colors, typography, and component tokens, then copy the Markdown into your project.`}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">MIT-licensed design references</p>
+      <h1>DESIGN.md Library</h1>
+      <p class="lede">Inspect {brands.length} systems through real color swatches and component specimens. Copy the Markdown when you find a useful direction.</p>
+    </header>
+    <BrandDirectory />
+  </div>
+</Site>

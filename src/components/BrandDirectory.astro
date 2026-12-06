@@ -1,0 +1,74 @@
+---
+import DirectoryControls from './DirectoryControls.astro';
+import CopyButton from './CopyButton.astro';
+import Icon from './Icon.astro';
+import { brands, brandCategories, specimenStyles } from '../data/brands';
+
+const { featured = false } = Astro.props;
+const featuredOrder = ['figma', 'linear.app', 'stripe', 'notion', 'claude', 'apple'];
+const systems = featured ? [
+  ...featuredOrder.flatMap((slug) => brands.filter((brand) => brand.slug === slug)),
+  ...brands.filter((brand) => !featuredOrder.includes(brand.slug)),
+] : brands;
+const limit = featured ? featuredOrder.length : systems.length;
+---
+<div data-directory data-noun="systems" data-limit={limit}>
+  <DirectoryControls id="design-search" categories={brandCategories.map((category) => ({ id: category, label: category }))}
+    noun="systems" initialCount={limit} total={brands.length} placeholder="Search by brand, color, or font…" />
+  <div class="brand-grid">
+    {systems.map((brand, index) => (
+      <article class="brand-card panel" data-filter-item data-category={brand.category}
+        data-search={[brand.name, brand.slug, brand.category, brand.description, ...brand.fonts, ...brand.palette].join(' ').toLowerCase()}
+        hidden={index >= limit}>
+        <a class="brand-preview" href={`/design-md/${brand.slug}/`} aria-label={`Open ${brand.name} design system`} style={specimenStyles(brand)}>
+          <div class="mini-specimen" aria-hidden="true">
+            <div class="mini-top"><i></i><i></i><i></i><span></span></div>
+            <div class="mini-body"><span class="mini-heading">Aa</span><div><small>Interface</small><i></i><i></i></div><b>Action</b></div>
+          </div>
+          <div class="swatch-bar" aria-label={`Palette ${brand.palette.join(', ')}`}>{brand.palette.map((hex) => <span style={`background:${hex}`} title={hex}></span>)}</div>
+        </a>
+        <div class="brand-card-body">
+          <div><h3><a href={`/design-md/${brand.slug}/`}>{brand.name} <Icon name="up" size={12} /></a></h3><p class="mono">{brand.category}</p></div>
+          <CopyButton url={`/design-md/${brand.slug}/DESIGN.md`} label="Copy .md" compact accessibleLabel={`Copy ${brand.name} DESIGN.md`} />
+        </div>
+      </article>
+    ))}
+  </div>
+  <p class="no-items" data-filter-empty hidden>No systems match. Try a different brand, color, or category.</p>
+  {featured && <div class="directory-more"><button type="button" class="button" data-filter-more>Show all {brands.length} systems <Icon name="arrow" size={15} /></button><a class="text-link" href="/design-md/">Open full directory</a></div>}
+</div>
+<style>
+  .brand-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .brand-card { display: grid; grid-template-columns: minmax(0,1fr); align-content: start; padding: 8px; }
+  .brand-preview { display: block; padding: 7px; border-radius: var(--radius); background: color-mix(in srgb, var(--spec-canvas), var(--spec-primary) 9%); border: 1px solid var(--line); }
+  .mini-specimen { color: var(--spec-ink); background: var(--spec-canvas); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--spec-ink) 14%, transparent); border-radius: 6px; }
+  .mini-top { display: flex; gap: 4px; align-items: center; height: 16px; padding-inline: 8px; border-bottom: 1px solid color-mix(in srgb, var(--spec-ink) 12%, transparent); }
+  .mini-top i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .45; }
+  .mini-top i:first-child { background: var(--spec-accent); opacity: 1; }
+  .mini-top span { width: 21%; height: 3px; margin-left: auto; border-radius: 4px; background: currentColor; opacity: .25; }
+  .mini-body { display: flex; gap: 9px; align-items: center; padding: 4px 8px 5px; min-height: 46px; }
+  .mini-heading { font-size: 1.6rem; font-weight: 600; letter-spacing: -.07em; }
+  .mini-body div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+  .mini-body small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 .58rem var(--mono); }
+  .mini-body i { width: 70%; height: 2px; background: currentColor; opacity: .23; border-radius: 2px; }
+  .mini-body i:last-child { width: 44%; }
+  .mini-body b { border-radius: var(--spec-radius); background: var(--spec-primary); color: var(--spec-on-primary); border: 1px solid color-mix(in srgb, var(--spec-on-primary) 22%, transparent); font-size: .61rem; font-weight: 500; padding: 3px 7px; }
+  .swatch-bar { margin-top: 6px; display: flex; overflow: hidden; border-radius: 4px; height: 10px; border: 1px solid #8883; }
+  .swatch-bar span { flex: 1; }
+  .brand-card-body { padding: 8px 2px 1px 4px; display: flex; justify-content: space-between; align-items: center; gap: 3px; }
+  .brand-card-body h3 { font-size: .95rem; overflow-wrap: anywhere; }
+  .brand-card-body h3 a:hover { text-decoration: underline; }
+  .brand-card-body h3 svg { color: var(--meta); }
+  .brand-card-body p { margin-top: 3px; font-size: .63rem; color: var(--meta); }
+  .directory-more { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: .85rem; }
+  .no-items { padding: 18px 0; }
+  @media (max-width: 800px) { .brand-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 475px) {
+    .brand-grid { gap: 7px; }
+    .brand-card { padding: 6px; }
+    .brand-preview { padding: 4px; }
+    .mini-body { padding-inline: 5px; gap: 4px; }
+    .brand-card-body { display: grid; gap: 5px; padding: 6px 1px 1px; }
+    .brand-card-body .copy-button { justify-self: start; }
+  }
+</style>

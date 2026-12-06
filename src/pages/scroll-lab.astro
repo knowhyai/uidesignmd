@@ -1,0 +1,58 @@
+---
+import Site from '../layouts/Site.astro';
+import LabCard from '../components/LabCard.astro';
+import { sampleSection, reducedMotionCSS } from '../lib/lab-samples';
+import css from '../styles/scroll-lab.css?raw';
+import js from '../client/scroll-lab.js?raw';
+import '../styles/scroll-lab.css';
+
+const patterns = [
+  ['reading', 'Reading progress & chapters', 'Scroll the article and watch the chapter label and progress line.', 'Build a scroll-local reading indicator. Divide scrollTop by the available scroll distance, drive a sticky bar with scaleX, and announce chapter boundaries without narrating every pixel.'],
+  ['curtain', 'Clip-path curtain reveal', 'Scroll down to open the curtains around the card.', 'Pin a specimen and reveal it from the center with clip-path inset. Normalize scroll progress, reserve the full frame size, and show the whole specimen when reduced motion is enabled.'],
+  ['split', 'Sticky split-screen narrative', 'The subject stays pinned while the story advances beside it.', 'Build a two-column scrollytelling layout with a sticky, viewport-sized subject and normal-flow story panels. Keep source and keyboard order logical and avoid global scroll interception.'],
+  ['horizontal', 'Horizontal scrub track', 'Scroll vertically to scrub the card track sideways.', 'Map local vertical progress to horizontal translateX. Measure the track overflow instead of assuming a card width. Use a sticky viewport and retain a manual scrolling path.'],
+  ['parallax', 'Layered parallax depth', 'Scroll to move foreground, backdrop, and label at different rates.', 'Create a pinned depth band with two layers and a fixed-size viewport. Drive each layer at a different speed from one normalized scroll value. Freeze decorative movement with reduced motion.'],
+  ['kinetic', 'Kinetic headline', 'Scroll to scale the headline inside the fixed frame.', 'Scale a centered headline from 1 to 1.65 with local scroll progress. Reserve enough space at the final scale. Keep the text readable and remove scaling for reduced motion.'],
+  ['stacking', 'Stacking sticky cards', 'Scroll to pile three cards with staggered sticky offsets.', 'Stack cards using position: sticky and distinct top offsets. Keep the document order and make the final card readable on narrow screens. Add enough end space for the stack to form.'],
+  ['snap', 'Scroll-snap carousel', 'Swipe sideways, use arrow keys, or run the auto-scroll demo.', 'Create a tactile CSS scroll-snap carousel. Use mandatory x snapping and inline scroll padding, preserve native touch/keyboard scrolling, and temporarily disable snap during programmatic playback.'],
+] as const;
+const chapters = [
+  ['Introduction','Start with the story. A reading indicator tells the reader how much is left.'],
+  ['Structure','Give long pages short chapters and meaningful headings.'],
+  ['Conclusion','Keep progress pegged to the article when the page has other sections.'],
+];
+const scenes = [['01 · Establish','Anchor the subject first.'], ['02 · Develop','Advance the narrative beside it.'], ['03 · Resolve','Let the subject leave at the end.']];
+const cards = ['Discover','Compare','Configure','Review','Ship'];
+---
+<Site title="Scroll Lab" description="Eight interactive CSS scroll and storytelling patterns with framed demos, auto-scroll playback, copyable code, and AI prompts.">
+  <div class="wrap">
+    <header class="page-head"><p class="eyebrow">8 scroll patterns</p><h1>Scroll Lab</h1><p class="lede">Explore each pattern in its own viewport. Scroll by hand or play the demo.</p></header>
+    <div class="lab-grid">
+      {patterns.map(([id, title, description, prompt]) => (
+        <LabCard id={id} title={title} description={description} samples={[
+          { label: 'CSS', code: sampleSection(css, 'frame') + '\n\n' + sampleSection(css, id) + '\n\n' + css.slice(css.lastIndexOf('@media')) + '\n\n' + reducedMotionCSS() },
+          { label: 'JS / Minimal', code: sampleSection(js, 'driver') },
+          { label: 'AI Prompt', code: prompt },
+        ]}>
+          <div class="scroll-toolbar"><output class="scroll-progress" aria-label="Scroll progress" aria-live="off" role="presentation">0%</output><button type="button" class="button compact" data-auto-scroll aria-pressed="false">Auto-scroll demo</button></div>
+          <div class:list={['scroll-frame', id === 'snap' && 'snap-frame']} tabindex="0" role="region" aria-label={`${title} scroll viewport`}>
+            {id === 'reading' && <>
+              <div class="reading-track"><span>Field notes</span><span data-chapter>Introduction</span></div>
+              {chapters.map(([chapter, text]) => <article class="reading-chapter"><h3>{chapter}</h3><p>{text}</p></article>)}
+            </>}
+            {id === 'curtain' && <div class="curtain-story"><div class="curtain-pin"><div class="curtain-card"><span>Behind the curtain</span></div></div></div>}
+            {id === 'split' && <div class="split-story"><div class="split-pin"><h3>Studio tour</h3><p>Subject stays here</p></div><div>{scenes.map(([scene, text]) => <article><h3>{scene}</h3><p>{text}</p></article>)}</div></div>}
+            {id === 'horizontal' && <div class="horizontal-story"><div class="horizontal-pin"><div class="horizontal-track">{cards.map((card, index) => <article><p class="mono">{String(index + 1).padStart(2, '0')}</p><h3>{card}</h3></article>)}</div></div></div>}
+            {id === 'parallax' && <div class="parallax-story"><div class="parallax-pin"><i></i><i></i><h3>Night ridge</h3></div></div>}
+            {id === 'kinetic' && <div class="kinetic-story"><div class="kinetic-pin"><h3>Make it clear.</h3><p>Scale follows scroll position</p></div></div>}
+            {id === 'stacking' && <div class="stacking-story">{scenes.map(([scene, text], index) => <article style={`--stack-top:${8 + index * 15}px`}><h3>{scene}</h3><p>{text}</p></article>)}</div>}
+            {id === 'snap' && cards.map((card, index) => <article><p class="mono">Slide {index + 1} of {cards.length}</p><h3>{card}</h3></article>)}
+          </div>
+        </LabCard>
+      ))}
+    </div>
+  </div>
+</Site>
+<script>
+  import '../client/scroll-lab';
+</script>

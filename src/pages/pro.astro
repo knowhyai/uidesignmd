@@ -1,0 +1,65 @@
+---
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import { brands } from '../data/brands';
+import { techniques } from '../data/techniques';
+import { CREEM_CHECKOUT_URL, PRO_PRICE, SUPPORT_EMAIL } from '../config/site';
+const launchMail = `mailto:${SUPPORT_EMAIL}?subject=UIDesignMD%20Pro%20Pack`;
+---
+<Site title="Pro Engineering Pack" description={`The UIDesignMD Pro Engineering Pack is planned at ${PRO_PRICE} one-time, with coding-agent rules, Tailwind v4 tokens, a UI component kit, and a design audit checklist.`}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Engineering resources</p>
+      <h1>Pro Engineering Pack</h1>
+      <p class="lede">Drop design-system tokens, interactive components, and UI audit prompts into your project.</p>
+    </header>
+    <div class="pricing-grid">
+      <section class="panel price-card" aria-labelledby="free-label">
+        <p class="eyebrow">MIT open reference</p>
+        <h2 id="free-label">Free forever</h2>
+        <p class="price">$0</p>
+        <ul>
+          <li><Icon name="check" /> <span>{brands.length} full DESIGN.md references with swatches and free downloads</span></li>
+          <li><Icon name="check" /> <span>20 interactive lab demos with code and AI prompts</span></li>
+          <li><Icon name="check" /> <span>{techniques.length} UI/UX guides with demos and implementation prompts</span></li>
+        </ul>
+        <a class="button" href="/design-md/">Open the free library <Icon name="arrow" size={16} /></a>
+      </section>
+      <section class="panel price-card featured" aria-labelledby="pro-label">
+        <p class="eyebrow">{CREEM_CHECKOUT_URL ? 'Digital download' : 'Planned digital download'}</p>
+        <h2 id="pro-label">UIDesignMD Pro</h2>
+        <p class="price">{PRO_PRICE} <small>one-time · USD</small></p>
+        <ul>
+          <li><Icon name="check" /> <span>Precompiled <code>.cursorrules</code>, <code>CLAUDE.md</code>, and Tailwind v4 <code>@theme</code> token packs for all {brands.length} systems</span></li>
+          <li><Icon name="check" /> <span>Production React, Tailwind, and vanilla CSS kit for Motion, Scroll, and VFX. Stable layouts and reduced-motion states included</span></li>
+          <li><Icon name="check" /> <span>{techniques.length}-point UI audit prompt and checklist for Cursor, Claude Code, and Notion</span></li>
+          <li><Icon name="check" /> <span>Lifetime pack updates and a commercial project license</span></li>
+        </ul>
+        <div class="actions">
+          {CREEM_CHECKOUT_URL
+            ? <a class="button" href={CREEM_CHECKOUT_URL}>Buy Pro <Icon name="arrow" size={16} /></a>
+            : <a class="button" href={launchMail}>Request launch notice <Icon name="arrow" size={16} /></a>}
+        </div>
+        {!CREEM_CHECKOUT_URL && <p class="price-note">Early access. Checkout opens when the pack is ready.</p>}
+      </section>
+    </div>
+    <div class="pro-links"><a class="text-link" href="/terms/">Commercial license terms</a><a class="text-link" href="/refund/">14-day refund policy</a><a class="text-link" href="/contact/">Contact support</a></div>
+  </div>
+</Site>
+<style>
+  .pricing-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; max-width: 1000px; }
+  .price-card { display: grid; justify-items: start; align-content: start; gap: 11px; padding: clamp(15px,3vw,32px); }
+  .price-card .price { font-size: clamp(2.5rem,6vw,3rem); line-height: 1; letter-spacing: -.05em; font-weight: 600; color: var(--ink); }
+  .price small { font: 500 .78rem var(--mono); letter-spacing: 0; }
+  .price-card .button { border-radius: var(--radius-pill); }
+  .price-card ul { display: grid; gap: 12px; list-style: none; padding: 0; margin: 4px 0 7px; }
+  .price-card li { display: flex; align-items: flex-start; gap: 8px; color: var(--body); }
+  .price-card li svg { margin-top: 3px; }
+  .featured { background: var(--ink); color: var(--canvas); box-shadow: none; }
+  .featured .price { color: var(--canvas); }
+  .featured p,.featured li { color: #d4d4d4; }
+  .featured code { color: #fff; }
+  .price-note { font-size: .8rem; }
+  .pro-links { display: flex; flex-wrap: wrap; gap: 7px 16px; padding-top: 16px; font-size: .88rem; }
+  @media (max-width: 700px) { .pricing-grid { grid-template-columns: 1fr; } .featured { grid-row: 1; } }
+</style>

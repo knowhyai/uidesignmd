@@ -1,0 +1,92 @@
+---
+import Site from '../../layouts/Site.astro';
+import CopyButton from '../../components/CopyButton.astro';
+import { categories, techniques, type Technique } from '../../data/techniques';
+import { CATEGORY_GUIDE } from '../../data/categoryGuide';
+import { demos } from '../../data/demos';
+import { buildSpecEntry } from '../../lib/spec-pack';
+import '../../styles/guide-demos.css';
+
+export function getStaticPaths() {
+  return techniques.map((guide, index) => ({ params: { slug: guide.id }, props: { guide, index } }));
+}
+const { guide, index } = Astro.props as { guide: Technique; index: number };
+const category = categories.find(({ id }) => id === guide.cat)!;
+const related = techniques.filter((item) => item.cat === guide.cat && item.id !== guide.id);
+const categoryRef = CATEGORY_GUIDE[guide.cat];
+const prev = techniques[index - 1];
+const next = techniques[index + 1];
+const animated = guide.promptAnim;
+const entry = buildSpecEntry({ ...guide, promptAnim: animated }, category, 'en');
+const specEntry = [
+  `### ${entry.name} (#${entry.id})`,
+  `Category: ${category.en}`,
+  entry.core,
+  ...entry.do.map((rule) => `- Do: ${rule}`),
+  ...entry.dont.map((rule) => `- Avoid: ${rule}`),
+  entry.promptAnim && `With motion: ${entry.promptAnim}`,
+  `Live demo: https://uidesignmd.com/guides/${entry.id}/`,
+].filter(Boolean).join('\n\n');
+const categoryUrl = `/guides/?category=${category.id}`;
+const description = `${guide.descEn} Try the demo and copy the implementation prompt.`;
+---
+<Site title={`${guide.nameEn} Guide`} description={description} schema={{ '@context': 'https://schema.org', '@type': 'TechArticle', headline: guide.nameEn, description, inLanguage: 'en', articleSection: category.en }}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="crumb"><a href="/guides/">Guides</a> / <a href={categoryUrl}>{category.en}</a></p>
+      <h1>{guide.nameEn}</h1>
+      <p class="lede">{guide.descEn}</p>
+    </header>
+    <div class="guide-detail">
+      <div class="flow">
+        <section class="panel block">
+          <h2>Live demo</h2>
+          <div class="demo-box guide-demo" set:html={demos[guide.demo]} />
+        </section>
+        <section class="panel block flow">
+          <h2>Implementation prompts</h2>
+          <div class="prompt">
+            <div class="prompt-bar"><h3>Standard</h3><CopyButton text={guide.prompt} label="Copy prompt" compact /></div>
+            <pre><code>{guide.prompt}</code></pre>
+          </div>
+          {animated && <div class="prompt">
+            <div class="prompt-bar"><h3>With motion</h3><CopyButton text={animated} label="Copy animated prompt" compact /></div>
+            <pre><code>{animated}</code></pre>
+          </div>}
+          <details><summary>Design spec entry</summary><CopyButton id="guide-spec" label="Copy spec entry" compact /><pre id="guide-spec">{specEntry}</pre></details>
+        </section>
+      </div>
+      <aside class="flow">
+        <section class="panel block flow">
+          <h2>When to use it</h2>
+          <p>{categoryRef.blurbEn}</p>
+          <ul>{categoryRef.whenEn.map((tip) => <li>{tip}</li>)}</ul>
+        </section>
+        <section class="panel block flow">
+          <h2>Related guides</h2>
+          <ul>{related.slice(0, 6).map((item) => <li><a class="text-link" href={`/guides/${item.id}/`}>{item.nameEn}</a></li>)}</ul>
+          <a class="text-link" href={categoryUrl}>All {category.en} guides →</a>
+        </section>
+      </aside>
+    </div>
+    <nav class="guide-pager" aria-label="Adjacent guides">
+      {prev && <a class="text-link" href={`/guides/${prev.id}/`}>← {prev.nameEn}</a>}
+      {next && <a class="text-link" href={`/guides/${next.id}/`}>{next.nameEn} →</a>}
+    </nav>
+  </div>
+  <script is:inline src="/guide-demos.js" defer></script>
+</Site>
+<style>
+  .guide-detail { display: grid; grid-template-columns: minmax(0,2fr) minmax(220px,1fr); align-items: start; gap: 14px; }
+  .guide-detail .flow { min-width: 0; }
+  .block { padding: 16px; }
+  .block h2 { font-size: 1.33rem; }
+  .block ul { margin: 0; color: var(--body); padding-inline-start: 20px; }
+  .block li + li { margin-top: 8px; }
+  .prompt-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+  .prompt pre,#guide-spec { white-space: pre-wrap; overflow-wrap: anywhere; }
+  details summary { cursor: pointer; margin-bottom: 8px; font-weight: 500; }
+  details pre { margin-top: 8px; }
+  .guide-pager { margin-top: 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 760px) { .guide-detail { grid-template-columns: 1fr; } }
+</style>

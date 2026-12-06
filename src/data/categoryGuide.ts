@@ -136,7 +136,7 @@ export const CATEGORY_GUIDE: Record<string, CategoryGuide> = {
     whenEn: [
       "Browser games, gamified milestones, HUD meters, and tactile impact feedback",
       "Layer brief visual cues (50–150ms hit flash, micro-shake, floating numbers) for crisp game feel",
-      "Working on pixel VFX spritesheets? Recolor palettes in one click with KNOWHY Pixel VFX Recolor",
+      "For pixel VFX spritesheets, test palette variants against both the gameplay backdrop and nearby UI.",
     ],
   },
 };

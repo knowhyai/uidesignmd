@@ -1,0 +1,70 @@
+---
+import interFile from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import monoFile from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import '../styles/site.css';
+import Wordmark from '../components/Wordmark.astro';
+import Icon from '../components/Icon.astro';
+import { SITE_URL, SITE_NAME, navigation, legalNavigation } from '../config/site';
+
+const { title, description, schema, noindex = false } = Astro.props;
+const canonical = new URL(noindex ? '/404/' : Astro.url.pathname, SITE_URL);
+const pageTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} | Design systems and interactive UI labs`;
+const image = new URL('/og.svg', SITE_URL);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fafafa" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical.href} />
+    <link rel="preload" as="font" type="font/woff2" href={interFile} crossorigin="anonymous" />
+    <link rel="preload" as="font" type="font/woff2" href={monoFile} crossorigin="anonymous" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={image.href} />
+    <meta property="og:image:alt" content="UIDesignMD design system library and interactive UI labs" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image.href} />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <Wordmark />
+        <a class="nav-link nav-pro mobile-pro" href="/pro/" aria-current={Astro.url.pathname === '/pro/' ? 'page' : undefined}>Pro <Icon name="up" size={13} /></a>
+        <nav class="site-navigation" aria-label="Primary">
+          {navigation.map(({ label, href }) => (
+            <a class:list={['nav-link', href === '/pro/' && 'nav-pro']} href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>
+              {label}{href === '/pro/' && <Icon name="up" size={13} />}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div><Wordmark /><p>Design references and UI engineering demos.</p></div>
+        <nav aria-label="Site information">
+          {legalNavigation.map(({ label, href }) => <a href={href}>{label}</a>)}
+        </nav>
+      </div>
+    </footer>
+    <p class="sr-only" id="clipboard-status" role="status"></p>
+    <script>
+      import '../client/copy';
+    </script>
+  </body>
+</html>

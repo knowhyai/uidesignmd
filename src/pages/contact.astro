@@ -1,0 +1,16 @@
+---
+import Site from '../layouts/Site.astro';
+import { SUPPORT_EMAIL, SUPPORT_SLA } from '../config/site';
+---
+<Site title="Contact" description="Contact UIDesignMD support for references, demos, launch notices, orders, and refunds.">
+  <div class="wrap">
+    <header class="page-head"><h1>Contact</h1><p class="lede">Reach UIDesignMD for reference corrections, demo issues, or Pro order support.</p></header>
+    <section class="panel contact flow" aria-label="Email support">
+      <h2>Email support</h2>
+      <p><a class="text-link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
+      <p>We aim to respond within {SUPPORT_SLA}. For a demo or reference issue, include the page URL and what happened. For a Pro order, include the Creem order ID.</p>
+      <p>To request a refund, see the <a class="text-link" href="/refund/">refund policy</a>.</p>
+    </section>
+  </div>
+</Site>
+<style>.contact { padding: 20px; max-width: 66ch; }</style>

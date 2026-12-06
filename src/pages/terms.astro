@@ -1,0 +1,23 @@
+---
+import Site from '../layouts/Site.astro';
+import { SUPPORT_EMAIL } from '../config/site';
+---
+<Site title="Terms of Service" description="Read the terms for using UIDesignMD’s free references and the Pro Engineering Pack commercial project license.">
+  <div class="wrap">
+    <header class="page-head"><h1>Terms of Service</h1><p class="lede">Effective December 6, 2026</p></header>
+    <article class="prose">
+      <h2>Using the site</h2>
+      <p>These terms govern your use of UIDesignMD and any Pro Engineering Pack purchased through the site. Use the site lawfully, respect third-party rights, and avoid disrupting access or attempting to bypass the site’s systems.</p>
+      <h2>Free references and demos</h2>
+      <p>Upstream DESIGN.md documents retain their <a href="/design-md-license.txt">MIT license and copyright notice</a>. The notice applies to the documentation it accompanies. Third-party names, logos, photography, and typefaces remain subject to their own rights. Review accessibility, browser support, and license terms for any materials you use in a project.</p>
+      <h2>Pro digital product</h2>
+      <p>Once checkout is available, the displayed price covers a single digital purchase. Creem acts as merchant of record for payment, applicable taxes, and receipts. The order confirmation explains how to access the purchased files. The purchase includes updates for the life of the pack.</p>
+      <h2>Commercial project license</h2>
+      <p>The buyer may use and modify original Pro materials in personal, client, and commercial projects, including shipping compiled or integrated versions as part of a finished application. The buyer may share the source within the team working on that project. Reselling, sublicensing, or publishing the pack or its original source files as a standalone resource requires permission from UIDesignMD. Separate open-source components retain their original licenses.</p>
+      <h2>Refunds and availability</h2>
+      <p>Review the <a href="/refund/">14-day refund policy</a> for digital orders. Site and reference materials are provided as available. To the extent allowed by law, implied warranties are excluded. Nothing in these terms limits your mandatory consumer rights.</p>
+      <h2>Questions</h2>
+      <p>Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> for questions about the license or your order.</p>
+    </article>
+  </div>
+</Site>

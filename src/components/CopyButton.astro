@@ -1,0 +1,7 @@
+---
+import Icon from './Icon.astro';
+const { label = 'Copy', text, id, url, primary = false, compact = false, accessibleLabel } = Astro.props;
+---
+<button type="button" class:list={['button', 'copy-button', primary && 'primary', compact && 'compact']} data-copy={text} data-copy-id={id} data-copy-url={url} aria-label={accessibleLabel}>
+  <Icon name="copy" size={15} /><span class="copy-text-stack"><span aria-hidden="true">{label}</span><span data-copy-label>{label}</span></span>
+</button>

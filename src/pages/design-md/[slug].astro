@@ -1,0 +1,100 @@
+---
+import MarkdownIt from 'markdown-it';
+import Site from '../../layouts/Site.astro';
+import CopyButton from '../../components/CopyButton.astro';
+import { brands, brandMarkdown, brandRevision, brandSource, specimenStyles, type Brand } from '../../data/brands';
+
+export function getStaticPaths() {
+  return brands.map((brand) => ({ params: { slug: brand.slug }, props: { brand } }));
+}
+const { brand } = Astro.props as { brand: Brand };
+const raw = brandMarkdown(brand.slug);
+const fileURL = `/design-md/${brand.slug}/DESIGN.md`;
+const md = new MarkdownIt({ html: false });
+md.disable('image');
+// Relative references in the upstream spec resolve against the source directory.
+const upstream = `${brandSource}/blob/${brandRevision}/design-md/${brand.slug}/DESIGN.md`;
+md.renderer.rules.link_open = (tokens, index, options, _env, self) => {
+  const href = tokens[index].attrGet('href');
+  if (href && !href.startsWith('#')) tokens[index].attrSet('href', new URL(href, upstream).href);
+  return self.renderToken(tokens, index, options);
+};
+const html = md.render(raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').replace(/^\s*# [^\n]*\n/, ''));
+---
+<Site title={`${brand.name} DESIGN.md`} description={brand.shortDescription}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="crumb"><a href="/design-md/">DESIGN.md Library</a> / {brand.category}</p>
+      <h1>{brand.name} DESIGN.md</h1>
+      <p class="lede">{brand.description}</p>
+      <div class="actions">
+        <CopyButton url={fileURL} label="Copy full DESIGN.md" primary />
+        <a class="button" href={fileURL} download="DESIGN.md">Download DESIGN.md</a>
+        <CopyButton text={brand.prompt} label="Copy AI coding prompt" />
+      </div>
+    </header>
+
+    <section class="panel specimen" aria-labelledby="specimen-title">
+      <div class="specimen-info">
+        <h2 id="specimen-title">Specimen preview</h2>
+        <p>Click a swatch to copy its hex value.</p>
+        <div class="spec-swatches">
+          {brand.palette.map((hex) => <button type="button" data-copy={hex} aria-label={`Copy hex ${hex}`}><span style={`background:${hex}`}></span><span data-copy-label>{hex}</span></button>)}
+        </div>
+      </div>
+      <div class="sample" style={specimenStyles(brand)}>
+        <span class="sample-accent"></span>
+        <p class="sample-type" style={brand.fonts[0] ? {'font-family': `${JSON.stringify(brand.fonts[0])}, var(--font)`} : undefined}>Aa · Interface</p>
+        <p class="sample-note">{brand.fonts.length ? brand.fonts.join(' / ') : 'Typeface details in the specification'} · {brand.radius}</p>
+        <button type="button" aria-pressed="false" data-sample-action>Sample action</button>
+      </div>
+    </section>
+
+    <div class="detail-grid">
+      <article class="prose spec-prose" aria-label="Rendered design specification">
+        <p class="eyebrow">Full specification</p>
+        <Fragment set:html={html} />
+      </article>
+      <aside class="panel attribution">
+        <h2>Source &amp; license</h2>
+        <p>Third-party design analysis from <a class="text-link" href={upstream}>VoltAgent/awesome-design-md</a>. The <a class="text-link" href="/design-md-license.txt">MIT notice</a> is included with copies and downloads. Brand marks and proprietary fonts have their own rights.</p>
+        <h2>AI coding prompt</h2>
+        <p>{brand.prompt}</p>
+        <CopyButton text={brand.prompt} label="Copy prompt" compact />
+      </aside>
+    </div>
+  </div>
+</Site>
+<script>
+  const sample = document.querySelector<HTMLButtonElement>('[data-sample-action]');
+  sample?.addEventListener('click', () => {
+    const next = sample.getAttribute('aria-pressed') !== 'true';
+    sample.setAttribute('aria-pressed', String(next));
+    sample.textContent = next ? 'Action selected' : 'Sample action';
+  });
+</script>
+<style>
+  .specimen { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .specimen-info p { margin-top: 6px; }
+  .spec-swatches { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin-top: 14px; }
+  .spec-swatches button { padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); overflow: hidden; color: var(--ink); min-height: 58px; font: 400 .68rem var(--mono); }
+  .spec-swatches button span:first-child { display: block; height: 30px; border-bottom: 1px solid var(--line); }
+  .spec-swatches button span:last-child { display: block; padding-block: 6px; }
+  .sample { border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(14px, 3vw, 27px); background: var(--spec-canvas); color: var(--spec-ink); }
+  .sample-accent { display: block; width: 24px; height: 4px; border-radius: 3px; background: var(--spec-accent); }
+  .sample-type { font-size: clamp(1.4rem, 4vw, 2.5rem); font-weight: 600; letter-spacing: -.05em; color: inherit; }
+  .sample-note { color: inherit; font-size: .83rem; overflow-wrap: anywhere; }
+  .sample button { margin-top: 14px; padding: 8px 15px; min-height: 44px; min-width: 132px; border: 1px solid currentColor; border-radius: var(--spec-radius); background: var(--spec-primary); color: var(--spec-on-primary); font-size: .84rem; }
+  .sample button[aria-pressed="true"] { outline: 2px solid var(--spec-accent); outline-offset: 3px; }
+  .detail-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(220px, 285px); align-items: start; gap: clamp(16px, 4vw, 50px); margin-top: 34px; }
+  .spec-prose { overflow-wrap: anywhere; }
+  .attribution { padding: 16px; display: grid; gap: 8px; }
+  .attribution h2 { font-size: 1.1rem; }
+  .attribution h2:not(:first-child) { margin-top: 9px; }
+  .attribution p { font-size: .86rem; }
+  .attribution button { justify-self: start; }
+  @media (max-width: 720px) {
+    .specimen,.detail-grid { grid-template-columns: 1fr; }
+    .attribution { grid-row: 1; }
+  }
+</style>

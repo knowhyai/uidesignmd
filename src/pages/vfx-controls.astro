@@ -1,0 +1,69 @@
+---
+import Site from '../layouts/Site.astro';
+import LabCard from '../components/LabCard.astro';
+import { sampleSection, reducedMotionCSS } from '../lib/lab-samples';
+import css from '../styles/vfx-controls.css?raw';
+import js from '../client/vfx-controls.js?raw';
+import '../styles/vfx-controls.css';
+
+const clips = [
+  ['impact', 'Impact-frame CTA', 'Click to register a hit with a single-frame inversion and burst lines.', 'On deliberate click, display one frame of high-contrast inversion and a short SVG line burst. Add a cooldown and a text status. Skip the flash and burst for reduced motion.'],
+  ['slash', 'Katana slash card', 'Hover, focus, or tap to sweep a diagonal sheen across the card.', 'Build a dark card with a clipped diagonal pseudo-element. Animate the sheen with transform and opacity. Gate hover on fine pointers, provide focus and tap triggers, and hide it with reduced motion.'],
+  ['speedlines', 'Speedline focus badge', 'Focus or activate the badge to reveal radial action lines.', 'Create an SVG radial speedline layer behind a focusable toggle. Show it on keyboard focus and pressed state. Keep it decorative and use aria-pressed and a text status for the actual state.'],
+  ['hitstop', 'Hit-stop form validation', 'Submit an invalid email to see a three-frame pause and damped shake.', 'Provide inline validation with aria-invalid and persistent error text. On invalid submission, hold the error state for three rendered frames, then play a short damped horizontal shake. Keep focus on the field and skip motion if requested.'],
+  ['spark', 'Spark burst bookmark', 'Toggle the bookmark to trigger a geometric particle burst.', 'Use an aria-pressed bookmark button. On toggle, play an SVG particle burst made from small geometric shapes. Update label and status immediately. Disable the decorative burst in reduced motion.'],
+  ['chromatic', 'Chromatic split card', 'Move a pointer across the title or activate a fixed split.', 'Make an RGB text offset with two pseudo-elements. Map fine-pointer position to a few pixels of translate. Preserve normal text contrast, offer a click toggle and keyboard focus, and disable chromatic effects in reduced motion.'],
+] as const;
+const kitBase = `
+:root { --ink:#171717; --canvas:#fff; --line-strong:#a1a1a1; --body:#4d4d4d;
+  --error:#c50000; --mono:ui-monospace,monospace; --ease-out:cubic-bezier(.23,1,.32,1); }
+* { box-sizing:border-box; }
+body { margin:16px; font:16px/1.5 system-ui,sans-serif; }
+.lab-stage { min-height:165px; display:grid; place-items:center; padding:16px; position:relative; isolation:isolate; }
+.lab-stage-dark { background:var(--ink); color:var(--canvas); }
+button,input { font:inherit; }
+.button { min-height:44px; padding:8px 14px; border:1px solid #ebebeb; border-radius:8px; font-weight:500; cursor:pointer; }
+.primary { background:var(--ink); color:var(--canvas); }
+button:active { transform:scale(.97); }
+:focus-visible { outline:2px solid #0070f3; outline-offset:3px; }`;
+const rays = 'M6 12 29 25m-20 8 17 4m-23 12 20 1m-15 17 23-7m-13 28 13-15m24-65 6 14m-2 78 4-15m87-68-26 14m29 4-22 6m31 9-28 2m16 17-26-7m17 27-18-15m-16-79-6 17m3 82-3-14';
+---
+<Site title="VFX Controls" description="Six live CSS and SVG controls for impact frames, slash sheens, speedlines, hit-stop validation, particles, and chromatic feedback.">
+  <div class="wrap">
+    <header class="page-head"><p class="eyebrow">6 CSS &amp; SVG controls</p><h1>VFX Controls</h1><p class="lede">Play with short bursts of anime-inspired feedback for buttons, cards, and forms.</p></header>
+    <div class="lab-grid">
+      {clips.map(([id, title, description, prompt]) => (
+        <LabCard id={id} title={title} description={description}
+          standaloneStyle={kitBase + '\n' + sampleSection(css, id) + '\n' + css.slice(css.lastIndexOf('/* end sample */') + 16) + '\n' + reducedMotionCSS()}
+          standaloneScript={js.split('\n')[0] + '\n\n' + sampleSection(js, id)}
+          samples={[
+          { label: 'CSS', code: sampleSection(css, id) + '\n\n' + css.slice(css.lastIndexOf('@media')) + '\n\n' + reducedMotionCSS() },
+          { label: 'JavaScript', code: js.split('\n')[0] + '\n\n' + sampleSection(js, id) },
+          { label: 'AI Prompt', code: prompt },
+        ]}>
+          {id === 'impact' && <div class="lab-stage lab-stage-dark vfx-stage"><button class="button impact-cta" type="button">
+            <svg class="impact-lines" viewBox="0 0 164 100" aria-hidden="true"><path d={rays} /></svg>Trigger impact
+          </button><output id="impact-status" aria-live="polite">Ready</output></div>}
+          {id === 'slash' && <div class="lab-stage lab-stage-dark vfx-stage"><button class="slash-card" type="button"><small>Surface effect</small><strong>Slash across</strong></button><output id="slash-status" aria-live="polite">Hover or tap</output></div>}
+          {id === 'speedlines' && <div class="lab-stage lab-stage-dark vfx-stage"><button class="button speed-badge" type="button" aria-pressed="false">
+            <svg class="speed-rays" viewBox="0 0 164 100" aria-hidden="true"><path d={rays} fill="none" stroke-linecap="round" /></svg>Focus mode
+          </button><output id="speed-status" aria-live="polite">Focus mode off</output></div>}
+          {id === 'hitstop' && <div class="lab-stage">
+            <form class="hit-form" novalidate>
+              <label for="hit-email">Email address</label>
+              <div class="hit-fields"><input id="hit-email" type="email" required autocomplete="off" placeholder="name@example.com" aria-describedby="hit-message" /><button class="button primary" type="submit">Validate</button></div>
+              <p class="hit-message" id="hit-message" role="status">Use a valid email address.</p>
+            </form>
+          </div>}
+          {id === 'spark' && <div class="lab-stage vfx-stage"><button class="button spark-toggle" type="button" aria-pressed="false"><span>Bookmark</span>
+            <svg class="spark-particles" viewBox="0 0 165 120" aria-hidden="true"><path fill="#7928ca" d="m27 22 7 8-10 3zm96 66 9 5-9 6zm6-66 3 10 7-7z"/><path fill="#ff0080" d="m15 66 4-5 5 4-4 5zm41 33 4 8-9 0z"/><path fill="#0070f3" d="m100 9 3 7-8-3zm53 48 5 4-5 4-4-4z"/><circle cx="44" cy="18" r="3" fill="#ab570a"/><circle cx="110" cy="103" r="3" fill="#0761d1"/></svg>
+          </button><output id="spark-status" aria-live="polite">No bookmark</output></div>}
+          {id === 'chromatic' && <div class="lab-stage lab-stage-dark vfx-stage"><button class="cyber-card" type="button" aria-pressed="false"><small>Signal monitor</small><span class="cyber-title" data-title="Channel sync">Channel sync</span></button><output id="cyber-status" aria-live="polite">Chromatic split off</output></div>}
+        </LabCard>
+      ))}
+    </div>
+  </div>
+</Site>
+<script>
+  import '../client/vfx-controls';
+</script>

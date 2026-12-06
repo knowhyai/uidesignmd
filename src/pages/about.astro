@@ -1,0 +1,19 @@
+---
+import Site from '../layouts/Site.astro';
+import { brands, brandSource } from '../data/brands';
+import { techniques } from '../data/techniques';
+---
+<Site title="About" description="Learn how UIDesignMD presents open design-system references, original interaction labs, and practical UI/UX guides.">
+  <div class="wrap">
+    <header class="page-head"><h1>About UIDesignMD</h1><p class="lede">A reference desk for people building interfaces in code.</p></header>
+    <article class="prose">
+      <h2>How it works</h2>
+      <p>UIDesignMD lets you inspect design tokens, test interactive patterns, and turn a UI idea into a concrete brief. Search {brands.length} DESIGN.md systems by brand, color, or typeface. Try twenty demos across the Motion, Scroll, and VFX labs, or use the {techniques.length} UI/UX guides to find the pattern you need.</p>
+      <h2>Sources and attribution</h2>
+      <p>The design-system documents come from <a href={brandSource}>VoltAgent/awesome-design-md</a> and are available under the <a href="/design-md-license.txt">MIT license</a>. Each specimen draws on the reference’s palette. The references are third-party analyses. Trademarks and proprietary fonts belong to their respective owners.</p>
+      <p>The Motion Lab draws on <a href="https://emilkowal.ski/">Emil Kowalski’s design engineering work</a>, including guidance on origin-aware transitions, press feedback, and reduced motion.</p>
+      <h2>Get in touch</h2>
+      <p>Use the <a href="/contact/">contact page</a> for feedback, corrections, and product support.</p>
+    </article>
+  </div>
+</Site>
