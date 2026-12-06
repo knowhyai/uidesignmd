@@ -85,6 +85,7 @@ const toolTabs = tools.map(({ name, label }) => ({ id: name, label }));
 </Site>
 <style>
   .mcp-hero { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); align-items: center; gap: clamp(20px,4vw,64px); padding-bottom: clamp(28px,5vw,68px); }
+  :global(html[lang="zh-CN"]) .mcp-hero h1 { font-size: clamp(1.65rem, 7.8vw, 2.75rem); }
   .mcp-hero h1 { margin: 12px 0 16px; line-height: 1.09; }
   .hero-actions { margin-top: 22px; }
   .terminal { min-width: 0; background: var(--ink); color: var(--canvas); border-radius: var(--radius-lg); border: 1px solid var(--ink); }

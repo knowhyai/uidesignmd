@@ -128,5 +128,3 @@ pre { margin: 0; max-width: 100%; overflow: auto; background: var(--canvas-inset
 .language-switch { justify-content: center; min-width: 44px; min-height: 44px; border-radius: 6px; transition: transform 120ms ease; }
 .language-switch:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) { .language-switch { transition: none; } }
-
-.brand-card-summary { grid-column: 1 / -1; font-size: .8rem; color: var(--body); }

@@ -191,16 +191,6 @@ function visit(node, english) {
   for (const child of node.childNodes ?? []) {
     if (!hasClass(node, 'spec-prose') || hasClass(child, 'eyebrow')) visit(child, english);
   }
-  if (hasClass(node, 'brand-card-body')) {
-    const brand = brands.find(({ slug }) => attr(node.parentNode?.childNodes.find((child) => hasClass(child, 'brand-preview')), 'href') === '/zh/design-md/' + slug + '/');
-    const description = brand && original.get(brand.description);
-    if (description) {
-      const summary = parseFragment('<p class="brand-card-summary"></p>').childNodes[0];
-      summary.childNodes.push({ nodeName: '#text', value: description, parentNode: summary });
-      summary.parentNode = node;
-      node.childNodes.push(summary);
-    }
-  }
 }
 
 const runtime = Object.fromEntries(runtimeMessages.map((term) => [term, translate(term)]));

@@ -24,7 +24,7 @@ const labs = [
     <div class="wrap hero-inner">
       <div class="hero-copy">
         <h1>Design systems you can use.</h1>
-        <p class="lede">Browse {brands.length} real <code>DESIGN.md</code> files, then try the motion, scroll, and VFX patterns that bring an interface to life.</p>
+        <p class="lede">Browse {brands.length} real <code>DESIGN.md</code><span> files, then try the motion, scroll, and VFX patterns that bring an interface to life.</span></p>
         <div class="actions hero-links">
           {labs.map((lab) => <a class="button" href={lab.href}><Icon name={lab.icon} size={16} />{lab.label}<Icon name="arrow" size={13} /></a>)}
         </div>
@@ -63,6 +63,7 @@ const labs = [
   .hero { background: var(--canvas-soft); }
   .hero-inner { padding-block: clamp(26px, 4vw, 52px) 32px; }
   .hero-copy { display: grid; gap: 12px; margin: 0 auto 24px; justify-items: center; text-align: center; }
+  :global(html[lang="zh-CN"]) .hero-copy .lede > span { display: block; }
   .hero-copy code { font-size: .92em; }
   .hero-links { justify-content: center; }
   .hero-links a { border-radius: var(--radius-pill); background: #ffffffd9; }

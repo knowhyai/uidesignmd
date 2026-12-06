@@ -70,5 +70,9 @@ const limit = featured ? featuredOrder.length : systems.length;
     .mini-body { padding-inline: 5px; gap: 4px; }
     .brand-card-body { display: grid; gap: 5px; padding: 6px 1px 1px; }
     .brand-card-body .copy-button { justify-self: start; }
+    html[lang="zh-CN"] .brand-card-body { display: flex; padding-inline: 1px; gap: 3px; }
+    html[lang="zh-CN"] .brand-card-body h3 svg { width: 10px; height: 10px; }
+    html[lang="zh-CN"] .brand-card-body :global(.copy-button) { flex-shrink: 0; white-space: nowrap; padding-inline: 5px; gap: 4px; }
+    html[lang="zh-CN"] .brand-card-body :global(.copy-text-stack) { min-inline-size: 0; }
   }
 </style>
