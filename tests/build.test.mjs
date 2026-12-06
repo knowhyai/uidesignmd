@@ -102,6 +102,10 @@ test('Localized brand specifications and MCP example input retain the English so
     return article.childNodes.filter((node) => !node.attrs?.some(({ value }) => value === 'eyebrow')).map((node) => serialize({ childNodes: [node] })).join('');
   };
   assert.equal(rawSpec('/zh/design-md/figma/'), rawSpec('/design-md/figma/'));
-  const inputs = (route) => elements(parse(readRoute(route)), (node) => node.tagName === 'textarea').map((node) => JSON.parse(node.childNodes[0].value));
+  const inputs = (route) => elements(parse(readRoute(route)), (node) => node.tagName === 'textarea').map((node) => {
+    const id = node.attrs.find(({ name }) => name === 'id')?.value;
+    const sample = node.childNodes[0]?.value ?? '';
+    return [id, id?.endsWith('-args') ? JSON.parse(sample) : sample];
+  });
   assert.deepEqual(inputs('/zh/mcp/'), inputs('/mcp/'));
 });

@@ -22,7 +22,8 @@ function panelFor(tab: HTMLElement) {
 
 async function run(panel: HTMLElement, sample: boolean) {
   const name = panel.dataset.tool as keyof typeof examples;
-  const input = panel.querySelector('textarea')!;
+  const form = panel.querySelector('form')!;
+  const input = form.querySelector('textarea');
   const button = panel.querySelector<HTMLButtonElement>('button[type=submit]')!;
   const requestCode = panel.querySelector<HTMLElement>('[data-request]')!;
   const responseCode = panel.querySelector<HTMLElement>('[data-response]')!;
@@ -31,16 +32,27 @@ async function run(panel: HTMLElement, sample: boolean) {
   const envelope = { jsonrpc: '2.0', id: 1 };
   let args: unknown;
   try {
-    args = sample ? examples[name] : JSON.parse(input.value);
+    if (sample) args = examples[name];
+    else if (form.hasAttribute('data-structured')) {
+      const values: Record<string, string | boolean> = {};
+      for (const [key, value] of new FormData(form)) {
+        if (typeof value === 'string' && value.trim()) values[key] = key === 'largeText' ? true : value;
+      }
+      if (name === 'check_color_contrast' && values.css) {
+        delete values.foreground;
+        delete values.background;
+      }
+      args = values;
+    } else args = JSON.parse(input!.value);
   } catch {
-    input.setAttribute('aria-invalid', 'true');
+    input?.setAttribute('aria-invalid', 'true');
     status.textContent = message('Arguments must be valid JSON.');
     responseCode.textContent = '';
     rawResponse.textContent = '';
-    input.focus();
+    input?.focus();
     return;
   }
-  input.removeAttribute('aria-invalid');
+  input?.removeAttribute('aria-invalid');
   const request = { ...envelope, method: 'tools/call', params: { name, arguments: args } };
   requestCode.textContent = JSON.stringify(request, null, 2);
   status.textContent = sample ? message('Loading sample…') : message('Running query…');
@@ -88,9 +100,16 @@ function showSample(panel: HTMLElement) {
   void run(panel, true);
 }
 
-const tablist = document.querySelector('#tool-tabs')!;
-tablist.addEventListener('tab-selected', (event) => showSample(panelFor((event as CustomEvent<HTMLButtonElement>).detail)));
-showSample(panelFor(tablist.querySelector('[aria-selected=true]')!));
+const groups = document.querySelector<HTMLElement>('#inspector-groups')!;
+groups.addEventListener('tab-selected', (event) => {
+  const group = panelFor((event as CustomEvent<HTMLButtonElement>).detail);
+  showSample(panelFor(group.querySelector('[aria-selected=true]')!));
+});
+for (const group of document.querySelectorAll<HTMLElement>('[data-tool-group]')) {
+  const tablist = group.querySelector('[data-tablist]')!;
+  tablist.addEventListener('tab-selected', (event) => showSample(panelFor((event as CustomEvent<HTMLButtonElement>).detail)));
+  if (!group.hidden) showSample(panelFor(tablist.querySelector('[aria-selected=true]')!));
+}
 
 for (const panel of document.querySelectorAll<HTMLElement>('[data-tool]')) {
   panel.querySelector('form')!.addEventListener('submit', (event) => {

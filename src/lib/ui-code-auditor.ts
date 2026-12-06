@@ -1,0 +1,176 @@
+export const auditFrameworks = ['auto', 'html', 'react-tailwind', 'css'] as const;
+export type AuditFramework = typeof auditFrameworks[number];
+
+const rules = {
+  'generic-gradient': ['medium', 'Purple-to-pink gradients can overwhelm the content hierarchy.', 'Use a solid surface and reserve the brand color for the primary action.'],
+  'blurred-glow': ['medium', 'Large decorative blurs compete with content and add paint work.', 'Remove the decorative glow or use a flat, low-contrast surface.'],
+  'gradient-text': ['medium', 'Gradient lettering makes contrast vary within a word.', 'Use a solid, contrast-checked text color.'],
+  'emoji-icon': ['medium', 'Emoji glyphs vary by platform and can add a spoken label.', 'Use a consistent SVG icon marked aria-hidden when adjacent text names the control.'],
+  'decorative-animation': ['medium', 'Repeated motion on persistent UI draws attention away from the task.', 'Use motion for a meaningful state change and keep loading indicators scoped.'],
+  'micro-label': ['low', 'All caps with wide tracking reduce readability at small sizes.', 'Use sentence case and normal tracking.'],
+  'reduced-motion': ['high', 'The snippet declares motion without a reduced-motion variant.', 'Add a prefers-reduced-motion rule or motion-reduce or motion-safe utilities.'],
+  'focus-visible': ['high', 'A visible keyboard focus treatment could not be found for this control.', 'Keep the native outline or add a contrasting :focus-visible outline or ring.'],
+  'fixed-width': ['high', 'A wide fixed width can force horizontal scrolling on narrow screens.', 'Use width: 100% with a max-width, or scope the fixed width to a large breakpoint.'],
+  'missing-alt': ['high', 'This image has no text alternative.', 'Add descriptive alt text or use alt="" for decorative images.'],
+  'unnamed-button': ['high', 'This button appears to have no accessible name.', 'Give the button visible text or an aria-label that describes its action.'],
+  'placeholder-copy': ['low', 'Generic marketing language hides what the product actually does.', 'Name the user action or outcome in concrete terms.'],
+  'stacking-order': ['low', 'An unusually high z-index can conflict with dialogs or popovers.', 'Use a small, documented set of stacking tokens.'],
+  'inline-styles': ['low', 'Repeated or dense inline styles make shared states harder to maintain.', 'Move static declarations into a class and keep dynamic values in custom properties.'],
+} as const;
+
+type RuleId = keyof typeof rules;
+type Severity = typeof rules[RuleId][0];
+type Finding = { ruleId: RuleId; severity: Severity; line: number; snippet: string; why: string; fix: string };
+const emoji = /\p{Extended_Pictographic}/u;
+const tailwindGradient = /(?:^|[\s:"'`])(?:from|via|to)-(?:purple|violet|fuchsia|pink|magenta)-\d+/g;
+const focusPaint = (css: string) => [...css.matchAll(/(?:^|;)\s*(?:outline(?:-color|-width|-style)?|box-shadow|border(?:-color)?)\s*:\s*([^;}]+)/gi)]
+  .some(([, value]) => !/^(?:none|0(?:px)?|transparent|unset|inherit)(?:\s|$)/i.test(value.trim()));
+const focusUtility = /(?:^|[:\s])focus-visible:!?(?:ring(?:-(?!0(?:\s|$)|transparent(?:\s|$))[^\s]+)?|outline(?:-(?!none(?:\s|$)|0(?:\s|$)|transparent(?:\s|$))[^\s]+)?|border-(?!transparent(?:\s|$))[^\s]+)(?=\s|$)/i;
+const classes = /\bclass(?:Name)?\s*=\s*(?:\{\s*)?(["'`])([\s\S]*?)\1/;
+const attr = (tag: string, name: string) => new RegExp(`\\s${name}(?=\\s*=|\\s|/?>)`, 'i').test(tag);
+
+function purpleGradient(value: string) {
+  const stops = value.match(/linear-gradient\([^;{}]+/i)?.[0];
+  if (!stops) return false;
+  const names = stops.match(/\b(?:purple|violet|indigo|magenta|fuchsia|pink|hotpink|deeppink|orchid|plum)\b/gi) ?? [];
+  const hexStops = (stops.match(/#[\da-f]{6}\b|#[\da-f]{3}\b/gi) ?? []).filter((color) => {
+    const digits = color.slice(1);
+    const [r, g, b] = (digits.length === 3 ? [...digits].map((digit) => digit.repeat(2)) : digits.match(/../g)!)
+      .map((byte) => parseInt(byte, 16));
+    return r - g >= 35 && b - g >= 35;
+  });
+  return names.length + hexStops.length >= 2;
+}
+
+export function auditUiCode(code: string, framework: AuditFramework = 'auto') {
+  const source = code.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\r\n]/g, ' '));
+  const lines = code.split(/\r\n|\r|\n/);
+  const starts = [0, ...Array.from(code.matchAll(/\r\n|\r|\n/g), (match) => match.index! + match[0].length)];
+  const findings: Finding[] = [];
+  const seen = new Set<string>();
+  const add = (ruleId: RuleId, index: number) => {
+    let low = 0;
+    let high = starts.length;
+    while (high - low > 1) {
+      const mid = (low + high) >>> 1;
+      if (starts[mid] <= index) low = mid;
+      else high = mid;
+    }
+    const key = `${ruleId}:${low}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const [severity, why, fix] = rules[ruleId];
+    const column = index - starts[low];
+    const start = Math.max(0, column - 35);
+    const excerpt = lines[low].slice(start, start + 150);
+    const snippet = (start ? '…' : '') + excerpt.trim() + (lines[low].length > start + 150 ? '…' : '');
+    findings.push({ ruleId, severity, line: low + 1, snippet, why, fix });
+  };
+
+  const hasMarkup = framework !== 'css' && (framework !== 'auto' || /<[a-z]/i.test(source));
+  const styleRules = [...source.matchAll(/([^{}<]+)\{([^{}]*)\}/g)];
+  const focusSelectors = styleRules.filter(([, selector, declarations]) => /:focus(?:-visible)?\b/.test(selector) && focusPaint(declarations))
+    .flatMap(([, selector]) => selector.split(',').filter((part) => /:focus(?:-visible)?\b/.test(part)).map((part) => part.trim()));
+  if (hasMarkup) {
+    const tags = [...source.matchAll(/<([a-z][\w-]*)\b(?:[^<>"'`]|"[^"]*"|'[^']*'|`[^`]*`)*>/gi)];
+    const textOf = (value: string) => value
+      .replace(/<svg\b[\s\S]*?<\/svg\s*>|<([\w-]+)\b[^>]*aria-hidden\s*=\s*["']true["'][^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+      .replace(/<[^>]*>/g, '').trim();
+    const inlineStyles = tags.filter(([tag]) => /\sstyle\s*=/.test(tag));
+    if (inlineStyles.length >= 3) add('inline-styles', inlineStyles[0].index!);
+
+    for (const match of tags) {
+      const [tag, rawName] = match;
+      const index = match.index!;
+      const name = rawName.toLowerCase();
+      const cssClass = classes.exec(tag)?.[2] ?? '';
+      const style = /\sstyle\s*=\s*(["'])([\s\S]*?)\1/.exec(tag)?.[2] ?? '';
+      if ([...cssClass.matchAll(tailwindGradient)].length >= 2 || purpleGradient(style)) add('generic-gradient', index);
+      if (/(?:^|\s)(?:blur-3xl|blur-\[[^\]]+\])(?:\s|$)/.test(cssClass) && /\b(?:bg-gradient-|bg-linear-|opacity-)/.test(cssClass)) add('blurred-glow', index);
+      if (/\bbg-clip-text\b/.test(cssClass) && /\btext-transparent\b/.test(cssClass) && /\b(?:bg-gradient-|bg-linear-|from-)/.test(cssClass)) add('gradient-text', index);
+      if (/\banimate-(?:pulse|bounce|ping)\b/.test(cssClass) && !/\b(?:skeleton|loading)\b|aria-busy\s*=\s*["']true/.test(tag)) add('decorative-animation', index);
+      if (/\buppercase\b/.test(cssClass) && (/\btracking-widest\b/.test(cssClass) || [...cssClass.matchAll(/tracking-\[(\d*\.?\d+)em\]/g)].some(([, size]) => Number(size) >= .2))) add('micro-label', index);
+      if ([...cssClass.matchAll(/(?:^|\s)((?:min-)?w)-\[(\d+(?:\.\d+)?)px\]/g)].some(([, kind, width]) => Number(width) >= 500
+        && (kind === 'min-w' || !/\bmax-w-(?:full|\[100%\])(?=\s|$)/.test(cssClass)))) add('fixed-width', index);
+      if ([...cssClass.matchAll(/\bz-\[(\d+)\]/g)].some(([, level]) => Number(level) >= 999)) add('stacking-order', index);
+      if (/\sstyle\s*=/.test(tag) && (tag.length >= 240 || style.split(';').filter((part) => part.trim()).length >= 5)) add('inline-styles', index);
+      if (name === 'img' && !attr(tag, 'alt')) add('missing-alt', index);
+
+      if (/^(?:button|a|input|select|textarea)$/.test(name) && (name !== 'a' || attr(tag, 'href'))
+        && !attr(tag, 'disabled') && !/\btype\s*=\s*["']hidden["']/.test(tag)) {
+        const hasCssFocus = focusSelectors.some((selector) => {
+          const target = selector.split(/:focus(?:-visible)?/)[0].trim().split(/[\s>+~]+/).at(-1) ?? '';
+          const simple = /^(\w+)?(?:([.#])([\w-]+))?$/.exec(target);
+          if (!target || target === '*') return true;
+          if (!simple) return false;
+          const [, element, kind, value] = simple;
+          if (element && element !== name) return false;
+          if (kind === '.') return cssClass.split(/\s+/).includes(value);
+          if (kind === '#') return /\bid\s*=\s*["']([^"']+)["']/.exec(tag)?.[1] === value;
+          return true;
+        });
+        if (!focusUtility.test(cssClass) && !hasCssFocus) add('focus-visible', index);
+      }
+
+      if (/^(?:button|a|nav|h[1-6]|span)$/.test(name) && (name !== 'span' || /\bbadge\b/.test(tag))) {
+        // Bound inspection to the local fragment. Dynamic expressions are ambiguous,
+        // so only flag an unnamed button when the snippet provides no naming evidence.
+        const after = source.slice(index + tag.length, index + tag.length + 3000);
+        const closing = new RegExp(`<\\/${name}\\s*>`, 'i').exec(after);
+        const body = /\/\s*>$/.test(tag) ? '' : closing ? after.slice(0, closing.index) : '';
+        const content = textOf(body);
+        if (emoji.test(content)) add('emoji-icon', index);
+        if (name === 'button' && (closing || /\/\s*>$/.test(tag))
+          && !/[\p{L}\p{N}{}]/u.test(content) && !/\s(?:aria-label(?:ledby)?|title)\s*=\s*(?!["']\s*["'])[^\s>]/i.test(tag)
+          && !/<img\b[^>]*\salt\s*=\s*["'][^"']+["']/i.test(body)) add('unnamed-button', index);
+      }
+    }
+  }
+
+  for (const match of styleRules) {
+    const [full, selector, css] = match;
+    const index = match.index! + full.indexOf('{') + 1;
+    const mark = (rule: RuleId, expression: RegExp) => {
+      const found = expression.exec(css);
+      if (found) add(rule, index + found.index);
+    };
+    if (/:focus(?:-visible)?\b/.test(selector) && /(?:^|;)\s*outline(?:-width|-style)?\s*:\s*(?:none|0(?:px)?)(?=\s|;|$)/i.test(css)
+      && !focusPaint(css)) mark('focus-visible', /outline/i);
+    if (purpleGradient(css)) mark('generic-gradient', /linear-gradient/i);
+    if (/(?:gradient\(|opacity\s*:)/i.test(css)) mark('blurred-glow', /\bfilter\s*:\s*blur\(\s*(?:[2-9]\d|\d{3,})px/i);
+    if (/(?:color\s*:\s*transparent|-webkit-text-fill-color\s*:\s*transparent)/i.test(css) && /gradient\(/i.test(css)) mark('gradient-text', /background-clip\s*:\s*text/i);
+    if (/text-transform\s*:\s*uppercase/i.test(css)) {
+      const tracking = /letter-spacing\s*:\s*(\d*\.?\d+)em/i.exec(css);
+      if (tracking && Number(tracking[1]) >= .2) add('micro-label', index + tracking.index);
+    }
+    for (const width of css.matchAll(/(?:^|[;\n]|\b)(min-width|width)\s*:\s*(\d+(?:\.\d+)?)px/gi)) {
+      const prefix = css.slice(Math.max(0, width.index! - 5), width.index);
+      if (/(?:max-|[\w-])$/.test(prefix) || Number(width[2]) < 500) continue;
+      if (width[1].toLowerCase() === 'min-width' || !/max-width\s*:\s*100%/i.test(css)) add('fixed-width', index + width.index!);
+    }
+    for (const level of css.matchAll(/\bz-index\s*:\s*(\d+)/gi)) {
+      if (Number(level[1]) >= 999) add('stacking-order', index + level.index!);
+    }
+  }
+
+  const animation = /@(?:-webkit-)?keyframes\b|(?<![\w-])animate-(?!none\b)[\w\[]+/.exec(source);
+  if (animation && !/prefers-reduced-motion|motion-(?:safe|reduce):/.test(source)) add('reduced-motion', animation.index);
+  if (hasMarkup) {
+    for (const phrase of source.matchAll(/\b(?:revolutionize your workflow|unlock the power of|elevate your|seamless|supercharge)\b/gi)) add('placeholder-copy', phrase.index!);
+  }
+  findings.sort((a, b) => a.line - b.line || a.ruleId.localeCompare(b.ruleId, 'en'));
+  const countsBySeverity = { high: 0, medium: 0, low: 0 };
+  for (const { severity } of findings) countsBySeverity[severity]++;
+  const score = Math.max(0, 100 - 12 * countsBySeverity.high - 7 * countsBySeverity.medium - 3 * countsBySeverity.low);
+  const fixes = [...new Set(findings.map(({ fix }) => fix))];
+  return {
+    score,
+    summary: findings.length ? `${findings.length} static findings across ${fixes.length} rules.${findings.length > 40 ? ' Showing the first 40.' : ''} Verify in the browser.`
+      : 'No matching issues in this snippet. Verify keyboard behavior, layout, and contrast in the browser.',
+    countsBySeverity,
+    findings: findings.slice(0, 40),
+    quickPatchPrompt: fixes.length
+      ? 'Apply these fixes to the submitted UI while preserving behavior. Verify keyboard focus, narrow layouts, and reduced motion.\n' + fixes.map((fix) => '- ' + fix).join('\n')
+      : 'Verify the snippet in context with a keyboard and a narrow viewport.',
+  };
+}

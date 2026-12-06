@@ -35,16 +35,16 @@ async function data(name, args) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('MCP HTTP discovery and transport', () => {
-  test('GET returns endpoint, protocol, install command, and all eight tools', async () => {
+  test('GET returns endpoint, protocol, install command, and all twelve tools', async () => {
     const response = await handle();
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('application/json');
     const value = await response.json();
     expect(value).toMatchObject({
-      name: 'uidesignmd', version: '2.0.0', protocolVersion, endpoint, transport: 'streamable-http',
+      name: 'uidesignmd', version: '3.0.0', protocolVersion, endpoint, transport: 'streamable-http',
       install: { claudeCode: `claude mcp add --transport http uidesignmd ${endpoint}` },
     });
-    expect(value.tools).toHaveLength(8);
+    expect(value.tools).toHaveLength(12);
   });
 
   test('OPTIONS advertises the browser transport headers', async () => {
@@ -75,7 +75,7 @@ describe('MCP HTTP discovery and transport', () => {
     });
     expect(response.ok).toBe(true);
     expect(await response.json()).toEqual({
-      jsonrpc: '2.0', id: 'init', result: { protocolVersion: version, capabilities: { tools: {} }, serverInfo: { name: 'uidesignmd', version: '2.0.0' } },
+      jsonrpc: '2.0', id: 'init', result: { protocolVersion: version, capabilities: { tools: {}, resources: {}, prompts: {} }, serverInfo: { name: 'uidesignmd', version: '3.0.0' } },
     });
   });
 
@@ -85,9 +85,6 @@ describe('MCP HTTP discovery and transport', () => {
     expect(await (await post(rpc('initialize'))).json()).toMatchObject({ error: { code: -32602 } });
     const malformed = await handle({ method: 'POST', headers: { 'MCP-Protocol-Version': 'unknown' }, body: JSON.stringify(initialize) });
     expect(malformed.status).toBe(400);
-    for (const channel of ['resources', 'prompts']) {
-      expect(await (await post(rpc(`${channel}/list`))).json()).toMatchObject({ result: { [channel]: [] } });
-    }
   });
 
   test('initialized notifications return empty 202 and ping echoes numeric id 0', async () => {
@@ -103,6 +100,7 @@ describe('MCP HTTP discovery and transport', () => {
     expect(result.tools.map(({ name }) => name)).toEqual([
       'search_design_systems', 'get_design_md', 'get_interaction_snippet', 'search_ui_guides', 'audit_anti_ai_slop',
       'search_icons', 'compose_ui_blueprint', 'export_theme_tokens',
+      'audit_ui_code', 'check_color_contrast', 'generate_section_layout', 'generate_design_md',
     ]);
     expect(result.tools.every(({ inputSchema }) => inputSchema.type === 'object' && inputSchema.additionalProperties === false)).toBe(true);
     for (const { annotations } of result.tools) {
@@ -290,5 +288,105 @@ describe('MCP tool calls against the real build', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch.mock.calls[0][0].url).toBe('https://uidesignmd.com/api/design-systems.json');
     expect(await call('get_interaction_snippet', { lab: 'motion', id: 'snap' })).toMatchObject({ result: { isError: true } });
+  });
+});
+
+describe('Native MCP resources and prompts', () => {
+  const request = async (method, params) => (await post(rpc(method, params))).json();
+
+  test('lists every system plus the two reference indexes, with three native templates', async () => {
+    const { result: { resources } } = await request('resources/list');
+    const systems = JSON.parse(await readFile('dist/api/design-systems.json', 'utf8'));
+    expect(resources.slice(0, 84).map(({ uri }) => uri)).toEqual(systems.map(({ slug }) => 'designmd://systems/' + slug));
+    expect(resources.slice(84).map(({ uri }) => uri)).toEqual(['designmd://catalog/index', 'designmd://anti-slop/rules']);
+    expect(resources.every(({ name, description, mimeType }) => name && description && mimeType)).toBe(true);
+    const { result: { resourceTemplates } } = await request('resources/templates/list');
+    expect(resourceTemplates.map(({ uriTemplate, mimeType }) => [uriTemplate, mimeType])).toEqual([
+      ['designmd://systems/{slug}', 'text/markdown'],
+      ['designmd://tokens/{slug}/tailwind-v4', 'text/css'],
+      ['designmd://tokens/{slug}/shadcn', 'text/css'],
+    ]);
+  });
+
+  test.each([
+    ['designmd://systems/linear', 'text/markdown', 'dist/design-md/linear.app/DESIGN.md'],
+    ['designmd://tokens/claude/tailwind-v4', 'text/css', 'dist/design-md/claude/globals.css'],
+    ['designmd://tokens/linear/shadcn', 'text/css', 'dist/design-md/linear.app/shadcn.css'],
+    ['designmd://catalog/index', 'application/json', 'dist/api/design-systems.json'],
+    ['designmd://anti-slop/rules', 'application/json', 'dist/api/anti-slop.json'],
+  ])('returns real asset data for %s', async (uri, mimeType, file) => {
+    const { result } = await request('resources/read', { uri });
+    expect(result.contents).toEqual([{ uri, mimeType, text: await readFile(file, 'utf8') }]);
+  });
+
+  test('rejects invalid and missing resource URIs', async () => {
+    expect(await request('resources/read', { uri: 0 })).toMatchObject({ error: { code: -32602 } });
+    for (const uri of ['designmd://systems/unknown', 'designmd://systems/../vercel', 'https://uidesignmd.com']) {
+      expect(await request('resources/read', { uri })).toMatchObject({ error: { code: -32002 } });
+    }
+  });
+
+  const workflows = [
+    ['apply-design-md', { slug: 'claude' }, 'get_design_md'],
+    ['audit-ui-code', { framework: 'react-tailwind' }, 'audit_ui_code'],
+    ['redesign-anti-slop', { focus: 'forms' }, 'audit_anti_ai_slop'],
+    ['scaffold-saas-page', { designSystem: 'stripe', sections: 'hero, docs' }, 'generate_section_layout'],
+    ['create-custom-design-md', { brandName: 'Release Studio', primaryColor: '#123456' }, 'generate_design_md'],
+  ];
+  test('lists all prompt names and optional arguments', async () => {
+    const { result: { prompts } } = await request('prompts/list');
+    expect(prompts.map(({ name }) => name)).toEqual(workflows.map(([name]) => name));
+    for (const [name, args] of workflows) {
+      const entry = prompts.find((prompt) => prompt.name === name);
+      expect(entry.description).toBeTruthy();
+      expect(entry.arguments.map((argument) => argument.name)).toEqual(Object.keys(args));
+      expect(entry.arguments.every(({ required }) => required === false)).toBe(true);
+    }
+  });
+
+  test.each(workflows)('renders %s with defaults and provided arguments', async (name, args, tool) => {
+    for (const supplied of [undefined, args]) {
+      const { result } = await request('prompts/get', { name, arguments: supplied });
+      expect(result.messages).toHaveLength(1);
+      const [{ role, content }] = result.messages;
+      expect(role).toBe('user');
+      expect(content.type).toBe('text');
+      expect(content.text).toContain(tool);
+      for (const value of Object.values(supplied ?? {})) expect(content.text).toContain(value);
+    }
+  });
+
+  test('validates prompt names and arguments', async () => {
+    expect(await request('prompts/get', { name: 'unknown' })).toMatchObject({ error: { code: -32602 } });
+    for (const args of [{ slug: 1 }, { unknown: 'linear' }, { slug: '' }, [], null]) {
+      expect(await request('prompts/get', { name: 'apply-design-md', arguments: args })).toMatchObject({ error: { code: -32602 } });
+    }
+  });
+});
+
+describe('Engineering tool argument validation', () => {
+  test.each([
+    ['audit_ui_code', { code: '' }],
+    ['audit_ui_code', { code: 'x'.repeat(25001) }],
+    ['audit_ui_code', { code: 'x', framework: 'vue' }],
+    ['check_color_contrast', { foreground: '#fff' }],
+    ['check_color_contrast', { foreground: '#xyz', background: '#000' }],
+    ['check_color_contrast', { css: '--primary: #000' }],
+    ['check_color_contrast', { foreground: '#fff', background: '#000', css: 'x' }],
+    ['check_color_contrast', { css: 'x'.repeat(10001) }],
+    ['check_color_contrast', { largeText: 'true' }],
+    ['generate_section_layout', { section: 'footer' }],
+    ['generate_section_layout', { section: 'hero', appearance: 'system' }],
+    ['generate_design_md', { brandName: 'x'.repeat(81), primaryColor: '#123' }],
+    ['generate_design_md', { brandName: 'Brand', primaryColor: 'purple' }],
+  ])('rejects invalid input for %s', async (name, args) => {
+    expect(await call(name, args)).toMatchObject({ error: { code: -32602 } });
+  });
+
+  test('routes all engineering tools through tools/call', async () => {
+    expect(await data('audit_ui_code', { code: '<img src="chart.svg">' })).toMatchObject({ findings: [{ ruleId: 'missing-alt' }] });
+    expect(await data('check_color_contrast', { foreground: '#fff', background: '#000', largeText: true })).toMatchObject({ ratio: 21, largeText: true });
+    expect(await data('generate_section_layout', { section: 'hero' })).toMatchObject({ designSystem: { slug: 'vercel' } });
+    expect(await data('generate_design_md', { brandName: 'Studio', primaryColor: '#123' })).toMatchObject({ brandName: 'Studio', markdown: expect.stringContaining('# Studio') });
   });
 });

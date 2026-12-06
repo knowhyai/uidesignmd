@@ -233,7 +233,7 @@ async function visualEffects(page) {
 async function mcp(page, locale) {
   await page.locator('#setup-codex-tab').click();
   assert.match(await page.locator('#setup-codex code').textContent(), /codex mcp add uidesignmd --url https:\/\/uidesignmd\.com\/api\/mcp/);
-  for (const [name, args] of Object.entries(examples)) {
+  for (const [name, args] of Object.entries(examples).slice(0, 8)) {
     await page.locator(`#${name}-tab`).click();
     const panel = page.locator(`[data-tool="${name}"]`);
     const edit = locale && ['search_icons', 'search_ui_guides'].includes(name)

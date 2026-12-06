@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.uidesignmd/uidesignmd",
   "title": "UIDesignMD",
-  "description": "Design systems, UI guides, interaction code, licensed SVG icons, and implementation blueprints.",
-  "version": "2.0.0",
+  "description": "12 read-only UI engineering tools, 84 design-system MCP resources, and 5 slash prompts.",
+  "version": "3.0.0",
   "websiteUrl": "https://uidesignmd.com",
   "remotes": [
     {

@@ -1,5 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import Ajv from 'ajv';
+import addFormats from 'ajv-formats';
 
 const read = (path) => readFileSync(`dist/${path}`, 'utf8');
 const json = (path) => JSON.parse(read(path));
@@ -55,8 +57,26 @@ test('ships the public MCP registry manifest', () => {
   expect(json('server.json')).toMatchObject({
     $schema: 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json',
     name: 'com.uidesignmd/uidesignmd',
+    version: '3.0.0',
     remotes: [{ type: 'streamable-http', url: 'https://uidesignmd.com/api/mcp' }],
   });
+});
+
+test('validates the registry manifest against the pinned official MCP schema', () => {
+  const schema = JSON.parse(readFileSync(new URL('./fixtures/mcp-server-2025-12-11.schema.json', import.meta.url), 'utf8'));
+  const validator = addFormats(new Ajv({ strict: false, allErrors: true })).compile(schema);
+  expect(validator(json('server.json')), JSON.stringify(validator.errors)).toBe(true);
+});
+
+test('keeps Pages Function sources free of JSON import attributes', () => {
+  for (const dir of ['functions', 'src/lib']) {
+    for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+      if (entry.isFile() && /\.[cm]?[jt]sx?$/.test(entry.name)) {
+        expect(readFileSync(`${entry.parentPath}/${entry.name}`, 'utf8'), entry.name)
+          .not.toMatch(/\bwith\s*\{\s*(?:type|["']type["'])\s*:\s*["']json["']/);
+      }
+    }
+  }
 });
 
 test('keeps 84 licensed references with correct brand names and no retired branding', () => {

@@ -1,4 +1,7 @@
 import { SITE_URL } from '../config/site.ts';
+import { contrast, hex, luminance, mix } from './color-contrast.ts';
+
+export { contrast } from './color-contrast.ts';
 
 export const themePresets = ['vercel', 'linear.app', 'stripe', 'claude', 'notion', 'apple'] as const;
 export const themeFormats = ['tailwind-v4', 'shadcn', 'css-vars', 'all'] as const;
@@ -10,36 +13,9 @@ type ThemeSource = {
 };
 type Hex = string;
 
-function hex(value?: string): Hex | undefined {
-  if (!value || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) return undefined;
-  return value.length === 4 ? '#' + [...value.slice(1)].map((digit) => digit + digit).join('') : value;
-}
-
-const channels = (value: Hex) => [1, 3, 5].map((offset) => parseInt(value.slice(offset, offset + 2), 16));
-
-function luminance(value: Hex) {
-  const [r, g, b] = channels(value).map((byte) => {
-    const channel = byte / 255;
-    return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
-  });
-  return .2126 * r + .7152 * g + .0722 * b;
-}
-
-export function contrast(first: Hex, second: Hex) {
-  const a = luminance(hex(first)!);
-  const b = luminance(hex(second)!);
-  return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
-}
-
 export function readableOn(background: Hex, preferred?: Hex, minimum = 4.5) {
   if (preferred && contrast(background, preferred) >= minimum) return preferred;
   return contrast(background, '#000000') >= contrast(background, '#FFFFFF') ? '#000000' : '#FFFFFF';
-}
-
-function mix(base: Hex, tint: Hex, fraction: number) {
-  const target = channels(tint);
-  return '#' + channels(base).map((channel, i) =>
-    Math.round(channel + (target[i] - channel) * fraction).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
 function towardContrast(value: Hex, background: Hex, target: Hex, minimum: number) {

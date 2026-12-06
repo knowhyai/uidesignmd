@@ -19,15 +19,16 @@ npm test
 npm run test:e2e
 npm run test:e2e:r4b
 npm run test:e2e:r5
+npm run test:e2e:r6
 ```
 
-The site builds to `dist/`. Static pages and datasets are served directly by Cloudflare Pages. The only route handled by a Pages Function is `/api/mcp`. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory and `SCREENSHOT_SET=r2` to capture the eight R2 screenshots. Each verification script manages its own preview. The R4b suite exercises the Pages Function over local HTTP in both languages and themes. The R5 suite checks Theme Studio, homepage presets, and brand previews in both languages and themes. Set `SCREENSHOT_DIR` to save its six screenshots.
+The site builds to `dist/`. Static pages and datasets are served directly by Cloudflare Pages. The only route handled by a Pages Function is `/api/mcp`. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory and `SCREENSHOT_SET=r2` to capture the eight R2 screenshots. Each verification script manages its own preview. The R4b suite exercises the Pages Function over local HTTP in both languages and themes. The R5 suite checks Theme Studio, homepage presets, and brand previews in both languages and themes. Set `SCREENSHOT_DIR` to save its six screenshots. The R6 suite starts Wrangler 3.114.17 and verifies the live Inspector against the Pages Function. Set `SCREENSHOT_DIR` to save its four screenshots.
 
 ## Agent endpoints and registry
 
-`/mcp/` documents the Streamable HTTP endpoint and includes a Tool Inspector. `npm run preview` serves the same response data from the generated files under `dist/api/`. For a local Pages runtime, run `npx wrangler pages dev dist` after building.
+`/mcp/` documents the Streamable HTTP endpoint and includes a Tool Inspector. `npm run preview` serves the same response data from the generated files under `dist/api/`. For a local Pages runtime, run `npx wrangler@3.114.17 pages dev dist` after building.
 
-The MCP registry manifest is available at `/server.json`. Call `export_theme_tokens` with a brand `slug` and optional `format` of `tailwind-v4`, `shadcn`, `css-vars`, or `all` (default).
+The v3 manifest at `/server.json` advertises 12 read-only tools, 84 design-system resources, and five slash prompts. Open a reference with `designmd://systems/linear` or fetch matching CSS through `designmd://tokens/linear/tailwind-v4`. Call `export_theme_tokens` with a brand `slug` and optional `format` of `tailwind-v4`, `shadcn`, `css-vars`, or `all` (default).
 
 `/theme-studio/` and `/zh/theme-studio/` preview the original reference palette plus light and dark adaptations. The downloadable Tailwind stylesheet includes `@theme inline`. The shadcn stylesheet supplies semantic variables for an existing shadcn/ui setup.
 

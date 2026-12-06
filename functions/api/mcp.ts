@@ -1,4 +1,7 @@
 import { callTool, discovery, isRecord, protocolVersion, supportedProtocolVersions, serverInfo, ToolInputError, toolList } from '../../src/lib/mcp-tools.ts';
+import { MissingEntry } from '../../src/lib/mcp-data.ts';
+import { getPrompt, promptList } from '../../src/lib/mcp-prompts.ts';
+import { listResources, readResource, resourceTemplates } from '../../src/lib/mcp-resources.ts';
 
 type Context = {
   request: Request;
@@ -73,13 +76,19 @@ export async function onRequest({ request, env }: Context) {
           if (!isRecord(message.params) || typeof message.params.protocolVersion !== 'string') {
             throw new ToolInputError('Expected initialize params with a protocolVersion');
           }
-          return reply({ protocolVersion: supportedProtocolVersions.includes(message.params.protocolVersion) ? message.params.protocolVersion : protocolVersion, capabilities: { tools: {} }, serverInfo });
+          return reply({ protocolVersion: supportedProtocolVersions.includes(message.params.protocolVersion) ? message.params.protocolVersion : protocolVersion, capabilities: { tools: {}, resources: {}, prompts: {} }, serverInfo });
         case 'ping':
           return reply({});
         case 'resources/list':
-          return reply({ resources: [] });
+          return reply(await listResources(readAsset));
+        case 'resources/templates/list':
+          return reply({ resourceTemplates });
+        case 'resources/read':
+          return reply(await readResource(message.params?.uri, readAsset));
         case 'prompts/list':
-          return reply({ prompts: [] });
+          return reply({ prompts: promptList });
+        case 'prompts/get':
+          return reply(getPrompt(message.params?.name, message.params?.arguments));
         case 'tools/list':
           return reply({ tools: toolList });
         case 'tools/call':
@@ -88,6 +97,7 @@ export async function onRequest({ request, env }: Context) {
           return error(id, -32601, 'Method not found');
       }
     } catch (exception) {
+      if (exception instanceof MissingEntry) return error(id, -32002, exception.message);
       if (exception instanceof ToolInputError) return error(id, -32602, exception.message);
       return error(id, -32603, 'Unable to read tool data');
     }

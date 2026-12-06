@@ -1,10 +1,18 @@
 import { exportTheme, themeFormats, type ThemeFormat } from './theme-export.ts';
 import { SITE_URL } from '../config/site.ts';
+import { asset, dataset, editDistance, MissingEntry, normalize, resolveSystem, type AssetReader, type System } from './mcp-data.ts';
+import { ToolInputError } from './tool-input.ts';
+import { auditFrameworks, auditUiCode, type AuditFramework } from './ui-code-auditor.ts';
+import { checkColorContrast } from './color-contrast.ts';
+import { appearances, generateSectionLayout, sections, sectionStacks, type Appearance, type Section, type SectionStack } from './section-generator.ts';
+import { fontStyles, generateDesignMd, moods, surfaces } from './custom-design-md.ts';
+
+export { ToolInputError } from './tool-input.ts';
 
 export const endpoint = `${SITE_URL}/api/mcp`;
 export const protocolVersion = '2025-03-26';
 export const supportedProtocolVersions = ['2025-11-25', '2025-06-18', protocolVersion, '2024-11-05'];
-export const serverInfo = { name: 'uidesignmd', version: '2.0.0' };
+export const serverInfo = { name: 'uidesignmd', version: '3.0.0' };
 export const claudeCommand = `claude mcp add --transport http uidesignmd ${endpoint}`;
 export const codexCommand = `codex mcp add uidesignmd --url ${endpoint}`;
 export const labPaths = { motion: '/motion-lab/', scroll: '/scroll-lab/', vfx: '/vfx-controls/' };
@@ -18,6 +26,7 @@ export function registryCommand(id: string) {
 
 const focusAreas = ['all', 'hero', 'cards', 'pricing', 'buttons', 'dashboard', 'motion', 'typography', 'forms'] as const;
 type Property = { type: 'string'; maxLength?: number; minLength?: number; enum?: readonly string[] }
+  | { type: 'boolean' }
   | { type: 'integer'; minimum: number; maximum: number }
   | { anyOf: readonly [{ type: 'string'; maxLength: number }, { type: 'array'; maxItems: number; items: { type: 'string'; maxLength: number } }] };
 const iconSets = ['lucide', 'tabler', 'ph', 'heroicons', 'simple-icons', 'mdi'];
@@ -38,6 +47,10 @@ export const tools = [
   { name: 'search_icons', label: 'SVG icons', description: 'Find licensed inline SVG icons by name in six self-hosted collections.', inputSchema: schema({ query: identifier, set: { type: 'string', enum: iconSets }, limit: resultLimit(20) }, ['query']) },
   { name: 'compose_ui_blueprint', label: 'UI blueprint', description: 'Compose a concise UI build brief with design tokens, interaction code, guide rules, and audit checks.', inputSchema: schema({ designSystem: identifier, goal: { type: 'string', minLength: 1, maxLength: 400 }, interactions: keywords, guides: keywords, stack: { type: 'string', enum: ['vanilla', 'tailwind', 'react-tailwind'] } }, ['goal']) },
   { name: 'export_theme_tokens', label: 'Theme tokens', description: 'Export contrast-safe Tailwind v4, shadcn/ui, or CSS variables for a design system.', inputSchema: schema({ slug: identifier, format: { type: 'string', enum: themeFormats } }, ['slug']) },
+  { name: 'audit_ui_code', label: 'Audit code', description: 'Paste HTML, JSX, or CSS to catch craft, accessibility, and layout issues.', inputSchema: schema({ code: { type: 'string', minLength: 1, maxLength: 25000 }, framework: { type: 'string', enum: auditFrameworks } }, ['code']) },
+  { name: 'check_color_contrast', label: 'Check contrast', description: 'Test a color pair or CSS tokens and get WCAG contrast fixes.', inputSchema: schema({ foreground: text, background: text, css: { type: 'string', maxLength: 10000 }, largeText: { type: 'boolean' } }) },
+  { name: 'generate_section_layout', label: 'Generate section', description: 'Generate a responsive section from a reference system’s tokens.', inputSchema: schema({ section: { type: 'string', enum: sections }, designSystem: identifier, stack: { type: 'string', enum: sectionStacks }, appearance: { type: 'string', enum: appearances } }, ['section']) },
+  { name: 'generate_design_md', label: 'Create DESIGN.md', description: 'Create a brand spec and matching Tailwind v4 and shadcn/ui tokens.', inputSchema: schema({ brandName: { type: 'string', minLength: 1, maxLength: 80 }, primaryColor: { type: 'string', minLength: 4, maxLength: 7 }, mood: { type: 'string', enum: moods }, surface: { type: 'string', enum: surfaces }, fontStyle: { type: 'string', enum: fontStyles } }, ['brandName', 'primaryColor']) },
 ] as const;
 
 type ToolName = (typeof tools)[number]['name'];
@@ -49,7 +62,7 @@ export const discovery = {
   install: { claudeCode: claudeCommand, codex: codexCommand },
   tools: tools.map(({ name, description }) => ({ name, description })),
 };
-export const examples: Record<ToolName, Record<string, string | number>> = {
+export const examples: Record<ToolName, Record<string, string | number | boolean>> = {
   search_design_systems: { query: 'Vercel', limit: 1 },
   get_design_md: { slug: 'vercel' },
   get_interaction_snippet: { lab: 'motion', id: 'press' },
@@ -58,14 +71,12 @@ export const examples: Record<ToolName, Record<string, string | number>> = {
   search_icons: { query: 'arrow', set: 'lucide', limit: 3 },
   export_theme_tokens: { slug: 'linear', format: 'tailwind-v4' },
   compose_ui_blueprint: { goal: 'Dark developer SaaS landing page with bento grid and border beam', designSystem: 'linear' },
+  audit_ui_code: { code: '<button class="animate-bounce outline-none">🚀 Supercharge your workflow</button>\n<img src="preview.png" class="w-[640px]">', framework: 'auto' },
+  check_color_contrast: { foreground: '#777777', background: '#FFFFFF' },
+  generate_section_layout: { section: 'hero', designSystem: 'Linear', stack: 'tailwind-react', appearance: 'original' },
+  generate_design_md: { brandName: 'Release Studio', primaryColor: '#2563EB', mood: 'minimal', surface: 'light', fontStyle: 'sans' },
 };
 
-type AssetReader = (pathname: string) => Promise<Response>;
-type System = {
-  name: string; slug: string; category: string; swatches: string[]; fonts: string[];
-  canvas: string; ink: string; primary: string; accent: string;
-  summary: string; titleZh: string; summaryZh: string; categoryZh: string; keyGuidelines: string[]; colors: Record<string, string>; radius: string; prompt: string; url: string;
-};
 type Guide = {
   slug: string; title: string; category: string; categoryId: string; summary: string; titleZh: string; summaryZh: string; categoryZh: string; brief: string; url: string;
 };
@@ -77,9 +88,6 @@ type Rule = { focus: typeof focusAreas[number]; title: string; summary: string; 
 type IconSet = { prefix: string; license: { spdx: string } };
 type IconIndex = { sets: IconSet[]; names: Record<string, string[]> };
 type IconData = { defaultWidth: number; defaultHeight: number; icons: Record<string, { body: string; width?: number; height?: number }> };
-
-export class ToolInputError extends Error {}
-class MissingEntry extends Error {}
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -100,16 +108,17 @@ function validateArguments(name: ToolName, input: unknown) {
           && value.every((item) => typeof item === 'string' && item.length <= property.anyOf[1].items.maxLength)
       : property.type === 'integer'
       ? typeof value === 'number' && Number.isInteger(value) && value >= property.minimum && value <= property.maximum
+      : property.type === 'boolean'
+      ? typeof value === 'boolean'
       : typeof value === 'string'
         && value.trim().length >= (property.minLength ?? 0)
         && value.length <= (property.maxLength ?? Infinity)
         && (!property.enum || property.enum.includes(value));
     if (!valid) throw new ToolInputError(`Invalid value for argument: ${key}`);
   }
-  return args as Record<string, string | number | string[] | undefined>;
+  return args as Record<string, string | number | boolean | string[] | undefined>;
 }
 
-const normalize = (value: string) => value.normalize('NFKC').trim().toLowerCase();
 const searchable = (value: string) => normalize(value).replace(/[^\p{L}\p{N}#]+/gu, ' ').trim();
 const synonyms: Record<string, string> = {
   '暗黑|深色|黑夜': 'dark', '极简|简约': 'minimal monochrome', '瀑布流': 'masonry', '便当盒|便当': 'bento',
@@ -170,30 +179,6 @@ function rank<T>(items: T[], score: (item: T) => number) {
     .sort((a, b) => b.score - a.score).map(({ item }) => item);
 }
 
-const alias = (value: string) => normalize(value).replace(/\.(app|com|io|dev|ai)$/, '');
-function editDistance(left: string, right: string) {
-  let row = Array.from({ length: right.length + 1 }, (_, index) => index);
-  for (const [index, letter] of Array.from(left).entries()) {
-    const next = [index + 1];
-    for (let column = 1; column <= right.length; column++) {
-      next[column] = Math.min(next[column - 1] + 1, row[column] + 1, row[column - 1] + Number(letter !== right[column - 1]));
-    }
-    row = next;
-  }
-  return row.at(-1)!;
-}
-
-function resolveSystem(systems: System[], input: string) {
-  const slug = normalize(input);
-  const system = systems.find((entry) => entry.slug === slug)
-    ?? systems.find((entry) => normalize(entry.name) === slug)
-    ?? systems.find((entry) => alias(entry.slug) === alias(slug));
-  if (system) return system;
-  const suggestions = systems.map((entry) => ({ slug: entry.slug, distance: editDistance(alias(slug), alias(entry.slug)) }))
-    .sort((a, b) => a.distance - b.distance).slice(0, 3).map((entry) => entry.slug);
-  throw new MissingEntry(`Unknown design system: ${slug}. Try ${suggestions.join(', ')}.`);
-}
-
 const systemRank = (score: ReturnType<typeof scorer>, item: System) =>
   score([item.name, item.slug, item.titleZh], [item.category, item.categoryZh, item.summary, item.summaryZh, ...item.swatches, ...item.fonts]);
 const labRank = (score: ReturnType<typeof scorer>, item: Lab) =>
@@ -203,15 +188,6 @@ const guideRank = (score: ReturnType<typeof scorer>, item: Guide) =>
 const compactText = (value: string, max: number) => value.length <= max ? value : value.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
 const asList = (value: unknown) => Array.isArray(value) ? value.map(String).map((item) => item.trim()).filter(Boolean)
   : typeof value === 'string' ? value.split(/[,，]/).map((item) => item.trim()).filter(Boolean) : [];
-
-async function asset(read: AssetReader, path: string) {
-  const response = await read(`/api/${path}`);
-  if (!response.ok) throw new Error(`Asset unavailable: ${path}`);
-  return response;
-}
-async function dataset<T>(read: AssetReader, filename: string): Promise<T[]> {
-  return (await asset(read, filename)).json();
-}
 
 async function iconSearch(read: AssetReader, args: ReturnType<typeof validateArguments>) {
   const request = async (set: string) => {
@@ -308,6 +284,16 @@ async function queryTool(name: ToolName, args: ReturnType<typeof validateArgumen
       const system = resolveSystem(await dataset<System>(read, 'design-systems.json'), args.slug as string);
       return exportTheme(system, args.format as ThemeFormat | undefined);
     }
+    case 'audit_ui_code':
+      return auditUiCode(args.code as string, args.framework as AuditFramework | undefined);
+    case 'check_color_contrast':
+      return checkColorContrast(args as Parameters<typeof checkColorContrast>[0]);
+    case 'generate_section_layout': {
+      const system = resolveSystem(await dataset<System>(read, 'design-systems.json'), (args.designSystem ?? 'vercel') as string);
+      return generateSectionLayout(system, args.section as Section, (args.stack ?? 'tailwind-react') as SectionStack, (args.appearance ?? 'original') as Appearance);
+    }
+    case 'generate_design_md':
+      return generateDesignMd(args as Parameters<typeof generateDesignMd>[0]);
     case 'get_interaction_snippet': {
       const labs = await dataset<Lab>(read, 'labs.json');
       const id = args.id ? normalize(args.id as string) : '';
