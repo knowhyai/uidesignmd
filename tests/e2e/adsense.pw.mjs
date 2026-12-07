@@ -18,7 +18,10 @@ const routes = [
 const results = [];
 
 test.beforeAll(() => mkdirSync(dest, { recursive: true }));
-test.afterAll(() => writeFileSync(resolve(dest, 'browser-results.json'), JSON.stringify(results, null, 2) + '\n'));
+test.afterAll(async ({ browser }) => {
+  await browser.close();
+  writeFileSync(resolve(dest, 'browser-results.json'), JSON.stringify(results, null, 2) + '\n');
+});
 
 test('Pages runtime serves crawler directives and MCP lists', async ({ request }) => {
   const discovery = await request.get('/api/mcp');
