@@ -23,8 +23,8 @@ test('Static build covers the 84 MIT references and 156 authentic guides', () =>
   const sitemap = read('sitemap.xml');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
   assert.deepEqual(urls, [publicRoutes[0], '/api/mcp', ...publicRoutes.slice(1), ...publicRoutes.map((route) => '/zh' + route)].map((route) => SITE_URL + route));
-  assert.equal(new Set(urls).size, 517);
-  assert.equal(allFiles.filter((file) => file.endsWith('.html')).length, 518);
+  assert.equal(new Set(urls).size, 519);
+  assert.equal(allFiles.filter((file) => file.endsWith('.html')).length, 520);
 
   for (const route of publicRoutes) {
     const html = readRoute(route);
@@ -108,4 +108,21 @@ test('Localized brand specifications and MCP example input retain the English so
     return [id, id?.endsWith('-args') ? JSON.parse(sample) : sample];
   });
   assert.deepEqual(inputs('/zh/mcp/'), inputs('/mcp/'));
+});
+
+test('Pricing is discoverable and states availability and purchase terms in both locales', () => {
+  const en = readRoute('/pricing/');
+  const zh = readRoute('/zh/pricing/');
+  for (const html of [en, zh]) {
+    assert.match(html, /\$0/); assert.match(html, /\$12/);
+    for (const path of ['/pro/', '/terms/', '/refund/', '/privacy/', '/contact/']) assert.ok(html.includes(`href="${html === zh ? '/zh' : ''}${path}"`), path);
+  }
+  assert.match(en, /one-time · USD/); assert.match(en, /pre-launch preview/); assert.match(en, /no auto-renewal/);
+  assert.match(zh, /预发布预览/); assert.match(zh, /无自动续费/);
+  for (const [prefix, label] of [['', 'Pricing'], ['/zh', '定价']]) {
+    const home = readRoute(prefix + '/');
+    assert.match(home, /\$0/); assert.match(home, /\$12/);
+    assert.ok(home.includes(`href="${prefix}/pricing/"`));
+    assert.match(home, new RegExp(`<a href="${prefix}/pricing/">${label}</a>`));
+  }
 });

@@ -19,6 +19,7 @@ export const navigation = [
 ];
 export const legalNavigation = [
   { label: 'Resources', href: '/resources/' },
+  { label: 'Pricing', href: '/pricing/' },
   { label: 'About', href: '/about/' },
   { label: 'Terms', href: '/terms/' },
   { label: 'Privacy', href: '/privacy/' },

@@ -13,6 +13,7 @@
 - [Anti-Slop Lab](https://uidesignmd.com/anti-slop/): Eight interactive before-and-after specimens with audit rules.
 - [Agent UI Skills](https://uidesignmd.com/skills/): Curated skills, install commands, and source repositories.
 - [shadcn Registry](https://uidesignmd.com/r/index.json): Twenty installable interaction specimens.
+- [Pricing](https://uidesignmd.com/pricing/): Free catalog and $12 one-time Pro preview. [Simplified Chinese](https://uidesignmd.com/zh/pricing/).
 - [Pro Engineering Pack](https://uidesignmd.com/pro/): Pricing and availability.
 - [About](https://uidesignmd.com/about/): Attribution and method.
 - [Sitemap](https://uidesignmd.com/sitemap.xml): All public pages.
