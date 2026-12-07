@@ -107,11 +107,9 @@ for (const [locale, path] of [['en', 'skills'], ['zh', 'zh/skills']]) {
   });
 }
 
-test('Waffo pages, ads.txt, shared support footer, and AdSense state match the origin/main build', () => {
+test('ads.txt, shared support footer, and AdSense state match the origin/main build', () => {
   const fixture = json('tests/fixtures/r7-waffo-origin-main.json');
-  for (const [file, expected] of Object.entries(fixture.files)) {
-    expect(hash(readFileSync('dist/' + file)), file).toBe(expected);
-  }
+  expect(hash(readFileSync('dist/ads.txt'))).toBe(fixture.files['ads.txt']);
 
   for (const file of readdirSync('dist', { recursive: true }).filter((path) => path.endsWith('.html'))) {
     const html = read('dist/' + file);

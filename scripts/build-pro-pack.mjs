@@ -52,6 +52,7 @@ for (const brand of brands) {
     `  --radius-uid-control: ${radius};`,
     `  --font-uid-system: ${brand.fonts.map((font) => JSON.stringify(font)).join(', ')}, system-ui, sans-serif;`,
   ];
+  await cp(new URL(brand.slug + '.md', refs), path.join(directory, 'DESIGN.md'));
   await writeFile(path.join(directory, '.cursorrules'), rules.join('\n'));
   await writeFile(path.join(directory, 'CLAUDE.md'), `# ${brand.name} UI rules\n\n` + rules.filter(Boolean).map((rule) => '- ' + rule).join('\n') + '\n');
   await writeFile(path.join(directory, 'theme.css'), `/* Reference: ${reference}\n * Third-party token source: see ../../MIT-VoltAgent.txt. */\n@theme {\n${variables.join('\n')}\n}\n`);

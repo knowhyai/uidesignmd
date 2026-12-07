@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+---
+<form data-pro-checkout method="post">
+  <button class="button purchase-button" type="submit" disabled>
+    <span>Buy Pro Pack — $12</span><Icon name="arrow" size={16} />
+  </button>
+  <p class="purchase-status" data-payment-status role="status"></p>
+  <noscript>Enable JavaScript to open Waffo checkout.</noscript>
+</form>
+<script>
+  import '../client/pro-payments';
+</script>
+<style>
+  form { width: 100%; }
+  .purchase-button { border-radius: var(--radius-pill); background: #fafafa; border-color: #fafafa; color: #18181b; text-align: start; }
+  .purchase-button:hover { background: #e4e4e7; color: #18181b; }
+  .purchase-button:disabled { cursor: wait; }
+  .purchase-status { margin-top: 7px; min-height: 1lh; color: #ececf0; font-size: .85rem; }
+</style>

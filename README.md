@@ -5,7 +5,7 @@ Bilingual design references, UI engineering labs, and pattern guides for `uidesi
 - 84 MIT-licensed DESIGN.md files with a live Theme Studio and copyable prompts.
 - 42 interactive examples across the Motion, Scroll, and VFX labs.
 - 156 migrated design guides with live demos and English implementation prompts.
-- Pro pricing, support policies, and a configurable Creem checkout link.
+- Pro pricing, Waffo Pancake checkout, and self-service downloads.
 
 ## Local development
 
@@ -22,7 +22,7 @@ npm run test:e2e:r5
 npm run test:e2e:r6
 ```
 
-The site builds to `dist/`. Static pages and datasets are served directly by Cloudflare Pages. The only route handled by a Pages Function is `/api/mcp`. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory and `SCREENSHOT_SET=r2` to capture the eight R2 screenshots. Each verification script manages its own preview. The R4b suite exercises the Pages Function over local HTTP in both languages and themes. The R5 suite checks Theme Studio, homepage presets, and brand previews in both languages and themes. Set `SCREENSHOT_DIR` to save its six screenshots. The R6 suite starts Wrangler 3.114.17 and verifies the live Inspector against the Pages Function. Set `SCREENSHOT_DIR` to save its four screenshots.
+The site builds to `dist/`. Static pages and datasets are served directly by Cloudflare Pages. Pages Functions handle only `/api/mcp` and `/api/waffo/*`. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory and `SCREENSHOT_SET=r2` to capture the eight R2 screenshots. Each verification script manages its own preview. The R4b suite exercises the Pages Function over local HTTP in both languages and themes. The R5 suite checks Theme Studio, homepage presets, and brand previews in both languages and themes. Set `SCREENSHOT_DIR` to save its six screenshots. The R6 suite starts Wrangler 3.114.17 and verifies the live Inspector against the Pages Function. Set `SCREENSHOT_DIR` to save its four screenshots.
 
 ## Agent endpoints and registry
 
@@ -46,11 +46,23 @@ node scripts/ingest-design-md.mjs /path/to/design-md
 
 ## Checkout and ads
 
-The checkout link is configured in `src/config/site.ts`. An empty `CREEM_CHECKOUT_URL` keeps the launch-notice email active. The ads.txt file is present and the site makes no advertising or analytics requests.
+Configure `WAFFO_MERCHANT_ID`, `WAFFO_PRIVATE_KEY`, `WAFFO_STORE_ID`, and `WAFFO_PRODUCT_PRO` as server-side variables in the Cloudflare Pages production environment. Use a production Waffo API key. The SDK accepts single-line raw PKCS#8 Base64 and PEM with literal newlines or escaped `\n`. Set the `PAYMENTS_DB` binding to the database in `wrangler.toml`. Apply the migration before enabling checkout. Production credentials and the live database are for production only.
+
+Register `https://uidesignmd.com/api/waffo/webhook` in the Waffo production store as a Raw HTTP webhook and select `order.completed`, `refund.succeeded`, and `chargeback.filed`. Waffo's production verification key is included in the SDK. The handler stores only fulfillment fields and revocation takes precedence over payment. For missing orders, the download endpoint queries Waffo using the receipt's `ORD_…` ID or the private checkout reference retained in the same tab. Both paths require the purchase email.
+
+Local smoke testing uses a local D1 emulator and synthetic fixtures.
+
+```sh
+npx --yes --package=wrangler@3.114.17 wrangler d1 migrations apply uidesignmd-payments-live --local
+npx --yes --package=wrangler@3.114.17 wrangler pages functions build --compatibility-date=2026-11-04 --compatibility-flags=nodejs_compat --outdir .wrangler/functions
+npm run test:e2e:waffo
+```
+
+The site serves `ads.txt` and makes no advertising or analytics requests.
 
 ## Pro pack assembly
 
-Run `npm run pack:pro` to assemble the private engineering pack in `.pro-pack/`, or supply a custom directory with `npm run pack:pro -- /path/to/output`. The pack contains the 84 token and agent-rule sets, the interaction component kit, and the 156-point audit. The static site build does not publish this directory.
+Run `npm run pack:pro` to assemble the private engineering pack in `.pro-pack/`, or supply a custom directory with `npm run pack:pro -- /path/to/output`. The pack contains the 84 vendored MIT DESIGN.md files and their token and agent-rule sets, the interaction component kit, and the 156-point audit. The build creates a deterministic ZIP encoded in an ignored server module, which the authorized download Function serves directly. The static output contains no ZIP.
 
 The production build publishes Simplified Chinese under `/zh/` with matching
 static English routes. To refresh the source dictionaries, run

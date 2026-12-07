@@ -51,6 +51,14 @@ const runtimeMessages = [
   'Something went wrong!',
   'Static preview response',
   'Success!',
+  'Opening Waffo checkout…',
+  'Checkout is unavailable. Please try again.',
+  'Enter your purchase email to download the ZIP.',
+  'Enter your purchase email and Waffo order ID to download.',
+  'Verifying your order…',
+  'We couldn’t verify this order. Check the details in your Waffo confirmation or try again shortly.',
+  'Your ZIP download has started.',
+  'Download is unavailable. Please try again.',
 ];
 // Generate both locales from the same rendered Astro pages and leave machine-readable assets intact.
 const translated = extract ? {} : readJson('src/i18n/zh.json');
