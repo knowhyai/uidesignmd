@@ -1,0 +1,18 @@
+{
+  "originMain": "ca6809c870425750a4bbc7026fbce5cf7e3f1fb6",
+  "files": {
+    "pricing/index.html": "69d714d3b851559b732a166efe327f44edbfca889917325c074059c4130df560",
+    "pro/index.html": "4d4a4912075b35c2c64102ab01db8368128410bbeca68e1789261de43b8b0d2f",
+    "terms/index.html": "d2dbc03718b40a9538ffb77090bc68d9159d52dedfba161868c10287caf9c4cc",
+    "refund/index.html": "c194ba007be5455cd7eba01b4075349f2e742ff62b87dbce80f982f6e10f3e45",
+    "zh/pricing/index.html": "336d6cdd35d75dca4b60ab9866107d0cd86c6cca9b6190cf31a0c829bb46f712",
+    "zh/pro/index.html": "59f19d56fa06c8bdf832c415d10c45d178518c653f947ed6a2fdba00d3916ee4",
+    "zh/terms/index.html": "e4e79d7916a20ccf2d2517c6045ee1859f59978533bd1b3164f47c79eeaf4fd4",
+    "zh/refund/index.html": "bc21fad2339b3da84fc17cbd8c76472168f52137e9234d61acc1b908bd88ceff",
+    "ads.txt": "12c6a5786aee791c469fc66a85cf7b5db8f91d47e54dc9be3370fababc081584"
+  },
+  "footer": {
+    "en": "bd020a74e0b6745b1bba4cc7b72ea3c5fcb4c89e6f3314ff1204fdb064c17ae3",
+    "zh": "e4387f26ef598b239f5781cdbd60da5256dcada99eb0613d0491a2ac55faa6d1"
+  }
+}

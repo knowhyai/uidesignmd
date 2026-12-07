@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { standaloneCSS, standaloneDocument } from '../src/lib/lab-samples.ts';
 import { labCounts, labTotal } from '../src/data/labs.ts';
 
@@ -112,8 +112,10 @@ const guides = techniques.map(({ id, nameEn, name, cat, descEn, desc, prompt }) 
 });
 const items = labs.map(registryItem);
 
-await Promise.all(['dist/api/design-md', 'dist/r'].map((dir) => mkdir(dir, { recursive: true })));
+await Promise.all(['dist/api/design-md', 'dist/r', 'dist/skills/references'].map((dir) => mkdir(dir, { recursive: true })));
 await Promise.all([
+  ...['design-critique', 'designmd-remix', 'taste-direction'].map((file) =>
+    copyFile(`skills/uidesignmd/references/${file}.md`, `dist/skills/references/${file}.md`)),
   json('api/design-systems.json', systems),
   json('api/guides.json', guides),
   json('api/labs.json', labs),

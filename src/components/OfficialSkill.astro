@@ -1,0 +1,50 @@
+---
+import CopyButton from './CopyButton.astro';
+import { installCommand, referencePath, skillLabels as labels } from '../data/official-skill';
+
+const steps = [labels.direction, labels.assemble, labels.refine, labels.verify];
+const references = [
+  ['taste-direction', labels.tasteReference.en],
+  ['design-critique', labels.critiqueReference.en],
+  ['designmd-remix', labels.remixReference.en],
+];
+---
+<section class="install" aria-labelledby="official-skill">
+  <div class="install-body">
+    <h2 id="official-skill">{labels.title.en}</h2>
+    <p>{labels.intro.en}</p>
+    <div class="install-command">
+      <code id="uidesignmd-install">{installCommand}</code>
+      <CopyButton id="uidesignmd-install" label={labels.copyInstall.en} primary />
+    </div>
+    <p class="install-help">{labels.clients.en} <a class="text-link" href="/mcp/">{labels.mcp.en}</a></p>
+  </div>
+  <div class="install-guide">
+    <h3>{labels.workflow.en}</h3>
+    <ol>
+      {steps.map(({ en }) => <li>{en}</li>)}
+    </ol>
+    <nav aria-label={labels.references.en}>
+      {references.map(([file, label]) => <a class="text-link" href={referencePath + file + '.md'}>{label}</a>)}
+    </nav>
+  </div>
+</section>
+
+<style>
+  .install { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--canvas); }
+  .install-body, .install-guide { padding: clamp(18px, 3vw, 36px); min-width: 0; }
+  .install-body > p { margin-top: 10px; }
+  .install-body h2 { max-width: 27ch; font-size: clamp(1.55rem, 4vw, 2.5rem); text-wrap: balance; }
+  .install-command { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 23px; }
+  .install-command code { padding: 10px 12px; background: var(--canvas-inset); border: 1px solid var(--line); border-radius: var(--radius); font-size: clamp(.78rem, 2vw, .89rem); overflow-wrap: anywhere; }
+  .install-help { font-size: .875rem; }
+  .install-guide { border-inline-start: 1px solid var(--line); }
+  .install-guide ol { margin: 10px 0 16px; padding-inline-start: 20px; color: var(--body); font-size: .9rem; }
+  .install-guide li + li { margin-top: 4px; }
+  .install-guide nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; }
+  .install-guide nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 700px) {
+    .install { grid-template-columns: minmax(0, 1fr); }
+    .install-guide { border-inline-start: 0; border-block-start: 1px solid var(--line); }
+  }
+</style>
