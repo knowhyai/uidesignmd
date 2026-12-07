@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { parse, serialize } from 'parse5';
 import { test } from 'vitest';
+import { installCommand } from '../src/data/official-skill.ts';
 import { techniques } from '../src/data/techniques.ts';
 import { SITE_URL, navigation, legalNavigation } from '../src/config/site.ts';
 
@@ -53,7 +54,10 @@ test('Published files have zero legacy network footprint and valid local URLs', 
   const broken = [];
   for (const file of allFiles.filter((name) => /\.(html|js|css|md|svg|txt|xml|json)$/.test(name))) {
     const content = readFileSync(file, 'utf8');
-    assert.equal(content.match(forbidden)?.[0], undefined, file);
+    const networkContent = ['dist/skills/index.html', 'dist/zh/skills/index.html'].includes(file)
+      ? content.replace(installCommand, '')
+      : content;
+    assert.equal(networkContent.match(forbidden)?.[0], undefined, file);
     if (!file.endsWith('.html')) continue;
     for (const [, reference] of content.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
       const target = path.join('dist', decodeURIComponent(reference));

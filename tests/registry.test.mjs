@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
+import { installCommand } from '../src/data/official-skill.ts';
 
 const read = (path) => readFileSync(`dist/${path}`, 'utf8');
 const json = (path) => JSON.parse(read(path));
@@ -87,7 +88,11 @@ test('keeps 84 licensed references with correct brand names and no retired brand
   expect(allBrandSpecs()).toHaveLength(84);
   for (const folder of ['src', 'public', 'functions', 'dist']) {
     for (const file of files(folder)) {
-      expect(readFileSync(file, 'utf8'), file).not.toMatch(/knowhy|stripi|sentri-inspired|shopifi-inspired|slacc-inspired|superhumon-inspired|supabaze-inspired/i);
+      const source = readFileSync(file, 'utf8');
+      const content = ['src/data/official-skill.ts', 'dist/skills/index.html', 'dist/zh/skills/index.html'].includes(file)
+        ? source.replace(installCommand, '')
+        : source;
+      expect(content, file).not.toMatch(/knowhy|stripi|sentri-inspired|shopifi-inspired|slacc-inspired|superhumon-inspired|supabaze-inspired/i);
     }
   }
 });

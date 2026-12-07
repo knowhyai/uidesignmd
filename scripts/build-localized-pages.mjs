@@ -6,6 +6,7 @@ import { categories, techniques } from '../src/data/techniques.ts';
 import { CATEGORY_GUIDE } from '../src/data/categoryGuide.ts';
 import { STARTER_PACKS, SPEC_STACKS, SPEC_FORMATS } from '../src/lib/spec-pack.ts';
 import { categories as resourceCategories, resourceLabels, learningPath } from '../src/data/resources.ts';
+import { skillTranslations } from '../src/data/official-skill.ts';
 import { SITE_URL } from '../src/config/site.ts';
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
@@ -57,6 +58,7 @@ const brandTranslations = extract ? {} : readJson('src/i18n/brands-zh.json');
 const brandKey = (slug) => slug.replaceAll('.', '_');
 const brandDescriptions = Object.fromEntries(brands.map(({ slug, description }) => [brandKey(slug), description]));
 const original = new Map([
+  ...skillTranslations.map(({ en, zh }) => [en, zh]),
   ...STARTER_PACKS.flatMap(({ name, desc }) => [[name.en, name.zh], [desc.en, desc.zh]]),
   ...SPEC_STACKS.map(({ name }) => [name.en, name.zh]),
   ...SPEC_FORMATS.map(({ file }) => [file, file]),

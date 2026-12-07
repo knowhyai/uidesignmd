@@ -192,7 +192,7 @@ const optionLabels: Record<string, string> = {
   .terminal code { display: block; padding: 20px 16px; color: #fff; line-height: 1.65; font-size: .85rem; overflow-wrap: anywhere; }
   .mcp-section { padding-top: 24px; margin-bottom: 20px; border-top: 1px solid var(--line); }
   .mcp-panel { min-width: 0; background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius-lg); }
-  .tab-body { min-width: 0; display: grid; gap: 8px; padding: clamp(12px,2.4vw,22px); }
+  .tab-body { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: clamp(12px,2.4vw,22px); }
   .tab-body h3 { overflow-wrap: anywhere; }
   .code-head,.pro-bridge { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
   #connect pre { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -223,7 +223,7 @@ const optionLabels: Record<string, string> = {
   .pro-bridge { margin-top: 30px; padding: 18px 0; border-top: 1px solid var(--line); }
   .pro-bridge h2 { font-size: 1.25rem; margin-bottom: 4px; }
   @media (max-width: 840px) { .mcp-hero { grid-template-columns: 1fr; } }
-  @media (max-width: 640px) { .inspect-grid, .native-reference { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .inspect-grid, .native-reference { grid-template-columns: minmax(0, 1fr); } }
   @media (prefers-reduced-motion: reduce) { .button:active:not(:disabled) { transform: none; } }
 </style>
 <script>

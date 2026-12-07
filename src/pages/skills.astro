@@ -2,6 +2,9 @@
 import Site from '../layouts/Site.astro';
 import CopyButton from '../components/CopyButton.astro';
 import Icon from '../components/Icon.astro';
+import OfficialSkill from '../components/OfficialSkill.astro';
+import SkillPromptPicker from '../components/SkillPromptPicker.astro';
+import { recipes, reviews, recipePrompt, reviewPrompt, skillLabels as labels } from '../data/official-skill';
 import { skillCategories, skills } from '../data/skills';
 ---
 <Site title="Agent UI Skills" description="Find curated frontend agent skills, motion guidance, design system references, and MCP integrations with install commands.">
@@ -10,8 +13,26 @@ import { skillCategories, skills } from '../data/skills';
       <p class="crumb">Agent tooling</p>
       <h1>Agent UI Skills</h1>
       <p class="lede">Find tools that give your coding agent design judgment, interaction recipes, and access to component registries.</p>
+      <p><a class="text-link" href="#skill-directory">{labels.browse.en}</a></p>
     </header>
-    <div class="skill-controls">
+    <OfficialSkill />
+    <div class="skill-workbench">
+      <SkillPromptPicker
+        id="remix-recipes" title={labels.remix.en} intro={labels.remixIntro.en}
+        entries={recipes.map((recipe) => ({
+          id: recipe.id, label: recipe.title.en, heading: recipe.title.en,
+          systems: [recipe.base, recipe.secondary], prompt: recipePrompt(recipe).en,
+        }))}
+      />
+      <SkillPromptPicker
+        id="critique-vocabulary" title={labels.critiques.en} intro={labels.critiqueIntro.en}
+        entries={reviews.map((review) => ({
+          id: review.id, label: review.id, heading: review.title.en, prompt: reviewPrompt(review).en,
+        }))}
+      />
+    </div>
+    <h2 class="skill-directory-title" id="skill-directory">{labels.directory.en}</h2>
+    <div class="skill-controls" aria-labelledby="skill-directory">
       <label for="skill-search">Search skills</label>
       <input id="skill-search" type="search" placeholder="Search by name or task" />
       <div class="actions skill-filters" role="group" aria-label="Skill categories">
@@ -35,9 +56,22 @@ import { skillCategories, skills } from '../data/skills';
       ))}
     </div>
     <p class="skill-empty" hidden>No skills match. Try a different term or category.</p>
+    <aside class="skill-credits" aria-labelledby="skill-credits">
+      <h2 id="skill-credits">{labels.guideTitle.en}</h2>
+      <ul data-preserve-english>
+        <li><a class="text-link" href="https://github.com/Leonxlnx/taste-skill">taste-skill</a> (MIT)</li>
+        <li><a class="text-link" href="https://github.com/pbakaus/impeccable">impeccable</a> (Apache-2.0)</li>
+        <li><a class="text-link" href="https://github.com/rohitg00/awesome-claude-design">awesome-claude-design</a> (MIT)</li>
+      </ul>
+    </aside>
   </div>
 </Site>
 <style>
+  .skill-workbench { display: grid; gap: clamp(30px, 5vw, 52px); margin-block: clamp(32px, 6vw, 64px); }
+  .skill-directory-title { margin-bottom: 14px; }
+  .skill-credits { border-top: 1px solid var(--line); margin-top: clamp(30px, 5vw, 48px); padding-block: 20px; }
+  .skill-credits h2 { font-size: 1rem; letter-spacing: 0; }
+  .skill-credits ul { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; padding: 0; margin: 8px 0 0; color: var(--meta); font-size: .84rem; }
   .skill-controls { display: grid; gap: 8px; padding: clamp(12px,2vw,20px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--canvas); }
   .skill-controls label { font-size: .85rem; font-weight: 500; }
   .skill-controls input { display: block; width: min(100%,440px); min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--canvas); color: var(--ink); }
