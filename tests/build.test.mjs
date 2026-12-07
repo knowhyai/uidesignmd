@@ -126,3 +126,16 @@ test('Pricing is discoverable and states availability and purchase terms in both
     assert.match(home, new RegExp(`<a href="${prefix}/pricing/">${label}</a>`));
   }
 });
+
+test('Terms explain breach consequences and appeal, and every locale exposes footer support', () => {
+  const en = readRoute('/terms/');
+  const zh = readRoute('/zh/terms/');
+  for (const phrase of ['Breach, Suspension, and Termination', 'reselling or sublicensing', 'bypassing technical limits', 'disrupting site availability', 'infringing third-party rights', 'issue a warning', 'suspend or terminate', 'revoke your Pro commercial project license', 'remove related infringing content', 'review or appeal']) assert.ok(en.includes(phrase), phrase);
+  for (const phrase of ['用户违约与终止', '转售或再授权', '绕过技术限制', '干扰网站可用性', '侵犯第三方权利', '发出警告', '暂停或终止', '撤销您的 Pro 商业项目许可', '删除相关侵权内容', '复核或提出申诉']) assert.ok(zh.includes(phrase), phrase);
+  for (const html of [en, zh]) assert.match(html.match(/<main[\s\S]*?<\/main>/)[0], /href="mailto:support@uidesignmd\.com"/);
+  for (const route of ['/', '/zh/', '/terms/', '/zh/terms/', '/pricing/', '/zh/pricing/']) {
+    const footer = readRoute(route).match(/<footer[\s\S]*?<\/footer>/)[0];
+    assert.match(footer, /href="mailto:support@uidesignmd\.com"[^>]*>[\s\S]*?support@uidesignmd\.com<\/a>/);
+    assert.match(footer, route.startsWith('/zh/') ? /支持：/ : /Support:/);
+  }
+});
