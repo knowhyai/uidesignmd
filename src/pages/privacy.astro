@@ -1,4 +1,5 @@
 ---
+import { advertisingPrivacy as ads } from '../data/advertising-privacy';
 import Site from '../layouts/Site.astro';
 import { CHECKOUT_URL, SUPPORT_EMAIL } from '../config/site';
 ---
@@ -16,6 +17,17 @@ import { CHECKOUT_URL, SUPPORT_EMAIL } from '../config/site';
       <p>{CHECKOUT_URL ? 'Pro checkout is hosted by the payment provider.' : 'When Pro checkout opens, it will be hosted by a merchant of record.'} As merchant of record, the provider processes payment and billing details under its own privacy policy. UIDesignMD may receive order identifiers, purchase status, and buyer contact information to provide delivery, support, and refunds. Payment card details stay with the payment provider.</p>
       <h2>Your choices and rights</h2>
       <p>Depending on your location, you may be entitled to access, correct, delete, or restrict use of personal information. To make a request or ask about the data associated with support or a purchase, email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. We may ask for information needed to verify your request.</p>
+      <section aria-labelledby="advertising-privacy">
+        <h2 id="advertising-privacy">{ads.heading[0]}</h2>
+        <p>{ads.serving[0]}</p>
+        <p>{ads.identifiers[0]}</p>
+        <p>{ads.withdrawal[0]}</p>
+        <ul>
+          <li><a href="https://adssettings.google.com">{ads.googleSettings[0]}</a></li>
+          <li><a href="https://www.aboutads.info/choices/">{ads.vendorChoices[0]}</a></li>
+          <li><a href={`mailto:${SUPPORT_EMAIL}`}>{ads.support[0]}</a></li>
+        </ul>
+      </section>
     </article>
   </div>
 </Site>

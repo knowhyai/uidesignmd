@@ -23,8 +23,8 @@ test('Static build covers the 84 MIT references and 156 authentic guides', () =>
   assert.equal(techniques.length, 156);
   const sitemap = read('sitemap.xml');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
-  assert.deepEqual(urls, [publicRoutes[0], '/api/mcp', ...publicRoutes.slice(1), ...publicRoutes.map((route) => '/zh' + route)].map((route) => SITE_URL + route));
-  assert.equal(new Set(urls).size, 519);
+  assert.deepEqual(urls, [...publicRoutes, ...publicRoutes.map((route) => '/zh' + route)].map((route) => SITE_URL + route));
+  assert.equal(new Set(urls).size, 518);
   assert.equal(allFiles.filter((file) => file.endsWith('.html')).length, 520);
 
   for (const route of publicRoutes) {

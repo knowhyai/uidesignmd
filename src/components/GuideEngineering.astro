@@ -1,0 +1,26 @@
+---
+import type { Technique } from '../data/techniques';
+import { engineeringHeadings, engineeringTopics } from '../data/guide-engineering-topics';
+import { guideChecks } from '../data/guide-engineering-checks';
+import { verificationFor } from '../data/guide-engineering-verification';
+
+const { guide } = Astro.props as { guide: Technique };
+const [implementation, accessibility, performance, qa] = engineeringTopics[guide.cat];
+const headings = engineeringHeadings;
+---
+<section class="prose guide-engineering" aria-labelledby="guide-engineering">
+  <h2 id="guide-engineering">{headings.title[0]}</h2>
+  <h3>{headings.setup[0]}</h3>
+  <p>{implementation[0]}</p>
+  <h3>{headings.access[0]}</h3>
+  <p>{accessibility[0]}</p>
+  <h3>{headings.performance[0]}</h3>
+  <p>{performance[0]}</p>
+  <h3>{headings.qa[0]}</h3>
+  <p data-guide-check>{guideChecks[guide.id][0]}</p>
+  <p>{qa[0]}</p>
+  {verificationFor(guide).map(([paragraph]) => <p>{paragraph}</p>)}
+</section>
+<style>
+  .guide-engineering { margin-top: 36px; overflow-wrap: anywhere; }
+</style>
