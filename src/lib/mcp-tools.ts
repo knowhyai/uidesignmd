@@ -1,3 +1,8 @@
+import { auditLocales, type AuditOptions } from './ui-audit-craft.ts';
+import { blueprintDirection, blueprintLocales } from './blueprint-direction.ts';
+import { designMoves, designStacks, designTargets, pageTypes, steerDesignMove, stressTestUiChecklist } from './design-direction.ts';
+import { extractDesignTokens } from './design-token-extractor.ts';
+import { getMotionRecipe, motionPatterns, motionStacks } from './motion-recipes.ts';
 import { exportTheme, themeFormats, type ThemeFormat } from './theme-export.ts';
 import { SITE_URL } from '../config/site.ts';
 import { asset, dataset, editDistance, MissingEntry, normalize, resolveSystem, type AssetReader, type System } from './mcp-data.ts';
@@ -12,7 +17,7 @@ export { ToolInputError } from './tool-input.ts';
 export const endpoint = `${SITE_URL}/api/mcp`;
 export const protocolVersion = '2025-03-26';
 export const supportedProtocolVersions = ['2025-11-25', '2025-06-18', protocolVersion, '2024-11-05'];
-export const serverInfo = { name: 'uidesignmd', version: '3.0.0' };
+export const serverInfo = { name: 'uidesignmd', version: '4.0.0' };
 export const claudeCommand = `claude mcp add --transport http uidesignmd ${endpoint}`;
 export const codexCommand = `codex mcp add uidesignmd --url ${endpoint}`;
 export const labPaths = { motion: '/motion-lab/', scroll: '/scroll-lab/', vfx: '/vfx-controls/' };
@@ -25,15 +30,19 @@ export function registryCommand(id: string) {
 }
 
 const focusAreas = ['all', 'hero', 'cards', 'pricing', 'buttons', 'dashboard', 'motion', 'typography', 'forms'] as const;
-type Property = { type: 'string'; maxLength?: number; minLength?: number; enum?: readonly string[] }
-  | { type: 'boolean' }
+type Property = { type: 'string'; maxLength?: number; minLength?: number; enum?: readonly string[]; pattern?: string; default?: string }
+  | { type: 'boolean'; default?: boolean }
   | { type: 'integer'; minimum: number; maximum: number }
+  | { type: 'array'; minItems?: number; maxItems: number; items: Property; default?: readonly string[] }
+  | { type: 'object'; properties: Record<string, Property>; additionalProperties: false }
   | { anyOf: readonly [{ type: 'string'; maxLength: number }, { type: 'array'; maxItems: number; items: { type: 'string'; maxLength: number } }] };
 const iconSets = ['lucide', 'tabler', 'ph', 'heroicons', 'simple-icons', 'mdi'];
 const keywords = { anyOf: [{ type: 'string', maxLength: 400 }, { type: 'array', maxItems: 8, items: { type: 'string', maxLength: 100 } }] } as const;
 const text = { type: 'string', maxLength: 200 } as const;
 const identifier = { type: 'string', minLength: 1, maxLength: 120 } as const;
 const resultLimit = (maximum: number) => ({ type: 'integer', minimum: 1, maximum }) as const;
+const choice = (values: readonly string[], defaultValue?: string): Property => ({ type: 'string', enum: values, ...(defaultValue && { default: defaultValue }) });
+const tokenValues = { type: 'array', maxItems: 100, items: { type: 'string', minLength: 1, maxLength: 200 } } as const;
 function schema(properties: Record<string, Property>, required: string[] = []) {
   return { type: 'object', properties, ...(required.length && { required }), additionalProperties: false };
 }
@@ -45,12 +54,16 @@ export const tools = [
   { name: 'search_ui_guides', label: 'UI guides', description: 'Search 156 UI/UX patterns and retrieve their implementation briefs.', inputSchema: schema({ query: text, category: text, limit: resultLimit(156) }) },
   { name: 'audit_anti_ai_slop', label: 'Anti-Slop audit', description: 'Retrieve concrete UI audit rules and before/after engineering diffs.', inputSchema: schema({ focus: { type: 'string', enum: focusAreas } }) },
   { name: 'search_icons', label: 'SVG icons', description: 'Find licensed inline SVG icons by name in six self-hosted collections.', inputSchema: schema({ query: identifier, set: { type: 'string', enum: iconSets }, limit: resultLimit(20) }, ['query']) },
-  { name: 'compose_ui_blueprint', label: 'UI blueprint', description: 'Compose a concise UI build brief with design tokens, interaction code, guide rules, and audit checks.', inputSchema: schema({ designSystem: identifier, goal: { type: 'string', minLength: 1, maxLength: 400 }, interactions: keywords, guides: keywords, stack: { type: 'string', enum: ['vanilla', 'tailwind', 'react-tailwind'] } }, ['goal']) },
+  { name: 'compose_ui_blueprint', label: 'UI blueprint', description: 'Compose a concise UI build brief with design tokens, interaction code, guide rules, and audit checks.', inputSchema: schema({ designSystem: identifier, goal: { type: 'string', minLength: 1, maxLength: 400 }, interactions: keywords, guides: keywords, stack: { type: 'string', enum: ['vanilla', 'tailwind', 'react-tailwind'] }, locale: choice(blueprintLocales, 'en'), antiTemplate: { type: 'boolean', default: true } }, ['goal']) },
   { name: 'export_theme_tokens', label: 'Theme tokens', description: 'Export contrast-safe Tailwind v4, shadcn/ui, or CSS variables for a design system.', inputSchema: schema({ slug: identifier, format: { type: 'string', enum: themeFormats } }, ['slug']) },
-  { name: 'audit_ui_code', label: 'Audit code', description: 'Paste HTML, JSX, or CSS to catch craft, accessibility, and layout issues.', inputSchema: schema({ code: { type: 'string', minLength: 1, maxLength: 25000 }, framework: { type: 'string', enum: auditFrameworks } }, ['code']) },
+  { name: 'audit_ui_code', label: 'Audit code', description: 'Audit HTML, JSX, or CSS with 50+ deterministic P0–P3 rules covering accessibility, layout stability, motion, typography, and visual craft.', inputSchema: schema({ code: { type: 'string', minLength: 1, maxLength: 25000 }, framework: { type: 'string', enum: auditFrameworks }, strict: { type: 'boolean', default: false }, locale: choice(auditLocales, 'en') }, ['code']) },
   { name: 'check_color_contrast', label: 'Check contrast', description: 'Test a color pair or CSS tokens and get WCAG contrast fixes.', inputSchema: schema({ foreground: text, background: text, css: { type: 'string', maxLength: 10000 }, largeText: { type: 'boolean' } }) },
   { name: 'generate_section_layout', label: 'Generate section', description: 'Generate a responsive section from a reference system’s tokens.', inputSchema: schema({ section: { type: 'string', enum: sections }, designSystem: identifier, stack: { type: 'string', enum: sectionStacks }, appearance: { type: 'string', enum: appearances } }, ['section']) },
   { name: 'generate_design_md', label: 'Create DESIGN.md', description: 'Create a brand spec and matching Tailwind v4 and shadcn/ui tokens.', inputSchema: schema({ brandName: { type: 'string', minLength: 1, maxLength: 80 }, primaryColor: { type: 'string', minLength: 4, maxLength: 7 }, mood: { type: 'string', enum: moods }, surface: { type: 'string', enum: surfaces }, fontStyle: { type: 'string', enum: fontStyles } }, ['brandName', 'primaryColor']) },
+  { name: 'steer_design_move', label: 'Design moves', description: 'Apply a focused design playbook with implementation diffs and measurable checks.', inputSchema: schema({ move: choice(designMoves), target: choice(designTargets, 'page'), stack: choice(designStacks, 'css') }, ['move']) },
+  { name: 'stress_test_ui_checklist', label: 'Stress-test UI', description: 'Build an edge-case checklist for narrow screens, zoom, keyboard input, slow data, and multilingual text.', inputSchema: schema({ pageType: choice(pageTypes), breakpoints: { type: 'array', minItems: 1, maxItems: 12, items: { type: 'string', pattern: '^[1-9][0-9]{0,3}px$' }, default: ['320px', '390px', '768px', '1440px'] } }, ['pageType']) },
+  { name: 'extract_design_tokens', label: 'Extract tokens', description: 'Inventory tokens from CSS, generate a DESIGN.md, and check drift against an approved palette, radius scale, or font list.', inputSchema: schema({ css: { type: 'string', minLength: 1, maxLength: 25000 }, brandName: { type: 'string', minLength: 1, maxLength: 80 }, referenceTokens: { type: 'object', additionalProperties: false, properties: { colors: tokenValues, radii: tokenValues, fonts: tokenValues } } }, ['css']) },
+  { name: 'get_motion_recipe', label: 'Motion recipes', description: 'Get precise timing, compositor-friendly code, and reduced-motion behavior for ten interaction patterns.', inputSchema: schema({ pattern: choice(motionPatterns), stack: choice(motionStacks, 'css') }, ['pattern']) },
 ] as const;
 
 type ToolName = (typeof tools)[number]['name'];
@@ -75,6 +88,10 @@ export const examples: Record<ToolName, Record<string, string | number | boolean
   check_color_contrast: { foreground: '#777777', background: '#FFFFFF' },
   generate_section_layout: { section: 'hero', designSystem: 'Linear', stack: 'tailwind-react', appearance: 'original' },
   generate_design_md: { brandName: 'Release Studio', primaryColor: '#2563EB', mood: 'minimal', surface: 'light', fontStyle: 'sans' },
+  steer_design_move: { move: 'typeset', target: 'pricing', stack: 'react-tailwind' },
+  stress_test_ui_checklist: { pageType: 'checkout' },
+  extract_design_tokens: { brandName: 'Release Studio', css: ':root { --color-action: #12473c; --radius-control: 8px; --font-ui: Inter, sans-serif; }' },
+  get_motion_recipe: { pattern: 'popover-origin', stack: 'css' },
 };
 
 type Guide = {
@@ -92,6 +109,21 @@ type IconData = { defaultWidth: number; defaultHeight: number; icons: Record<str
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+function validProperty(property: Property, value: unknown): boolean {
+  if ('anyOf' in property) return property.anyOf.some((option) => validProperty(option, value));
+  switch (property.type) {
+    case 'integer': return typeof value === 'number' && Number.isInteger(value) && value >= property.minimum && value <= property.maximum;
+    case 'boolean': return typeof value === 'boolean';
+    case 'array': return Array.isArray(value) && value.length >= (property.minItems ?? 0) && value.length <= property.maxItems
+      && value.every((item) => validProperty(property.items, item));
+    case 'object': return isRecord(value) && Object.entries(value).every(([key, item]) =>
+      Object.hasOwn(property.properties, key) && validProperty(property.properties[key], item));
+    case 'string': return typeof value === 'string' && value.trim().length >= (property.minLength ?? 0)
+      && value.length <= (property.maxLength ?? Infinity) && (!property.enum || property.enum.includes(value))
+      && (!property.pattern || new RegExp(property.pattern).test(value));
+  }
+}
+
 function validateArguments(name: ToolName, input: unknown) {
   const { properties, required } = tools.find((tool) => tool.name === name)!.inputSchema;
   const args = input === undefined ? {} : input;
@@ -102,21 +134,9 @@ function validateArguments(name: ToolName, input: unknown) {
   for (const [key, value] of Object.entries(args)) {
     const property = Object.hasOwn(properties, key) ? properties[key] : undefined;
     if (!property) throw new ToolInputError(`Unknown argument: ${key}`);
-    const valid = 'anyOf' in property
-      ? typeof value === 'string' && value.length <= property.anyOf[0].maxLength
-        || Array.isArray(value) && value.length <= property.anyOf[1].maxItems
-          && value.every((item) => typeof item === 'string' && item.length <= property.anyOf[1].items.maxLength)
-      : property.type === 'integer'
-      ? typeof value === 'number' && Number.isInteger(value) && value >= property.minimum && value <= property.maximum
-      : property.type === 'boolean'
-      ? typeof value === 'boolean'
-      : typeof value === 'string'
-        && value.trim().length >= (property.minLength ?? 0)
-        && value.length <= (property.maxLength ?? Infinity)
-        && (!property.enum || property.enum.includes(value));
-    if (!valid) throw new ToolInputError(`Invalid value for argument: ${key}`);
+    if (!validProperty(property, value)) throw new ToolInputError(`Invalid value for argument: ${key}`);
   }
-  return args as Record<string, string | number | boolean | string[] | undefined>;
+  return args as Record<string, string | number | boolean | string[] | Parameters<typeof extractDesignTokens>[0]['referenceTokens']>;
 }
 
 const searchable = (value: string) => normalize(value).replace(/[^\p{L}\p{N}#]+/gu, ' ').trim();
@@ -245,6 +265,7 @@ async function blueprint(read: AssetReader, args: ReturnType<typeof validateArgu
   const relevant = rank(rules, (rule) => score([rule.focus, rule.title], []));
   return {
     goal, stack, approach: approach[stack],
+    ...blueprintDirection(goal, args.locale as Parameters<typeof blueprintDirection>[1], args.antiTemplate as boolean | undefined),
     designSystem: { slug, name, url, tokens: { ...tokens, colors: Object.fromEntries(Object.entries(tokens.colors).slice(0, 10)) },
       keyGuidelines: system.keyGuidelines.slice(0, 5) },
     snippets: selectedLabs.map(({ id, title, prompt, install, url, html, css, js }) => ({
@@ -285,7 +306,15 @@ async function queryTool(name: ToolName, args: ReturnType<typeof validateArgumen
       return exportTheme(system, args.format as ThemeFormat | undefined);
     }
     case 'audit_ui_code':
-      return auditUiCode(args.code as string, args.framework as AuditFramework | undefined);
+      return auditUiCode(args.code as string, args.framework as AuditFramework | undefined, { strict: args.strict as boolean, locale: args.locale as AuditOptions['locale'] });
+    case 'steer_design_move':
+      return steerDesignMove(args as Parameters<typeof steerDesignMove>[0]);
+    case 'stress_test_ui_checklist':
+      return stressTestUiChecklist(args as Parameters<typeof stressTestUiChecklist>[0]);
+    case 'extract_design_tokens':
+      return extractDesignTokens(args as Parameters<typeof extractDesignTokens>[0]);
+    case 'get_motion_recipe':
+      return getMotionRecipe(args as Parameters<typeof getMotionRecipe>[0]);
     case 'check_color_contrast':
       return checkColorContrast(args as Parameters<typeof checkColorContrast>[0]);
     case 'generate_section_layout': {

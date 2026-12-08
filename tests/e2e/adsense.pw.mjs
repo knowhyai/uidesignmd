@@ -35,7 +35,7 @@ test('Pages runtime serves crawler directives and MCP lists', async ({ request }
   expect(rpc.status()).toBe(200);
   expect(rpc.headers()['x-robots-tag']).toBe('noindex, nofollow');
   const [tools, resources, prompts] = await rpc.json();
-  expect(tools.result.tools).toHaveLength(12);
+  expect(tools.result.tools).toHaveLength(16);
   expect(resources.result.resources).toHaveLength(86);
   expect(prompts.result.prompts).toHaveLength(5);
   const options = await request.fetch('/api/mcp', { method: 'OPTIONS' });

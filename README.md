@@ -28,7 +28,9 @@ The site builds to `dist/`. Static pages and datasets are served directly by Clo
 
 `/mcp/` documents the Streamable HTTP endpoint and includes a Tool Inspector. `npm run preview` serves the same response data from the generated files under `dist/api/`. For a local Pages runtime, run `npx wrangler@3.114.17 pages dev dist` after building.
 
-The v3 manifest at `/server.json` advertises 12 read-only tools, 84 design-system resources, and five slash prompts. Open a reference with `designmd://systems/linear` or fetch matching CSS through `designmd://tokens/linear/tailwind-v4`. Call `export_theme_tokens` with a brand `slug` and optional `format` of `tailwind-v4`, `shadcn`, `css-vars`, or `all` (default).
+The v4 manifest at `/server.json` advertises 16 read-only tools, 86 resources, and five slash prompts. Open a reference with `designmd://systems/linear` or fetch matching CSS through `designmd://tokens/linear/tailwind-v4`. Call `export_theme_tokens` with a brand `slug` and optional `format` of `tailwind-v4`, `shadcn`, `css-vars`, or `all` (default).
+
+The bilingual Inspector at `/mcp/` and `/zh/mcp/` has editable examples for all sixteen tools. `audit_ui_code` reports P0–P3 findings across more than 50 static rules. Use `steer_design_move` for targeted design changes, `stress_test_ui_checklist` for adversarial UI cases, `extract_design_tokens` for a CSS-derived DESIGN.md and drift report, and `get_motion_recipe` for reduced-motion-aware CSS, Tailwind, or Motion for React examples.
 
 `/theme-studio/` and `/zh/theme-studio/` preview the original reference palette plus light and dark adaptations. The downloadable Tailwind stylesheet includes `@theme inline`. The shadcn stylesheet supplies semantic variables for an existing shadcn/ui setup.
 

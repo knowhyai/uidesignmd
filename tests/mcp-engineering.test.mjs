@@ -16,7 +16,7 @@ test('audits multiline JSX for contextual craft, accessibility, layout, and moti
     '  <div className="absolute blur-3xl opacity-50 bg-linear-to-r" />',
     '  <h1 className="bg-clip-text text-transparent from-blue-400 to-red-400">Unlock the power of workflows</h1>',
     '  <button className="animate-bounce outline-none focus-visible:ring-0">🚀</button>',
-    '  <span className="uppercase tracking-[0.22em]">Beta</span>',
+    '  <span className="text-xs uppercase tracking-[0.22em]">Beta</span>',
     '  <img className="w-[640px]" src="dashboard.webp" />',
     '  <div className="z-[999]"></div>',
     '  <div style={{ width: 1 }} />',
@@ -39,7 +39,7 @@ test('audits multiline JSX for contextual craft, accessibility, layout, and moti
 
 test('audits standalone CSS and honors reduced motion and responsive max-width', () => {
   const result = auditUiCode(`@keyframes fade { to { opacity: 1; } }
-.glow { width: 600px; filter: blur(32px); background: linear-gradient(90deg, #a855f7, #ec4899); }
+.glow { width: 600px; filter: blur(48px); background: linear-gradient(90deg, #a855f7, #ec4899); }
 .caption { text-transform: uppercase; letter-spacing: .21em; z-index: 1000; }
 .safe { width: 700px; max-width: 100%; }
 button:focus-visible { outline: none; }
@@ -57,7 +57,7 @@ test('scores clean, named and focusable controls high and ignores comments', () 
   <h2>Recent releases</h2>
   <a href="/releases" class="focus-visible:outline-2">Browse releases</a>
   <button class="focus-visible:ring-2 outline-none" aria-label="Delete draft"><svg aria-hidden="true"></svg></button>
-  <img src="preview.svg" alt="" class="w-[640px] max-w-full" />
+  <img src="preview.svg" width="640" height="360" alt="" class="w-[640px] max-w-full" />
   <div class="loading motion-safe:animate-pulse" aria-busy="true"></div>
 </section>`);
   expect(result).toMatchObject({ score: 100, countsBySeverity: { high: 0, medium: 0, low: 0 }, findings: [] });

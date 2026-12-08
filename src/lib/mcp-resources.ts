@@ -13,6 +13,8 @@ const references = [
   { uri: 'designmd://anti-slop/rules', name: 'Anti-Slop rules', description: 'UI review rules with before-and-after diffs.', mimeType: 'application/json', file: 'anti-slop.json' },
 ];
 
+export const referenceResourceCount = references.length;
+
 export async function listResources(read: AssetReader) {
   const systems = await dataset<System>(read, 'design-systems.json');
   return {

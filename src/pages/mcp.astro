@@ -5,13 +5,16 @@ import AgentTabs from '../components/AgentTabs.astro';
 import Icon from '../components/Icon.astro';
 import { claudeCommand, codexCommand, endpoint, examples, protocolVersion, serverInfo, tools } from '../lib/mcp-tools';
 
+import { referenceResourceCount } from '../lib/mcp-resources';
 import { promptList } from '../lib/mcp-prompts';
+import { auditLocales } from '../lib/ui-audit-craft';
 import { auditFrameworks } from '../lib/ui-code-auditor';
 import { appearances, sections, sectionStacks } from '../lib/section-generator';
 import { fontStyles, moods, surfaces } from '../lib/custom-design-md';
 import { brands } from '../data/brands';
 
-const description = `Audit code, check contrast, and generate UI with ${tools.length} read-only MCP tools, ${brands.length} design-system resources, and ${promptList.length} slash prompts.`;
+const resourceCount = brands.length + referenceResourceCount;
+const description = `Audit UI with ${tools.length} read-only MCP tools, ${resourceCount} resources, and ${promptList.length} slash prompts.`;
 const pretty = (data: unknown) => JSON.stringify(data, null, 2);
 const requestFor = (name: string, args: unknown) => ({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } });
 const initialize = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {
@@ -36,6 +39,8 @@ type Field = { key: string; label: string; options?: readonly string[]; multilin
 const fields: Partial<Record<keyof typeof examples, Field[]>> = {
   audit_ui_code: [
     { key: 'framework', label: 'Framework', options: auditFrameworks },
+    { key: 'locale', label: 'Audit locale', options: auditLocales },
+    { key: 'strict', label: 'Strict checks' },
     { key: 'code', label: 'UI code', multiline: true, required: true, maxLength: 25000 },
   ],
   check_color_contrast: [
@@ -59,6 +64,7 @@ const fields: Partial<Record<keyof typeof examples, Field[]>> = {
   ],
 };
 const optionLabels: Record<string, string> = {
+  en: 'English', cjk: 'CJK', rtl: 'Right to left',
   auto: 'Auto detect', html: 'HTML', 'react-tailwind': 'React + Tailwind', css: 'CSS',
   hero: 'Hero', bento: 'Bento', pricing: 'Pricing', dashboard: 'Dashboard', auth: 'Sign-in', docs: 'Docs',
   'tailwind-react': 'React + Tailwind', 'html-css': 'HTML + CSS', original: 'Reference appearance',
@@ -72,10 +78,10 @@ const optionLabels: Record<string, string> = {
       <div>
         <p class="crumb">MCP {serverInfo.version}</p>
         <h1>Design tools for your coding agent</h1>
-        <p class="lede">Audit UI code, fix color contrast, and generate sections with tokens from real design systems.</p>
+        <p class="lede">Audit UI code, stress-test layouts, extract design tokens, and tune motion with read-only tools.</p>
         <ul class="mcp-facts" aria-label="Server capabilities">
           <li>{tools.length} read-only MCP tools</li>
-          <li>{brands.length} browsable resources</li>
+          <li>{resourceCount} browsable resources</li>
           <li>{promptList.length} slash prompts</li>
         </ul>
         <div class="actions hero-actions">
@@ -120,7 +126,7 @@ const optionLabels: Record<string, string> = {
                       {fields[name].map(({ key, label, options, multiline, required, maxLength, placeholder }) => {
                         const id = `${name}-${key}`;
                         const value = String(examples[name][key] ?? '');
-                        return key === 'largeText' ? (
+                        return key === 'largeText' || key === 'strict' ? (
                           <label class="check-field"><input type="checkbox" name={key} />{label}</label>
                         ) : (
                           <div class:list={['form-field', { 'wide-field': multiline }]}>

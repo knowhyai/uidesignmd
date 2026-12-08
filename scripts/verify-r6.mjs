@@ -17,7 +17,7 @@ const errors = [];
 const viewports = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
 const toolNames = Object.keys(examples);
 const engineering = {
-  audit_ui_code: { framework: 'html', code: '<button class="animate-bounce outline-none">🚀</button>\n<img src="chart.svg" class="w-[620px]">' },
+  audit_ui_code: { framework: 'html', locale: 'rtl', strict: true, code: '<button class="animate-bounce outline-none">🚀</button>\n<img src="chart.svg" class="w-[620px]">' },
   check_color_contrast: { foreground: '#888888', background: '#FFFFFF', largeText: true },
   generate_section_layout: { designSystem: 'Linear', section: 'hero', stack: 'html-css', appearance: 'dark' },
   generate_design_md: { brandName: 'Release Studio', primaryColor: '#2563EB', mood: 'developer', surface: 'dark', fontStyle: 'mono' },
@@ -51,7 +51,7 @@ async function readiness() {
     if (spawnError || preview.exitCode !== null) break;
     try {
       const response = await fetch(base + '/api/mcp', { signal: AbortSignal.timeout(500) });
-      if (response.ok && (await response.json()).version === '3.0.0') return;
+      if (response.ok && (await response.json()).version === '4.0.0') return;
     } catch {
       // Wrangler is compiling the Pages worker.
     }
@@ -169,15 +169,15 @@ try {
           track(page);
           await open(page, locale, '/', theme);
           await open(page, locale, '/mcp/', theme);
-          assert.equal(await page.locator('main [role=tab][aria-controls]:not(#inspector-groups *)').count(), 18);
-          assert.match(await page.locator('.mcp-facts').textContent(), /12.*84.*5/);
+          assert.equal(await page.locator('main [role=tab][aria-controls]:not(#inspector-groups *)').count(), 22);
+          assert.match(await page.locator('.mcp-facts').textContent(), /16.*86.*5/);
           assert.equal(await page.locator('.prompt-list li').count(), 5);
           assert.match(await page.locator('.resource-example code').textContent(), /designmd:\/\/systems\/linear/);
 
           if (theme === 'dark' && viewport.width === 1440) {
-            await capture(page, locale ? 'zh-mcp-v3-dark-desktop' : 'mcp-v3-dark-desktop');
+            await capture(page, locale ? 'zh-mcp-v4-dark-desktop' : 'mcp-v4-dark-desktop');
           }
-          if (theme === 'dark' && viewport.width === 390 && !locale) await capture(page, 'mcp-v3-mobile');
+          if (theme === 'dark' && viewport.width === 390 && !locale) await capture(page, 'mcp-v4-mobile');
           if (viewport.width === 1440) {
             await page.setViewportSize({ width: 1280, height: 900 });
             await viewportCheck(page);
@@ -197,7 +197,7 @@ try {
             checkEngineering(name, result);
             if (name === 'audit_ui_code' && theme === 'dark' && viewport.width === 1440 && !locale) {
               await page.locator('#inspector').evaluate((node) => node.scrollIntoView({ block: 'start', behavior: 'instant' }));
-              await capture(page, 'mcp-v3-audit-tool-desktop');
+              await capture(page, 'mcp-v4-audit-tool-desktop');
             }
           }
           if (viewport.width === 1440 && !locale && theme === 'light') {
@@ -206,7 +206,7 @@ try {
             assert.equal(result.pairs[0].fixes.aaNormal.hex, '#767676');
           }
           await viewportCheck(page);
-          console.log(`Verified ${locale || '/en'} ${theme} ${viewport.width}×${viewport.height}: home, MCP, all 12 live tool forms`);
+          console.log(`Verified ${locale || '/en'} ${theme} ${viewport.width}×${viewport.height}: home, MCP, all 16 live tool forms`);
         } finally {
           await context.close();
         }

@@ -88,7 +88,7 @@ for (const { name, viewport } of viewports) {
           if (label !== 'mcp') await page.screenshot({ path: screenshot('-install') });
 
           if (label === 'mcp') {
-            await expect(page.locator('.mcp-facts')).toContainText(/12.*84.*5/);
+            await expect(page.locator('.mcp-facts')).toContainText(/16.*86.*5/);
             await page.locator('#setup-codex-tab').click();
             await checkRender(page, viewport, 'after setup tab');
             await expect(page.locator('#setup-codex code')).toContainText('codex mcp add');
@@ -159,7 +159,7 @@ test('local Pages Function exposes the same read-only MCP inventory', async ({ r
   }
 
   const { tools } = await rpc('tools/list');
-  expect(tools).toHaveLength(12);
+  expect(tools).toHaveLength(16);
   expect(tools.every(({ annotations }) => annotations.readOnlyHint === true)).toBe(true);
   expect((await rpc('resources/list')).resources).toHaveLength(86);
   expect((await rpc('prompts/list')).prompts).toHaveLength(5);
