@@ -54,9 +54,12 @@ test('Published files have zero legacy network footprint and valid local URLs', 
   const broken = [];
   for (const file of allFiles.filter((name) => /\.(html|js|css|md|svg|txt|xml|json)$/.test(name))) {
     const content = readFileSync(file, 'utf8');
-    const networkContent = ['dist/skills/index.html', 'dist/zh/skills/index.html'].includes(file)
+    let networkContent = ['dist/skills/index.html', 'dist/zh/skills/index.html'].includes(file)
       ? content.replace(installCommand, '')
       : content;
+    if (['dist/index.html', 'dist/zh/index.html'].includes(file)) {
+      networkContent = networkContent.replace('"sameAs":["https://github.com/knowhyai/uidesignmd"]', '');
+    }
     assert.equal(networkContent.match(forbidden)?.[0], undefined, file);
     if (!file.endsWith('.html')) continue;
     for (const [, reference] of content.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {

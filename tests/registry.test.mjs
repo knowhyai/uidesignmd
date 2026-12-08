@@ -89,9 +89,15 @@ test('keeps 84 licensed references with correct brand names and no retired brand
   for (const folder of ['src', 'public', 'functions', 'dist']) {
     for (const file of files(folder)) {
       const source = readFileSync(file, 'utf8');
-      const content = ['src/data/official-skill.ts', 'dist/skills/index.html', 'dist/zh/skills/index.html'].includes(file)
+      let content = ['src/data/official-skill.ts', 'dist/skills/index.html', 'dist/zh/skills/index.html'].includes(file)
         ? source.replace(installCommand, '')
         : source;
+      if (file === 'src/pages/index.astro') {
+        content = content.replace("sameAs: ['https://github.com/knowhyai/uidesignmd']", '');
+      }
+      if (['dist/index.html', 'dist/zh/index.html'].includes(file)) {
+        content = content.replace('"sameAs":["https://github.com/knowhyai/uidesignmd"]', '');
+      }
       expect(content, file).not.toMatch(/knowhy|stripi|sentri-inspired|shopifi-inspired|slacc-inspired|superhumon-inspired|supabaze-inspired/i);
     }
   }

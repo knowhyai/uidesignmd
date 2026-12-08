@@ -15,6 +15,13 @@ import { tools } from '../lib/mcp-tools';
 
 const description = `Browse ${brands.length} real DESIGN.md systems, try ${labTotal} interactive Motion, Scroll, and VFX demos, and search ${techniques.length} UI/UX design guides.`;
 const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    sameAs: ['https://github.com/knowhyai/uidesignmd'],
+  },
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL, description },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(({ question, answer }) =>
     ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
