@@ -186,6 +186,7 @@ function visit(node, english) {
     const localizeSchema = (value) => {
       if (Array.isArray(value)) return value.map(localizeSchema);
       if (value && typeof value === 'object') {
+        if (value['@type'] === 'Organization') return value;
         return Object.fromEntries(Object.entries(value).map(([key, entry]) => {
           if (key === 'inLanguage') return [key, 'zh-CN'];
           if (key === 'url' && (entry === SITE_URL + english || (english === '/' && entry === SITE_URL))) return [key, SITE_URL + '/zh' + english];
