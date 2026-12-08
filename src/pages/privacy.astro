@@ -1,7 +1,7 @@
 ---
 import { advertisingPrivacy as ads } from '../data/advertising-privacy';
 import Site from '../layouts/Site.astro';
-import { CHECKOUT_URL, SUPPORT_EMAIL } from '../config/site';
+import { SUPPORT_EMAIL } from '../config/site';
 ---
 <Site title="Privacy Policy" description="Learn what UIDesignMD processes, how support and payment orders work, and how cookies, analytics, and future advertising are handled.">
   <div class="wrap">
@@ -14,7 +14,7 @@ import { CHECKOUT_URL, SUPPORT_EMAIL } from '../config/site';
       <h2>Email and support</h2>
       <p>If you email us, we receive your address and whatever information you include. We use it to reply, troubleshoot, or send the launch notice you requested. We keep correspondence as long as needed to handle the request and applicable recordkeeping obligations. You can ask us to stop launch updates at any time.</p>
       <h2>Payments through a merchant of record</h2>
-      <p>{CHECKOUT_URL ? 'Pro checkout is hosted by the payment provider.' : 'When Pro checkout opens, it will be hosted by a merchant of record.'} As merchant of record, the provider processes payment and billing details under its own privacy policy. UIDesignMD may receive order identifiers, purchase status, and buyer contact information to provide delivery, support, and refunds. Payment card details stay with the payment provider.</p>
+      <p>Waffo.com Limited hosts Pro checkout. As merchant of record, the provider processes payment and billing details under its own privacy policy. UIDesignMD may receive order identifiers, purchase status, and buyer contact information to verify orders, deliver downloads, provide support, and handle refunds. Payment card details stay with the payment provider.</p>
       <h2>Your choices and rights</h2>
       <p>Depending on your location, you may be entitled to access, correct, delete, or restrict use of personal information. To make a request or ask about the data associated with support or a purchase, email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. We may ask for information needed to verify your request.</p>
       <section aria-labelledby="advertising-privacy">

@@ -31,7 +31,7 @@ export const faq = [
     answer: 'Start by making every state understandable from text, color, or position alone. Use the operating system’s reduced-motion preference to suppress sweeping changes, parallax, flashing, and spring travel. Keep focus indicators, progress, and error feedback available so the experience still makes sense. Test the preference while an interaction is in progress. A user should be able to finish a task and recover from an error with the same controls in either mode.',
   },
   {
-    question: 'What will the Pro Engineering Pack add?',
-    answer: 'The planned one-time pack adds original tooling around the reference library. It includes coding-agent rule files and Tailwind v4 token packs, production-oriented Motion, Scroll, and VFX components, and an audit checklist based on the guide collection. The free references and public demos remain available. The Pro page shows the current checkout status and offers email access to launch notices while checkout is closed.',
+    question: 'What does the Pro Engineering Pack include?',
+    answer: 'The one-time pack includes coding-agent rules and Tailwind v4 token files for all 84 MIT references, four component files, and a 156-point UI audit checklist. Buy it on the Pro page, then download the ZIP using your purchase email and Waffo order ID. The free references and public demos remain available.',
   },
 ];

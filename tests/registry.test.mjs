@@ -9,8 +9,8 @@ const json = (path) => JSON.parse(read(path));
 const labs = json('api/labs.json');
 const registry = json('r/index.json');
 
-test('Pages invokes the Function for the MCP route only', () => {
-  expect(json('_routes.json')).toEqual({ version: 1, include: ['/api/mcp'], exclude: [] });
+test('Pages invokes the Function for MCP and Waffo API routes', () => {
+  expect(json('_routes.json')).toEqual({ version: 1, include: ['/api/mcp', '/api/waffo/*'], exclude: [] });
   expect(read('_headers')).toBe('/mcp/\n  X-UIDesignMD-MCP: streamable-http\n');
 });
 

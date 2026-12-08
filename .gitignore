@@ -35,3 +35,7 @@ playwright-report/
 # UIDesignMD local verification and private Pro exports
 .e2e-r1/
 .pro-pack/
+functions/lib/pro-pack-blob.generated.ts
+.dev.vars
+.dev.vars.*
+.env.*

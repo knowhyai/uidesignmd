@@ -70,7 +70,7 @@ test('Published files have zero legacy network footprint and valid local URLs', 
   assert.deepEqual(broken, []);
   assert.ok(read('robots.txt').includes(`${SITE_URL}/sitemap.xml`));
   assert.equal(read('ads.txt').trim(), 'google.com, pub-6985995128507886, DIRECT, f08c47fec0942fa0');
-  assert.match(readRoute('/pro/'), /mailto:support@uidesignmd\.com\?subject=UIDesignMD%20Pro%20Pack/);
+  assert.match(readRoute('/pro/'), /data-pro-download/);
 });
 
 test('Every static page has symmetric English and Chinese alternates', () => {
@@ -124,8 +124,8 @@ test('Pricing is discoverable and states availability and purchase terms in both
     assert.match(html, /\$0/); assert.match(html, /\$12/);
     for (const path of ['/pro/', '/terms/', '/refund/', '/privacy/', '/contact/']) assert.ok(html.includes(`href="${html === zh ? '/zh' : ''}${path}"`), path);
   }
-  assert.match(en, /one-time · USD/); assert.match(en, /pre-launch preview/); assert.match(en, /no auto-renewal/);
-  assert.match(zh, /预发布预览/); assert.match(zh, /无自动续费/);
+  assert.match(en, /one-time · USD/); assert.match(en, /Buy Pro Pack — \$12/); assert.match(en, /no auto-renewal/);
+  assert.match(zh, /立即购买 Pro 工程包 — \$12/); assert.match(zh, /无自动续费/);
   for (const [prefix, label] of [['', 'Pricing'], ['/zh', '定价']]) {
     const home = readRoute(prefix + '/');
     assert.match(home, /\$0/); assert.match(home, /\$12/);
