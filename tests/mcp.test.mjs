@@ -35,16 +35,16 @@ async function data(name, args) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('MCP HTTP discovery and transport', () => {
-  test('GET returns endpoint, protocol, install command, and all twelve tools', async () => {
+  test('GET returns endpoint, protocol, install command, and all sixteen tools', async () => {
     const response = await handle();
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('application/json');
     const value = await response.json();
     expect(value).toMatchObject({
-      name: 'uidesignmd', version: '3.0.0', protocolVersion, endpoint, transport: 'streamable-http',
+      name: 'uidesignmd', version: '4.0.0', protocolVersion, endpoint, transport: 'streamable-http',
       install: { claudeCode: `claude mcp add --transport http uidesignmd ${endpoint}` },
     });
-    expect(value.tools).toHaveLength(12);
+    expect(value.tools).toHaveLength(16);
   });
 
   test('OPTIONS advertises the browser transport headers', async () => {
@@ -75,7 +75,7 @@ describe('MCP HTTP discovery and transport', () => {
     });
     expect(response.ok).toBe(true);
     expect(await response.json()).toEqual({
-      jsonrpc: '2.0', id: 'init', result: { protocolVersion: version, capabilities: { tools: {}, resources: {}, prompts: {} }, serverInfo: { name: 'uidesignmd', version: '3.0.0' } },
+      jsonrpc: '2.0', id: 'init', result: { protocolVersion: version, capabilities: { tools: {}, resources: {}, prompts: {} }, serverInfo: { name: 'uidesignmd', version: '4.0.0' } },
     });
   });
 
@@ -101,6 +101,7 @@ describe('MCP HTTP discovery and transport', () => {
       'search_design_systems', 'get_design_md', 'get_interaction_snippet', 'search_ui_guides', 'audit_anti_ai_slop',
       'search_icons', 'compose_ui_blueprint', 'export_theme_tokens',
       'audit_ui_code', 'check_color_contrast', 'generate_section_layout', 'generate_design_md',
+      'steer_design_move', 'stress_test_ui_checklist', 'extract_design_tokens', 'get_motion_recipe',
     ]);
     expect(result.tools.every(({ inputSchema }) => inputSchema.type === 'object' && inputSchema.additionalProperties === false)).toBe(true);
     for (const { annotations } of result.tools) {
@@ -384,7 +385,7 @@ describe('Engineering tool argument validation', () => {
   });
 
   test('routes all engineering tools through tools/call', async () => {
-    expect(await data('audit_ui_code', { code: '<img src="chart.svg">' })).toMatchObject({ findings: [{ ruleId: 'missing-alt' }] });
+    expect(await data('audit_ui_code', { code: '<img src="chart.svg">' })).toMatchObject({ findings: expect.arrayContaining([expect.objectContaining({ ruleId: 'missing-alt' })]) });
     expect(await data('check_color_contrast', { foreground: '#fff', background: '#000', largeText: true })).toMatchObject({ ratio: 21, largeText: true });
     expect(await data('generate_section_layout', { section: 'hero' })).toMatchObject({ designSystem: { slug: 'vercel' } });
     expect(await data('generate_design_md', { brandName: 'Studio', primaryColor: '#123' })).toMatchObject({ brandName: 'Studio', markdown: expect.stringContaining('# Studio') });

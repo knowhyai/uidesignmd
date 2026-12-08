@@ -54,8 +54,9 @@ export async function onRequest({ request, env }: Context) {
 
   function readAsset(path: string) {
     const assetRequest = new Request(new URL(path, url));
-    // A local HTTP test can serve dist on the same origin without Cloudflare bindings.
-    return env.ASSETS ? env.ASSETS.fetch(assetRequest) : fetch(assetRequest);
+    if (env.ASSETS) return env.ASSETS.fetch(assetRequest);
+    if (['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return fetch(assetRequest);
+    return Promise.resolve(new Response(null, { status: 503 }));
   }
 
   async function dispatch(message: unknown) {

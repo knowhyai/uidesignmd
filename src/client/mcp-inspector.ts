@@ -36,7 +36,7 @@ async function run(panel: HTMLElement, sample: boolean) {
     else if (form.hasAttribute('data-structured')) {
       const values: Record<string, string | boolean> = {};
       for (const [key, value] of new FormData(form)) {
-        if (typeof value === 'string' && value.trim()) values[key] = key === 'largeText' ? true : value;
+        if (typeof value === 'string' && value.trim()) values[key] = key === 'largeText' || key === 'strict' ? true : value;
       }
       if (name === 'check_color_contrast' && values.css) {
         delete values.foreground;
