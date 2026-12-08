@@ -166,7 +166,7 @@ test('Wrangler routes signed endpoints through Functions and revoked orders rema
   const discovery = await mcp.json();
   expect(JSON.stringify(discovery)).toContain('uidesignmd');
   const headersMcp = { Origin: baseURL, Accept: 'application/json, text/event-stream' };
-  for (const [method, key, count] of [['tools/list', 'tools', 12], ['resources/list', 'resources', 86], ['prompts/list', 'prompts', 5]]) {
+  for (const [method, key, count] of [['tools/list', 'tools', 16], ['resources/list', 'resources', 86], ['prompts/list', 'prompts', 5]]) {
     const result = await request.post('/api/mcp', { data: { jsonrpc: '2.0', id: 1, method }, headers: headersMcp });
     expect((await result.json()).result[key]).toHaveLength(count);
   }
