@@ -102,7 +102,7 @@ async function checkBrand(page, slug, appearance) {
   assert.equal(await workspace(page).getAttribute('data-brand'), slug);
   assert.equal(await workspace(page).getAttribute('data-preview-mode'), mode);
   const css = await workspace(page).evaluate((node) => Object.fromEntries(
-    ['background', 'foreground', 'primary', 'card', 'font-heading', 'radius'].map((key) => [key, node.style.getPropertyValue('--' + key).trim()])));
+    ['background', 'foreground', 'primary', 'card', 'font-heading', 'radius'].map((key) => [key, getComputedStyle(node).getPropertyValue('--' + key).trim()])));
   for (const [key, value] of Object.entries(css)) assert.equal(value, theme[mode][key], `${slug} ${mode} ${key}`);
 }
 

@@ -97,6 +97,7 @@ button:active { transform: scale(.97); }
   color: var(--ink); font-size: .875rem; font-weight: 500; line-height: 1.3; text-align: center;
   transition: background-color 160ms, color 160ms, border-color 160ms, transform 160ms var(--ease-out);
 }
+.button:active { transform: scale(.97); }
 .button:hover { background: var(--canvas-inset); border-color: var(--line-strong); }
 .button.primary { background: var(--ink); border-color: var(--ink); color: var(--canvas); }
 .button.primary:hover { background: color-mix(in srgb, var(--ink), var(--canvas) 13%); }
@@ -107,16 +108,12 @@ button:active { transform: scale(.97); }
 .skip-link { position: absolute; z-index: 5; top: 6px; left: 6px; transform: translateY(-200%); background: var(--canvas); padding: 9px; }
 .skip-link:focus { transform: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.site-header { background: var(--canvas); border-bottom: 1px solid var(--line); }
-.header-inner,.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.header-inner { min-height: 64px; }
+.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .wordmark { display: inline-flex; flex: none; align-items: center; gap: 8px; font-size: 1.02rem; font-weight: 600; letter-spacing: -.045em; }
 .brand-suffix { font-family: var(--mono); font-size: .89em; }
-.site-navigation,.site-footer nav { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
-.nav-link,.site-footer nav a { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 4px 10px; border-radius: var(--radius); color: var(--body); font-size: .83rem; }
-.nav-link { min-height: 44px; white-space: nowrap; }
-.nav-link:hover,.nav-link[aria-current],.site-footer nav a:hover { background: var(--canvas-inset); color: var(--ink); }
-.nav-pro { margin-left: 4px; border: 1px solid var(--line); color: var(--ink); }
+.site-footer nav { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+.site-footer nav a { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 4px 10px; border-radius: var(--radius); color: var(--body); font-size: .83rem; }
+.site-footer nav a:hover { background: var(--canvas-inset); color: var(--ink); }
 .site-footer { margin-top: 60px; border-top: 1px solid var(--line); background: var(--canvas); padding-block: 24px; }
 .site-footer p { font-size: .85rem; margin-top: 7px; }
 .prose { max-width: 75ch; min-width: 0; }
@@ -135,25 +132,11 @@ pre { margin: 0; max-width: 100%; overflow: auto; background: var(--canvas-inset
 .prose :not(pre) > code { background: var(--canvas-inset); border-radius: 4px; padding: 2px 4px; overflow-wrap: anywhere; }
 @media (max-width: 720px) {
   .footer-inner { align-items: flex-start; flex-direction: column; gap: 5px; }
-  .header-inner { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; padding-block: 10px 5px; }
-  .site-navigation { column-gap: 1px; }
-  .nav-link { min-height: 40px; padding: 4px 7px; font-size: .78rem; }
-  .nav-pro { margin-left: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; }
-  button:active { transform: none; }
+  button:active, .button:active { transform: none; }
 }
-
-.language-switch { justify-content: center; min-width: 44px; min-height: 44px; border-radius: 6px; transition: transform 120ms ease; }
-.language-switch:active { transform: scale(.97); }
-@media (prefers-reduced-motion: reduce) { .language-switch { transition: none; } }
-
-.theme-switch { border: 1px solid var(--line); background: var(--canvas); justify-content: center; width: 44px; height: 44px; padding: 0; transition: transform 140ms var(--ease-out); }
-.theme-switch:active { transform: scale(.97); }
-.theme-sun, [data-theme="dark"] .theme-moon { display: none; }
-[data-theme="dark"] .theme-sun { display: inline; }
-@media (min-width: 1060px) { .site-navigation { flex-wrap: nowrap; } }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   [data-spotlight] { position: relative; }

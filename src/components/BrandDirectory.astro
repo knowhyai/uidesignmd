@@ -2,7 +2,7 @@
 import DirectoryControls from './DirectoryControls.astro';
 import CopyButton from './CopyButton.astro';
 import Icon from './Icon.astro';
-import { brands, brandCategories, specimenStyles } from '../data/brands';
+import { brands, brandCategories } from '../data/brands';
 
 const { featured = false } = Astro.props;
 const featuredOrder = ['figma', 'linear.app', 'stripe', 'notion', 'claude', 'apple'];
@@ -20,12 +20,12 @@ const limit = featured ? featuredOrder.length : systems.length;
       <article class="brand-card panel" data-filter-item data-category={brand.category}
         data-search={[brand.name, brand.slug, brand.category, brand.description, ...brand.fonts, ...brand.palette].join(' ').toLowerCase()}
         hidden={index >= limit}>
-        <a class="brand-preview" href={`/design-md/${brand.slug}/`} aria-label={`Open ${brand.name} design system`} style={specimenStyles(brand)}>
+        <a class="brand-preview" href={`/design-md/${brand.slug}/`} aria-label={`Open ${brand.name} design system`} data-specimen={brand.slug}>
           <div class="mini-specimen" aria-hidden="true">
             <div class="mini-top"><i></i><i></i><i></i><span></span></div>
             <div class="mini-body"><span class="mini-heading">Aa</span><div><small>Interface</small><i></i><i></i></div><b>Action</b></div>
           </div>
-          <div class="swatch-bar" aria-label={`Palette ${brand.palette.join(', ')}`}>{brand.palette.map((hex) => <span style={`background:${hex}`} title={hex}></span>)}</div>
+          <div class="swatch-bar" aria-label={`Palette ${brand.palette.join(', ')}`}>{brand.palette.map((hex) => <span title={hex}></span>)}</div>
         </a>
         <div class="brand-card-body">
           <div><h3><a href={`/design-md/${brand.slug}/`}>{brand.name} <Icon name="up" size={12} /></a></h3><p class="mono">{brand.category}</p></div>
@@ -55,6 +55,12 @@ const limit = featured ? featuredOrder.length : systems.length;
   .mini-body b { border-radius: var(--spec-radius); background: var(--spec-primary); color: var(--spec-on-primary); border: 1px solid color-mix(in srgb, var(--spec-on-primary) 22%, transparent); font-size: .61rem; font-weight: 500; padding: 3px 7px; }
   .swatch-bar { margin-top: 6px; display: flex; overflow: hidden; border-radius: 4px; height: 10px; border: 1px solid #8883; }
   .swatch-bar span { flex: 1; }
+  .swatch-bar span:nth-child(1) { background: var(--spec-swatch-1); }
+  .swatch-bar span:nth-child(2) { background: var(--spec-swatch-2); }
+  .swatch-bar span:nth-child(3) { background: var(--spec-swatch-3); }
+  .swatch-bar span:nth-child(4) { background: var(--spec-swatch-4); }
+  .swatch-bar span:nth-child(5) { background: var(--spec-swatch-5); }
+  .swatch-bar span:nth-child(6) { background: var(--spec-swatch-6); }
   .brand-card-body { padding: 8px 2px 1px 4px; display: flex; justify-content: space-between; align-items: center; gap: 3px; }
   .brand-card-body h3 { font-size: .95rem; overflow-wrap: anywhere; }
   .brand-card-body h3 a:hover { text-decoration: underline; }

@@ -1,7 +1,7 @@
 import { message } from './locale.js';
 
 type Mode = 'light' | 'dark';
-type PreviewTheme = { mode: Mode; light: Record<string, string>; dark: Record<string, string> };
+type PreviewTheme = { mode: Mode; fontNames?: string; light: Record<string, string>; dark: Record<string, string> };
 
 for (const root of document.querySelectorAll<HTMLElement>('[data-theme-preview]')) {
   const data = JSON.parse(root.querySelector('[data-theme-data]')!.textContent!) as Record<string, PreviewTheme>;
@@ -10,6 +10,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-theme-preview]'
   const appearance = root.querySelector<HTMLSelectElement>('[data-theme-appearance]');
   const presets = [...root.querySelectorAll<HTMLButtonElement>('[data-theme-preset]')];
   const files = root.querySelectorAll<HTMLAnchorElement>('[data-theme-file]');
+  const copyTokens = root.querySelector<HTMLButtonElement>('[data-stage-copy]');
+  const fontNames = root.querySelector<HTMLElement>('[data-stage-fonts]');
+  const compare = root.querySelector<HTMLButtonElement>('[data-stage-compare]');
+  const tokenValues = root.querySelectorAll<HTMLElement>('[data-token-value]');
   const copyPrompt = root.querySelector<HTMLButtonElement>('[data-theme-copy]');
   const reference = root.querySelector<HTMLAnchorElement>('[data-theme-reference]');
   const initial = canvas.dataset.brand!;
@@ -26,7 +30,11 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-theme-preview]'
     canvas.toggleAttribute('data-theme-motion', motion);
     canvas.dataset.brand = slug;
     canvas.dataset.previewMode = mode;
-    for (const [key, value] of Object.entries(theme[mode])) canvas.style.setProperty('--' + key, value);
+    if (copyTokens) {
+      updateStageTokens(theme);
+    } else {
+      for (const [key, value] of Object.entries(theme[mode])) canvas.style.setProperty('--' + key, value);
+    }
     if (select) select.value = slug;
     for (const preset of presets) preset.setAttribute('aria-pressed', String(preset.dataset.themePreset === slug));
     const directory = `/design-md/${slug}/`;
@@ -39,9 +47,38 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-theme-preview]'
     for (const swatch of root.querySelectorAll<HTMLElement>('[data-token-swatch]')) {
       swatch.style.backgroundColor = theme[mode][swatch.dataset.tokenSwatch!];
     }
-    for (const value of root.querySelectorAll<HTMLElement>('[data-token-value]')) {
+    for (const value of tokenValues) {
       value.textContent = theme[mode][value.dataset.tokenValue!];
     }
+  }
+
+  function updateStageTokens(theme: PreviewTheme) {
+    if (!copyTokens || !fontNames) return;
+    const css = getComputedStyle(canvas);
+    const names = [
+      ...Object.keys(theme[theme.mode]), 'stage-display', 'stage-control-radius',
+      'stage-panel-radius', 'stage-bar-radius', 'stage-elevation', 'stage-press',
+    ];
+    const declarations = names.map((name) => `  --${name}: ${css.getPropertyValue('--' + name).trim()};`);
+    declarations.unshift('  --bg: var(--background);', '  --surface: var(--card);');
+    copyTokens.dataset.copy = ':root {\n' + declarations.join('\n') + '\n}\n';
+    fontNames.textContent = theme.fontNames ?? '';
+  }
+
+  if (copyTokens) {
+    updateStageTokens(data[initial]);
+    copyTokens.disabled = false;
+  }
+  if (compare) {
+    const current = root.querySelectorAll<HTMLElement>('[data-stage-current]');
+    const previous = root.querySelectorAll<HTMLElement>('[data-stage-previous]');
+    compare.disabled = false;
+    compare.addEventListener('click', () => {
+      const showingPrevious = canvas.toggleAttribute('data-compare');
+      compare.setAttribute('aria-pressed', String(showingPrevious));
+      for (const element of current) element.hidden = showingPrevious;
+      for (const element of previous) element.hidden = !showingPrevious;
+    });
   }
 
   for (const control of [select, appearance]) {

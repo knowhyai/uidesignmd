@@ -3,8 +3,8 @@ import interFile from '@fontsource-variable/inter/files/inter-latin-wght-normal.
 import monoFile from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import '../styles/site.css';
 import Wordmark from '../components/Wordmark.astro';
-import Icon from '../components/Icon.astro';
-import { SITE_URL, SITE_NAME, SUPPORT_EMAIL, navigation, legalNavigation } from '../config/site';
+import SiteHeader from '../components/SiteHeader.astro';
+import { SITE_URL, SITE_NAME, SUPPORT_EMAIL, legalNavigation } from '../config/site';
 
 const { title, description, schema, noindex = false } = Astro.props;
 const canonical = new URL(noindex ? '/404.html' : Astro.url.pathname, SITE_URL);
@@ -33,6 +33,7 @@ const image = new URL('/og.svg', SITE_URL);
     <link rel="canonical" href={canonical.href} />
     <link rel="preload" as="font" type="font/woff2" href={interFile} crossorigin="anonymous" />
     <link rel="preload" as="font" type="font/woff2" href={monoFile} crossorigin="anonymous" />
+    {['/', '/design-md/'].includes(canonical.pathname) && <link rel="stylesheet" href="/preview-tokens.css" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
@@ -50,22 +51,7 @@ const image = new URL('/og.svg', SITE_URL);
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="wrap header-inner">
-        <Wordmark />
-        <nav class="site-navigation" aria-label="Primary">
-          {navigation.map(({ label, href }) => (
-            <a class:list={['nav-link', href === '/pro/' && 'nav-pro']} href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>
-              {label}{href === '/pro/' && <Icon name="up" size={13} />}
-            </a>
-          ))}
-          <button class="nav-link theme-switch" type="button" aria-label="Dark theme" aria-pressed="false" data-theme-toggle>
-            <span class="theme-moon"><Icon name="moon" /></span><span class="theme-sun"><Icon name="sun" /></span>
-          </button>
-          <a class="nav-link language-switch" href={`/zh${canonical.pathname}`} lang="zh-CN" hreflang="zh-Hans">中文</a>
-        </nav>
-      </div>
-    </header>
+    <SiteHeader pathname={canonical.pathname} />
     <main id="main"><slot /></main>
     <footer class="site-footer">
       <div class="wrap footer-inner">
