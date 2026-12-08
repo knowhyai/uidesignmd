@@ -61,7 +61,7 @@ async function themeChecks(context, page, device) {
   if (device === 'desktop') {
     for (const width of [1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      const rows = await page.locator('.site-navigation :is(a,button)').evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().y)));
+      const rows = await page.locator('.site-navigation :is(a,button):visible').evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().y)));
       assert.equal(new Set(rows).size, 1, 'Header wraps at ' + width);
     }
   }

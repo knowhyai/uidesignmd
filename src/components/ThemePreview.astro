@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import HomeThemeStage from './HomeThemeStage.astro';
 import ThemeWorkspace from './ThemeWorkspace.astro';
 import { brands, type Brand } from '../data/brands';
 import { themePresets, themeTokens } from '../lib/theme-export';
@@ -21,7 +22,8 @@ const previews = Object.fromEntries(choices.map((brand) => {
     'font-body', 'font-heading', 'font-code', 'accent', 'accent-foreground', 'chart-1', 'chart-2',
   ] as const;
   const pick = (palette: typeof light) => Object.fromEntries(keys.map((key) => [key, palette[key]]));
-  return [brand.slug, { mode, light: pick(light), dark: pick(dark) }];
+  const fontNames = brand.fonts.length > 1 ? brand.fonts.slice(0, 2) : [...brand.fonts, 'JetBrains Mono'];
+  return [brand.slug, { mode, fontNames: fontNames.join(' / '), light: pick(light), dark: pick(dark) }];
 }));
 const colorRows = [
   { key: 'background', label: 'Canvas' }, { key: 'card', label: 'Card surface' },
@@ -56,7 +58,7 @@ const exports = [
     {variant === 'detail' && <a class="text-link theme-studio-link" href="/theme-studio/">Open Theme Studio <Icon name="arrow" size={16} /></a>}
   </div>
   <div class="theme-stage">
-    <ThemeWorkspace brand={initial} compact={variant === 'home'} embedded={variant === 'detail'} />
+    {variant === 'home' ? <HomeThemeStage brand={initial} fontNames={previews[initial.slug].fontNames} /> : <ThemeWorkspace brand={initial} embedded={variant === 'detail'} />}
     {variant !== 'home' && <aside class="theme-tools" aria-label="Theme tokens and exports">
       <section class="theme-token-panel">
         <h3>Preview tokens</h3>

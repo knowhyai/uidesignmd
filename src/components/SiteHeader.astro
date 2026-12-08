@@ -1,0 +1,200 @@
+---
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+import { navigationGroups, proLink, systemsLink } from '../config/site';
+
+const { pathname } = Astro.props;
+const current = (href: string) => pathname === href ? 'page' : pathname.startsWith(href) ? 'location' : undefined;
+---
+<header class="site-header" data-site-header>
+  <div class="wrap header-inner">
+    <Wordmark />
+    <nav class="site-navigation" aria-label="Primary">
+      <a class="nav-link" href={systemsLink.href} aria-current={current(systemsLink.href)}>{systemsLink.label}</a>
+      {navigationGroups.map(({ id, label, links }) => (
+        <div class="nav-group" data-nav-group data-current={links.some(({ href }) => current(href)) || undefined}>
+          <button class="nav-link nav-trigger" type="button" aria-expanded="false" aria-controls={`nav-${id}`}>
+            {label} <Icon name="chevron" size={14} />
+          </button>
+          <ul class="nav-dropdown" id={`nav-${id}`} hidden>
+            {links.map(({ href, label }) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
+          </ul>
+        </div>
+      ))}
+      <a class="nav-link nav-pro" href={proLink.href} aria-current={current(proLink.href)}>{proLink.label} <Icon name="up" size={14} /></a>
+    </nav>
+    <div class="nav-utilities">
+      <a class="nav-link nav-pro mobile-pro" href={proLink.href} aria-current={current(proLink.href)}>{proLink.label}</a>
+      <button class="nav-link theme-switch" type="button" aria-label="Dark theme" aria-pressed="false" data-theme-toggle>
+        <span class="theme-moon"><Icon name="moon" /></span><span class="theme-sun"><Icon name="sun" /></span>
+      </button>
+      <a class="nav-link language-switch" href={`/zh${pathname}`} lang="zh-CN" hreflang="zh-Hans">中文</a>
+      <button class="nav-link menu-trigger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-navigation" aria-haspopup="dialog">
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+  <dialog class="nav-drawer" id="mobile-navigation" aria-labelledby="mobile-nav-title">
+    <div class="drawer-head">
+      <p id="mobile-nav-title">Menu</p>
+      <button class="nav-link drawer-close" type="button" aria-label="Close menu" autofocus><Icon name="close" /></button>
+    </div>
+    <nav aria-label="Primary">
+      <a class="drawer-link" href={systemsLink.href} aria-current={current(systemsLink.href)}>{systemsLink.label}<Icon name="arrow" size={14} /></a>
+      {navigationGroups.map(({ id, label, links }) => (
+        <section aria-labelledby={`drawer-${id}`}>
+          <p class="drawer-label" id={`drawer-${id}`}>{label}</p>
+          <ul>
+            {links.map(({ href, label }) => <li><a class="drawer-link" href={href} aria-current={current(href)}>{label}</a></li>)}
+          </ul>
+        </section>
+      ))}
+      <a class="drawer-link" href={proLink.href} aria-current={current(proLink.href)}>{proLink.label}<Icon name="up" size={14} /></a>
+    </nav>
+  </dialog>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]')!;
+  const drawer = header.querySelector<HTMLDialogElement>('.nav-drawer')!;
+  const menu = header.querySelector<HTMLButtonElement>('.menu-trigger')!;
+  const desktop = matchMedia('(min-width: 801px)');
+  let disclosure: { group: HTMLElement; trigger: HTMLButtonElement; list: HTMLElement; pinned: boolean } | undefined;
+
+  function closeDisclosure(restoreFocus = false) {
+    if (!disclosure) return;
+    const { list, trigger } = disclosure;
+    disclosure = undefined;
+    trigger.setAttribute('aria-expanded', 'false');
+    list.hidden = true;
+    if (restoreFocus) trigger.focus();
+  }
+
+  for (const group of header.querySelectorAll<HTMLElement>('[data-nav-group]')) {
+    const trigger = group.querySelector<HTMLButtonElement>('button')!;
+    const list = group.querySelector<HTMLElement>('ul')!;
+
+    function open(pinned: boolean) {
+      closeDisclosure();
+      disclosure = { group, trigger, list, pinned };
+      list.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+    }
+
+    group.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse' || disclosure?.group === group || disclosure?.list.contains(document.activeElement)) return;
+      open(false);
+    });
+    group.addEventListener('pointerleave', () => {
+      if (disclosure?.group === group && !disclosure.pinned && !group.contains(document.activeElement)) closeDisclosure();
+    });
+    trigger.addEventListener('click', (event) => {
+      if (disclosure?.group !== group) open(true);
+      else if (disclosure.pinned || event.detail === 0) closeDisclosure();
+      else disclosure.pinned = true;
+    });
+  }
+
+  document.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Node && disclosure && !disclosure.group.contains(event.target)) closeDisclosure();
+  });
+  document.addEventListener('focusin', (event) => {
+    if (event.target instanceof Node && disclosure && !disclosure.group.contains(event.target)) closeDisclosure();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !disclosure) return;
+    closeDisclosure(disclosure.group.contains(document.activeElement));
+    event.preventDefault();
+  });
+
+  menu.addEventListener('click', () => {
+    drawer.showModal();
+    menu.setAttribute('aria-expanded', 'true');
+  });
+  drawer.querySelector('.drawer-close')!.addEventListener('click', () => drawer.close());
+  drawer.addEventListener('click', (event) => {
+    if (event.target !== drawer) return;
+    const { left, right, top, bottom } = drawer.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) drawer.close();
+  });
+  drawer.addEventListener('close', () => {
+    menu.setAttribute('aria-expanded', 'false');
+    if (!desktop.matches) menu.focus();
+  });
+  desktop.addEventListener('change', () => {
+    closeDisclosure();
+    if (drawer.open) drawer.close();
+  });
+</script>
+
+<style>
+  .site-header { position: relative; z-index: 3; background: var(--canvas); box-shadow: inset 0 -1px var(--line); }
+  .header-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .site-navigation, .nav-utilities { display: flex; align-items: center; gap: 4px; }
+  .nav-link {
+    appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 44px; min-width: 44px; padding-inline: 12px; white-space: nowrap;
+    border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--body);
+    font-size: .85rem; font-weight: 500; line-height: 1; -webkit-tap-highlight-color: transparent;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  .nav-link[aria-current], .nav-group[data-current] > .nav-trigger, .nav-trigger[aria-expanded="true"] { color: var(--ink); background: var(--canvas-inset); }
+  .nav-link:active { transform: scale(.97); }
+  .nav-pro, .nav-pro[aria-current] { border-radius: var(--radius-pill); background: var(--ink); color: var(--canvas); }
+  .nav-group { position: relative; min-width: 0; }
+  .nav-trigger :global(svg) { transition: transform 160ms var(--ease-out); }
+  .nav-trigger[aria-expanded="true"] :global(svg) { transform: rotate(180deg); }
+  .nav-dropdown, .nav-drawer ul { list-style: none; margin: 0; padding: 0; }
+  .nav-dropdown {
+    --dropdown-gap: 6px;
+    position: absolute; inset: calc(100% + var(--dropdown-gap)) auto auto 0;
+    min-inline-size: 192px; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius-lg);
+    background: var(--canvas); box-shadow: 0 8px 20px #0002;
+    opacity: 1; transform: translateY(0) scale(1); transform-origin: top left;
+    transition: opacity 140ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+  .nav-dropdown::before { content: ''; position: absolute; inset: calc(-1 * var(--dropdown-gap)) 0 auto; height: var(--dropdown-gap); }
+  @starting-style { .nav-dropdown { opacity: 0; transform: translateY(-4px) scale(.98); } }
+  .nav-dropdown a, .drawer-link {
+    display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding-inline: 12px;
+    border-radius: var(--radius); color: var(--body); font-size: .85rem;
+  }
+  .nav-dropdown a[aria-current], .drawer-link[aria-current] { background: var(--canvas-inset); color: var(--ink); }
+  .theme-switch, .menu-trigger, .drawer-close { padding-inline: 0; }
+  .theme-sun, :global([data-theme="dark"]) .theme-moon { display: none; }
+  :global([data-theme="dark"]) .theme-sun { display: inline; }
+  .menu-trigger, .mobile-pro { display: none; }
+  .nav-drawer {
+    inset: 0 0 0 auto; margin: 0; width: min(100%, 360px); max-width: 100%; height: 100dvh; max-height: 100dvh;
+    padding: 12px 16px 24px; border: 0; border-inline-start: 1px solid var(--line);
+    background: var(--canvas); color: var(--ink); overscroll-behavior: contain;
+    opacity: 1; transform: translateX(0);
+    transition: opacity 180ms var(--ease-out), transform 220ms var(--ease-out);
+  }
+  @starting-style { .nav-drawer[open] { opacity: 0; transform: translateX(16px); } }
+  .nav-drawer::backdrop { background: #0007; }
+  :global(body:has(.nav-drawer[open])) { overflow: hidden; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 8px 12px; border-bottom: 1px solid var(--line); }
+  .drawer-head p { color: var(--ink); font-weight: 600; }
+  .nav-drawer nav { display: grid; gap: 12px; padding-top: 12px; }
+  .drawer-label { padding: 4px 12px; font: 400 .78rem var(--mono); color: var(--meta); }
+  @media (hover: hover) {
+    .nav-link:hover, .nav-dropdown a:hover, .drawer-link:hover { background: var(--canvas-inset); color: var(--ink); }
+    .nav-pro:hover { background: color-mix(in srgb, var(--ink), var(--canvas) 13%); color: var(--canvas); }
+  }
+  @media (max-width: 800px) {
+    .site-navigation { display: none; }
+    .header-inner { min-height: 56px; gap: 4px; }
+    .nav-utilities { gap: 2px; }
+    .menu-trigger, .mobile-pro { display: inline-flex; }
+    .mobile-pro, .language-switch { padding-inline: 6px; }
+  }
+  @media (max-width: 360px) {
+    .header-inner { width: calc(100% - 16px); }
+    .header-inner :global(.wordmark) { font-size: .9rem; gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-link:active { transform: none; }
+    .nav-drawer, .nav-dropdown, .nav-link, .nav-trigger :global(svg) { transition: none; }
+  }
+</style>

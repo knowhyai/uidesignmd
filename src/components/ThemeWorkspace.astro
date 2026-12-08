@@ -5,10 +5,9 @@ import type { Brand } from '../data/brands';
 
 interface Props {
   brand: Brand;
-  compact?: boolean;
   embedded?: boolean;
 }
-const { brand, compact = false, embedded = false } = Astro.props;
+const { brand, embedded = false } = Astro.props;
 const tokens = themeTokens(brand);
 const metrics = [
   { label: 'Active projects', value: '12', detail: '3 due this week' },
@@ -17,11 +16,11 @@ const metrics = [
 ];
 const bars = [40, 54, 46, 65, 59, 72, 64, 83, 76, 88, 79, 96];
 ---
-<div class:list={['theme-workspace', compact && 'theme-workspace-compact', embedded && 'theme-workspace-embedded']} data-theme-workspace data-brand={brand.slug}
+<div class:list={['theme-workspace', embedded && 'theme-workspace-embedded']} data-theme-workspace data-brand={brand.slug}
   style={themeDeclarations(tokens[tokens.mode])} data-preview-mode={tokens.mode}>
   <div class="workspace-nav">
     <div class="workspace-brand"><span class="workspace-mark"><Icon name="grid" size={15} /></span><span data-preserve-english>Orbit</span><span class="workspace-demo">Demo workspace</span></div>
-    {!compact && <div class="workspace-nav-actions"><a href="#orbit-activity">Overview</a><a href="#orbit-invite">Members</a><span class="workspace-avatar" aria-label="Demo account">A</span></div>}
+    <div class="workspace-nav-actions"><a href="#orbit-activity">Overview</a><a href="#orbit-invite">Members</a><span class="workspace-avatar" aria-label="Demo account">A</span></div>
   </div>
   <div class="workspace-body">
     <section class="workspace-hero">
@@ -32,27 +31,27 @@ const bars = [40, 54, 46, 65, 59, 72, 64, 83, 76, 88, 79, 96];
       </div>
       <button type="button" class="workspace-cta" disabled data-workspace-cta aria-controls="orbit-invite"><Icon name="plus" size={16} />Invite teammate</button>
     </section>
-    {!compact && <div class="workspace-metrics" id="orbit-activity">
+    <div class="workspace-metrics" id="orbit-activity">
       {metrics.map(({ label, value, detail }) => <div class="workspace-card workspace-stat"><p>{label}</p><strong>{value}</strong><span>{detail}</span></div>)}
-    </div>}
+    </div>
     <div class="workspace-grid">
-      {!compact && <section class="workspace-card workspace-chart">
+      <section class="workspace-card workspace-chart">
         <div class="workspace-card-head"><div><h3>Project activity</h3><p>Updates over the last 12 weeks</p></div><span class="workspace-badge">On track</span></div>
         <div class="workspace-bars" aria-hidden="true">{bars.map((height) => <span style={`--bar-height: ${height}%`}></span>)}</div>
         <div class="workspace-chart-labels" aria-hidden="true"><span>Apr</span><span>May</span><span>Jun</span></div>
-      </section>}
+      </section>
       <form class="workspace-card workspace-invite" id="orbit-invite" data-workspace-invite>
-        {!compact && <div class="workspace-card-head"><div><h3>Invite a teammate</h3><p>Give someone access to Orbit.</p></div></div>}
+        <div class="workspace-card-head"><div><h3>Invite a teammate</h3><p>Give someone access to Orbit.</p></div></div>
         <label for="orbit-email">Work email</label>
         <div class="workspace-invite-fields">
           <input id="orbit-email" type="email" placeholder="alex@example.com" required autocomplete="email" />
           <button type="submit" class="workspace-secondary" disabled>Send invite</button>
         </div>
       </form>
-      {!compact && <section class="workspace-card workspace-plan">
+      <section class="workspace-card workspace-plan">
         <div class="workspace-card-head"><div><h3>Team plan</h3><p>Shared projects and member roles.</p></div><span class="workspace-badge">Current</span></div>
         <div class="workspace-plan-price"><strong>$24</strong><span>/ month</span></div>
-      </section>}
+      </section>
     </div>
   </div>
   <div class="workspace-toast-holder">
@@ -162,12 +161,6 @@ const bars = [40, 54, 46, 65, 59, 72, 64, 83, 76, 88, 79, 96];
   }
   .workspace-toast[data-open] { opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto; transition-duration: 200ms; }
   .workspace-toast button { background: transparent; border: 0; border-radius: var(--workspace-card-radius); width: 42px; height: 42px; display: grid; place-items: center; }
-  .theme-workspace-compact .workspace-grid { display: block; }
-  .theme-workspace-compact .workspace-body { padding: 12px 17px; gap: 7px; }
-  .theme-workspace-compact .workspace-hero { padding: 0 0 6px; }
-  .theme-workspace-compact .workspace-hero h2 { font-size: clamp(1.35rem, 2.8vw, 2rem); }
-  .theme-workspace-compact .workspace-invite { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 8px; padding: 7px 10px; }
-  .theme-workspace-compact .workspace-invite label { margin: 0; }
 
   @media (min-width: 761px) {
     .theme-workspace-embedded .workspace-nav { min-height: 48px; }
@@ -197,7 +190,6 @@ const bars = [40, 54, 46, 65, 59, 72, 64, 83, 76, 88, 79, 96];
     .workspace-nav-actions { gap: 3px; }
     .workspace-demo { padding-left: 6px; overflow-wrap: anywhere; }
     .workspace-mark, .workspace-avatar { flex: 0 0 29px; }
-    .theme-workspace-compact .workspace-invite { grid-template-columns: 1fr; gap: 4px; }
     .workspace-stat span { display: inline-block; }
   }
   @media (max-width: 360px) {

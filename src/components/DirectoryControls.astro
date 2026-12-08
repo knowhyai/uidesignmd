@@ -15,16 +15,20 @@ const { categories, noun, total, initialCount = total, placeholder, id, showCoun
 <style is:global>
   .directory-controls { display: grid; gap: 11px; margin-bottom: 16px; }
   .directory-search { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .searchbox { display: flex; width: min(100%, 520px); align-items: center; gap: 9px; padding-inline: 12px; border: 1px solid var(--line); background: var(--canvas); border-radius: var(--radius); color: var(--meta); box-shadow: 0 1px 2px #00000005; }
-  .searchbox:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .searchbox input { min-width: 0; width: 100%; min-height: 43px; border: 0; outline: none; background: transparent; color: var(--ink); font-size: .9rem; }
-  .searchbox input:focus-visible { outline: none; }
+  .searchbox { position: relative; display: grid; width: min(100%, 520px); align-items: center; color: var(--meta); }
+  .searchbox svg { position: absolute; inset-inline-start: 12px; pointer-events: none; }
+  .searchbox input {
+    min-width: 0; width: 100%; min-height: 44px; padding: 0 12px 0 38px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); color: var(--ink); font-size: .9rem;
+  }
   .directory-count { font-size: .72rem; color: var(--meta); text-align: right; white-space: nowrap; }
   .filters { display: flex; flex-wrap: wrap; gap: 5px; }
   .filter { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--canvas); color: var(--body); border-radius: 999px; padding: 6px 11px; min-height: 35px; font-size: .76rem; line-height: 1.15; }
   .filter:hover { border-color: var(--line-strong); }
   .filter[aria-pressed="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+  .filter:active { transform: scale(.97); }
   @media (max-width: 520px) {
+    .searchbox input { font-size: 1rem; }
     .directory-search { align-items: stretch; flex-direction: column; gap: 5px; }
     .directory-count { text-align: left; min-height: 1.15em; }
   }
