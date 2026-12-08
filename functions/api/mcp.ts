@@ -8,13 +8,14 @@ type Context = {
   env: { ASSETS?: { fetch: (request: Request) => Promise<Response> } };
 };
 
-const cors = {
+const responseHeaders = {
+  'X-Robots-Tag': 'noindex, nofollow',
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version',
 };
-const json = (value: unknown) => Response.json(value, { headers: cors });
-const empty = (status: number, headers = {}) => new Response(null, { status, headers: { ...cors, ...headers } });
+const json = (value: unknown) => Response.json(value, { headers: responseHeaders });
+const empty = (status: number, headers = {}) => new Response(null, { status, headers: { ...responseHeaders, ...headers } });
 const error = (id: string | number | null, code: number, message: string) => ({ jsonrpc: '2.0', id, error: { code, message } });
 
 function acceptsOrigin(request: Request, url: URL) {

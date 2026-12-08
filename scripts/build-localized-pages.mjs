@@ -8,6 +8,10 @@ import { STARTER_PACKS, SPEC_STACKS, SPEC_FORMATS } from '../src/lib/spec-pack.t
 import { categories as resourceCategories, resourceLabels, learningPath } from '../src/data/resources.ts';
 import { skillTranslations } from '../src/data/official-skill.ts';
 import { SITE_URL } from '../src/config/site.ts';
+import { advertisingPrivacy } from '../src/data/advertising-privacy.ts';
+import { engineeringHeadings, engineeringTopics } from '../src/data/guide-engineering-topics.ts';
+import { guideChecks } from '../src/data/guide-engineering-checks.ts';
+import { verificationCopy } from '../src/data/guide-engineering-verification.ts';
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const brands = readJson('src/data/design-md/index.json');
@@ -58,6 +62,11 @@ const brandTranslations = extract ? {} : readJson('src/i18n/brands-zh.json');
 const brandKey = (slug) => slug.replaceAll('.', '_');
 const brandDescriptions = Object.fromEntries(brands.map(({ slug, description }) => [brandKey(slug), description]));
 const original = new Map([
+  ...Object.values(advertisingPrivacy),
+  ...Object.values(engineeringHeadings),
+  ...Object.values(engineeringTopics).flat(),
+  ...Object.values(guideChecks),
+  ...verificationCopy,
   ...skillTranslations.map(({ en, zh }) => [en, zh]),
   ...STARTER_PACKS.flatMap(({ name, desc }) => [[name.en, name.zh], [desc.en, desc.zh]]),
   ...SPEC_STACKS.map(({ name }) => [name.en, name.zh]),
