@@ -244,6 +244,7 @@ async function testAgentPages(page, canReadClipboard) {
   await page.locator('#setup-http').getByRole('button', { name: 'Copy setup' }).click();
   await waitForText(page.locator('#setup-http [data-copy-label]'), 'Copied');
 
+  await page.locator('#reference-tools-tab').click();
   for (const [tab, expected] of [
     ['DESIGN.md', 'MIT'],
     ['Interactions', 'press'],

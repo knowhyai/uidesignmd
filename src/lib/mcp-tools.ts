@@ -12,12 +12,17 @@ import { checkColorContrast } from './color-contrast.ts';
 import { appearances, generateSectionLayout, sections, sectionStacks, type Appearance, type Section, type SectionStack } from './section-generator.ts';
 import { fontStyles, generateDesignMd, moods, surfaces } from './custom-design-md.ts';
 
+import { briefGoals, briefVibes, clarifyDesignBrief, devicePriorities } from './mcp-brief.ts';
+import { slideTypes, surfaceSpecs } from './mcp-surface-specs.ts';
+import { designSurface, surfaceLocales } from './mcp-surfaces.ts';
+import { getDesignTechnique, techniqueCategories, techniqueSlugs } from './mcp-techniques.ts';
+
 export { ToolInputError } from './tool-input.ts';
 
 export const endpoint = `${SITE_URL}/api/mcp`;
 export const protocolVersion = '2025-03-26';
 export const supportedProtocolVersions = ['2025-11-25', '2025-06-18', protocolVersion, '2024-11-05'];
-export const serverInfo = { name: 'uidesignmd', version: '4.0.0' };
+export const serverInfo = { name: 'uidesignmd', version: '5.0.0' };
 export const claudeCommand = `claude mcp add --transport http uidesignmd ${endpoint}`;
 export const codexCommand = `codex mcp add uidesignmd --url ${endpoint}`;
 export const labPaths = { motion: '/motion-lab/', scroll: '/scroll-lab/', vfx: '/vfx-controls/' };
@@ -47,7 +52,7 @@ function schema(properties: Record<string, Property>, required: string[] = []) {
   return { type: 'object', properties, ...(required.length && { required }), additionalProperties: false };
 }
 
-export const tools = [
+export const legacyTools = [
   { name: 'search_design_systems', label: 'Design systems', description: 'Search 84 MIT design references by brand, category, swatch, or font.', inputSchema: schema({ query: text, category: text, limit: resultLimit(84) }) },
   { name: 'get_design_md', label: 'DESIGN.md', description: 'Read compact design rules and tokens or the full MIT DESIGN.md.', inputSchema: schema({ slug: identifier, mode: { type: 'string', enum: ['compact', 'full'] } }, ['slug']) },
   { name: 'get_interaction_snippet', label: 'Interactions', description: 'Find runnable Motion, Scroll, and VFX patterns with prompts and shadcn install commands.', inputSchema: schema({ query: text, lab: { type: 'string', enum: Object.keys(labPaths) }, id: identifier, limit: resultLimit(42) }) },
@@ -66,6 +71,41 @@ export const tools = [
   { name: 'get_motion_recipe', label: 'Motion recipes', description: 'Get precise timing, compositor-friendly code, and reduced-motion behavior for ten interaction patterns.', inputSchema: schema({ pattern: choice(motionPatterns), stack: choice(motionStacks, 'css') }, ['pattern']) },
 ] as const;
 
+const locale = choice(surfaceLocales, 'en');
+const goal = { type: 'string', minLength: 1, maxLength: 600 } as const;
+const surfaceKeys = surfaceSpecs.map(({ id }) => id);
+const surfaceTools = surfaceSpecs.map((spec) => ({
+  name: spec.tool,
+  label: spec.label,
+  description: spec.description,
+  inputSchema: schema({
+    goal, designSystem: identifier,
+    techniques: { type: 'array', items: choice(techniqueSlugs), maxItems: techniqueSlugs.length, default: spec.crafts },
+    locale,
+    [spec.option]: choice(Object.keys(spec.frames), Object.keys(spec.frames)[0]),
+    ...(spec.id === 'slide-deck-ppt' && { slideType: choice(slideTypes, 'cover') }),
+  }, ['goal']),
+}));
+
+export const discoveryTool = {
+  name: 'clarify_design_brief', label: 'Clarify brief',
+  description: 'Ask four design questions with defaults or route a specific brief to a surface, one design system, and reusable crafts.',
+  inputSchema: schema({
+    rawBrief: goal, locale, useDefaults: { type: 'boolean', default: false },
+    answers: { type: 'object', additionalProperties: false, properties: {
+      surface: choice(surfaceKeys), vibe: choice(briefVibes), primaryGoal: choice(briefGoals), devicePriority: choice(devicePriorities),
+    } },
+  }, ['rawBrief']),
+} as const;
+export const techniqueTool = {
+  name: 'get_design_technique', label: 'Design techniques',
+  description: 'Browse 12 reusable design techniques by category or get the selected craft’s tokens, CSS, and guardrails.',
+  inputSchema: schema({ slug: choice(techniqueSlugs), category: choice(techniqueCategories) }),
+} as const;
+
+export { surfaceTools };
+export const tools = [...legacyTools, discoveryTool, ...surfaceTools, techniqueTool];
+type LegacyToolName = (typeof legacyTools)[number]['name'];
 type ToolName = (typeof tools)[number]['name'];
 export const toolList = tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
 export const discovery = {
@@ -75,7 +115,13 @@ export const discovery = {
   install: { claudeCode: claudeCommand, codex: codexCommand },
   tools: tools.map(({ name, description }) => ({ name, description })),
 };
-export const examples: Record<ToolName, Record<string, string | number | boolean>> = {
+const surfaceExamples: Record<`design_${string}`, Record<string, unknown>> = Object.fromEntries(
+  surfaceSpecs.map(({ tool, goal }) => [tool, { goal }]),
+);
+export const examples: Record<ToolName, Record<string, unknown>> = {
+  clarify_design_brief: { rawBrief: 'Make a Chrome extension UI' },
+  get_design_technique: { slug: 'frosted-glass' },
+  ...surfaceExamples,
   search_design_systems: { query: 'Vercel', limit: 1 },
   get_design_md: { slug: 'vercel' },
   get_interaction_snippet: { lab: 'motion', id: 'press' },
@@ -84,7 +130,7 @@ export const examples: Record<ToolName, Record<string, string | number | boolean
   search_icons: { query: 'arrow', set: 'lucide', limit: 3 },
   export_theme_tokens: { slug: 'linear', format: 'tailwind-v4' },
   compose_ui_blueprint: { goal: 'Dark developer SaaS landing page with bento grid and border beam', designSystem: 'linear' },
-  audit_ui_code: { code: '<button class="animate-bounce outline-none">🚀 Supercharge your workflow</button>\n<img src="preview.png" class="w-[640px]">', framework: 'auto' },
+  audit_ui_code: { code: '<button class="animate-bounce outline-none">Run report</button>\n<img src="preview.png" class="w-[640px]">', framework: 'auto' },
   check_color_contrast: { foreground: '#777777', background: '#FFFFFF' },
   generate_section_layout: { section: 'hero', designSystem: 'Linear', stack: 'tailwind-react', appearance: 'original' },
   generate_design_md: { brandName: 'Release Studio', primaryColor: '#2563EB', mood: 'minimal', surface: 'light', fontStyle: 'sans' },
@@ -280,7 +326,7 @@ async function blueprint(read: AssetReader, args: ReturnType<typeof validateArgu
   };
 }
 
-async function queryTool(name: ToolName, args: ReturnType<typeof validateArguments>, read: AssetReader) {
+async function queryTool(name: LegacyToolName, args: ReturnType<typeof validateArguments>, read: AssetReader) {
   const query = (args.query ?? '') as string;
   const score = scorer(query);
   const category = normalize((args.category ?? '') as string);
@@ -357,7 +403,12 @@ export async function callTool(params: unknown, read: AssetReader) {
   if (!tool) throw new ToolInputError(`Unknown tool: ${params.name}`);
   const args = validateArguments(tool.name, params.arguments);
   try {
-    const data = await queryTool(tool.name, args, read);
+    const surface = surfaceSpecs.find(({ tool: name }) => name === tool.name);
+    let data;
+    if (surface) data = await designSurface(surface, args, read);
+    else if (tool.name === discoveryTool.name) data = clarifyDesignBrief(args as Parameters<typeof clarifyDesignBrief>[0]);
+    else if (tool.name === techniqueTool.name) data = getDesignTechnique(args.slug as string | undefined, args.category as string | undefined);
+    else data = await queryTool(tool.name as LegacyToolName, args, read);
     const pretty = JSON.stringify(data, null, 2);
     const text = tool.name === 'compose_ui_blueprint' && pretty.length > 7000 ? JSON.stringify(data) : pretty;
     return { content: [{ type: 'text', text }] };

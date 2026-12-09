@@ -39,6 +39,16 @@ const prompts: Prompt[] = [
       return `Create a custom DESIGN.md with generate_design_md. Use these provided arguments: ${given}. Ask for any missing brand name or primary hex color before calling the tool. Return the generated spec and Tailwind v4 and shadcn/ui CSS. Report where the output adjusts the brand color to meet AA.`;
     },
   },
+  {
+    name: 'socratic_design_kickoff', description: 'Turn a rough design brief into a surface and craft plan.',
+    arguments: [argument('rawBrief', 'The initial design brief.'), argument('locale', 'en, zh, ja, or ar. Defaults to en.')],
+    text: ({ rawBrief = 'Build me a website', locale = 'en' }) => `Call clarify_design_brief with ${JSON.stringify({ rawBrief, locale })}. If it returns questions, show the choices and defaults. If I say “use defaults”, send the returned useDefaults call. Otherwise send my selected answers. Follow nextCall exactly and use the returned DESIGN.md resource and craft tokens.`,
+  },
+  {
+    name: 'design_chrome_extension', description: 'Plan a Chrome or Edge extension interface and its sizing.',
+    arguments: [argument('goal', 'What the extension should do.'), argument('mode', 'popup, side-panel, options, or content-overlay. Defaults to popup.')],
+    text: ({ goal = 'Capture the current tab title and copy it', mode = 'popup' }) => `Call design_browser_extension_ui with ${JSON.stringify({ goal, mode })}. Apply its canvas and safe zones, then test the specified surface at its narrowest width with keyboard interaction. For content-overlay, mount the isolated Shadow DOM starter.`,
+  },
 ];
 
 export const promptList = prompts.map(({ text, ...metadata }) => metadata);

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/build-localized-pages.mjs && node scripts/build-agent-assets.mjs && node scripts/build-pro-pack-bundle.mjs",
+    "build": "node --disable-warning=ExperimentalWarning ./node_modules/astro/bin/astro.mjs build && node scripts/build-localized-pages.mjs && node scripts/build-agent-assets.mjs && node scripts/build-pro-pack-bundle.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "test": "npm run build && vitest run",
@@ -17,6 +17,7 @@
     "test:e2e:r5": "node scripts/verify-r5.mjs",
     "test:e2e:r6": "node scripts/verify-r6.mjs",
     "test:e2e:r7": "playwright test --config tests/e2e/r7.config.mjs --workers=1",
+    "test:e2e:mcp-v5": "playwright test --config tests/e2e/mcp-v5.config.mjs --workers=1",
     "test:e2e:waffo": "playwright test --config tests/e2e/waffo.config.mjs --workers=1"
   },
   "dependencies": {

@@ -35,16 +35,16 @@ async function data(name, args) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('MCP HTTP discovery and transport', () => {
-  test('GET returns endpoint, protocol, install command, and all sixteen tools', async () => {
+  test('GET returns endpoint, protocol, install command, and all 29 tools', async () => {
     const response = await handle();
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('application/json');
     const value = await response.json();
     expect(value).toMatchObject({
-      name: 'uidesignmd', version: '4.0.0', protocolVersion, endpoint, transport: 'streamable-http',
+      name: 'uidesignmd', version: '5.0.0', protocolVersion, endpoint, transport: 'streamable-http',
       install: { claudeCode: `claude mcp add --transport http uidesignmd ${endpoint}` },
     });
-    expect(value.tools).toHaveLength(16);
+    expect(value.tools).toHaveLength(29);
   });
 
   test('OPTIONS advertises the browser transport headers', async () => {
@@ -75,7 +75,7 @@ describe('MCP HTTP discovery and transport', () => {
     });
     expect(response.ok).toBe(true);
     expect(await response.json()).toEqual({
-      jsonrpc: '2.0', id: 'init', result: { protocolVersion: version, capabilities: { tools: {}, resources: {}, prompts: {} }, serverInfo: { name: 'uidesignmd', version: '4.0.0' } },
+      jsonrpc: '2.0', id: 'init', result: { protocolVersion: version, capabilities: { tools: {}, resources: {}, prompts: {} }, serverInfo: { name: 'uidesignmd', version: '5.0.0' } },
     });
   });
 
@@ -102,6 +102,9 @@ describe('MCP HTTP discovery and transport', () => {
       'search_icons', 'compose_ui_blueprint', 'export_theme_tokens',
       'audit_ui_code', 'check_color_contrast', 'generate_section_layout', 'generate_design_md',
       'steer_design_move', 'stress_test_ui_checklist', 'extract_design_tokens', 'get_motion_recipe',
+      'clarify_design_brief', 'design_saas_landing', 'design_tool_workbench', 'design_dashboard_console', 'design_editorial_docs',
+      'design_directory_catalog', 'design_commerce_checkout', 'design_responsive_mobile_ipad', 'design_browser_extension_ui',
+      'design_desktop_app_ui', 'design_slide_deck_ppt', 'design_social_graphic_card', 'get_design_technique',
     ]);
     expect(result.tools.every(({ inputSchema }) => inputSchema.type === 'object' && inputSchema.additionalProperties === false)).toBe(true);
     for (const { annotations } of result.tools) {
@@ -295,17 +298,19 @@ describe('MCP tool calls against the real build', () => {
 describe('Native MCP resources and prompts', () => {
   const request = async (method, params) => (await post(rpc(method, params))).json();
 
-  test('lists every system plus the two reference indexes, with three native templates', async () => {
+  test('preserves legacy resources and lists all five native templates', async () => {
     const { result: { resources } } = await request('resources/list');
     const systems = JSON.parse(await readFile('dist/api/design-systems.json', 'utf8'));
     expect(resources.slice(0, 84).map(({ uri }) => uri)).toEqual(systems.map(({ slug }) => 'designmd://systems/' + slug));
-    expect(resources.slice(84).map(({ uri }) => uri)).toEqual(['designmd://catalog/index', 'designmd://anti-slop/rules']);
+    expect(resources.slice(84, 86).map(({ uri }) => uri)).toEqual(['designmd://catalog/index', 'designmd://anti-slop/rules']);
     expect(resources.every(({ name, description, mimeType }) => name && description && mimeType)).toBe(true);
     const { result: { resourceTemplates } } = await request('resources/templates/list');
     expect(resourceTemplates.map(({ uriTemplate, mimeType }) => [uriTemplate, mimeType])).toEqual([
       ['designmd://systems/{slug}', 'text/markdown'],
       ['designmd://tokens/{slug}/tailwind-v4', 'text/css'],
       ['designmd://tokens/{slug}/shadcn', 'text/css'],
+      ['designmd://techniques/{slug}', 'application/json'],
+      ['designmd://surfaces/{surface}', 'application/json'],
     ]);
   });
 
@@ -333,6 +338,8 @@ describe('Native MCP resources and prompts', () => {
     ['redesign-anti-slop', { focus: 'forms' }, 'audit_anti_ai_slop'],
     ['scaffold-saas-page', { designSystem: 'stripe', sections: 'hero, docs' }, 'generate_section_layout'],
     ['create-custom-design-md', { brandName: 'Release Studio', primaryColor: '#123456' }, 'generate_design_md'],
+    ['socratic_design_kickoff', { rawBrief: 'Create a website', locale: 'ja' }, 'clarify_design_brief'],
+    ['design_chrome_extension', { goal: 'Archive active tab', mode: 'content-overlay' }, 'design_browser_extension_ui'],
   ];
   test('lists all prompt names and optional arguments', async () => {
     const { result: { prompts } } = await request('prompts/list');

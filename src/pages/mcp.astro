@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro';
 import CopyButton from '../components/CopyButton.astro';
 import AgentTabs from '../components/AgentTabs.astro';
 import Icon from '../components/Icon.astro';
-import { claudeCommand, codexCommand, endpoint, examples, protocolVersion, serverInfo, tools } from '../lib/mcp-tools';
+import { claudeCommand, codexCommand, discoveryTool, endpoint, examples, legacyTools, protocolVersion, serverInfo, surfaceTools, techniqueTool, tools } from '../lib/mcp-tools';
 
 import { referenceResourceCount } from '../lib/mcp-resources';
 import { promptList } from '../lib/mcp-prompts';
@@ -14,7 +14,12 @@ import { fontStyles, moods, surfaces } from '../lib/custom-design-md';
 import { brands } from '../data/brands';
 
 const resourceCount = brands.length + referenceResourceCount;
-const description = `Audit UI with ${tools.length} read-only MCP tools, ${resourceCount} resources, and ${promptList.length} slash prompts.`;
+const description = `Clarify a design brief, plan 11 surfaces, and compose 12 design crafts with ${tools.length} read-only MCP tools.`;
+const layers = [
+  { id: 'discovery-tools', label: 'Socratic discovery', summary: 'Answer four questions or route a specific brief.', step: '01', count: '1 discovery tool' },
+  { id: 'surface-tools', label: 'Vertical surfaces', summary: 'Get a wireframe and starter code for your surface.', step: '02', count: '11 surface tools' },
+  { id: 'craft-tools', label: 'Universal crafts', summary: 'Compose material, layout, type, motion, and state.', step: '03', count: '12 reusable techniques' },
+];
 const pretty = (data: unknown) => JSON.stringify(data, null, 2);
 const requestFor = (name: string, args: unknown) => ({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } });
 const initialize = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {
@@ -32,11 +37,15 @@ const snippets = [
   ].join('\n\n') },
 ];
 const groups = [
-  { id: 'reference-tools', label: 'Browse references', tablist: 'tool-tabs', tabLabel: 'MCP tools', tools: tools.slice(0, 8) },
-  { id: 'engineering-tools', label: 'Audit & generate', tablist: 'engineering-tabs', tabLabel: 'Engineering tools', tools: tools.slice(8) },
+  { ...layers[0], tablist: 'discovery-tabs', tabLabel: 'Discovery tools', tools: [discoveryTool] },
+  { ...layers[1], tablist: 'surface-tabs', tabLabel: 'Surface tools', tools: surfaceTools },
+  { ...layers[2], tablist: 'craft-tabs', tabLabel: 'Craft tools', tools: [techniqueTool] },
+  { id: 'reference-tools', label: 'Browse references', tablist: 'tool-tabs', tabLabel: 'MCP tools', tools: legacyTools.slice(0, 8) },
+  { id: 'engineering-tools', label: 'Audit & generate', tablist: 'engineering-tabs', tabLabel: 'Engineering tools', tools: legacyTools.slice(8) },
 ];
 type Field = { key: string; label: string; options?: readonly string[]; multiline?: boolean; required?: boolean; maxLength?: number; placeholder?: string };
 const fields: Partial<Record<keyof typeof examples, Field[]>> = {
+  clarify_design_brief: [{ key: 'rawBrief', label: 'Design brief', multiline: true, required: true, maxLength: 600 }],
   audit_ui_code: [
     { key: 'framework', label: 'Framework', options: auditFrameworks },
     { key: 'locale', label: 'Audit locale', options: auditLocales },
@@ -78,15 +87,15 @@ const optionLabels: Record<string, string> = {
       <div>
         <p class="crumb">MCP {serverInfo.version}</p>
         <h1>Design tools for your coding agent</h1>
-        <p class="lede">Audit UI code, stress-test layouts, extract design tokens, and tune motion with read-only tools.</p>
+        <p class="lede">Clarify what to build, pick a surface, and apply the craft techniques it needs.</p>
         <ul class="mcp-facts" aria-label="Server capabilities">
           <li>{tools.length} read-only MCP tools</li>
           <li>{resourceCount} browsable resources</li>
           <li>{promptList.length} slash prompts</li>
         </ul>
         <div class="actions hero-actions">
-          <a class="button primary" href="#connect">Connect your editor <Icon name="arrow" size={14} /></a>
-          <a class="button" href="#inspector">Inspect the tools</a>
+          <a class="button primary" href="#inspector">Explore design tools <Icon name="arrow" size={14} /></a>
+          <a class="button" href="#connect">Connect your editor</a>
           <a class="text-link" href="/server.json">Registry manifest</a>
         </div>
       </div>
@@ -96,27 +105,24 @@ const optionLabels: Record<string, string> = {
         <div class="terminal-foot"><CopyButton text={claudeCommand} label="Copy command" /><span>No API key required</span></div>
       </div>
     </header>
-    <section id="connect" class="mcp-section" aria-labelledby="connect-heading">
-      <div class="section-title"><div><h2 id="connect-heading">Connect your editor</h2><p>Run the command or add the configuration to your editor’s MCP settings.</p></div></div>
-      <div class="mcp-panel">
-        <AgentTabs id="setup-tabs" label="MCP client setup" tabs={snippets} />
-        {snippets.map(({ id, file, code }, index) => (
-          <div class="tab-body" id={id} role="tabpanel" aria-labelledby={`${id}-tab`} hidden={index !== 0} tabindex="0">
-            <div class="code-head"><span class="mono">{file}</span><CopyButton text={code} label="Copy setup" compact /></div>
-            <pre tabindex="0"><code>{code}</code></pre>
-          </div>
-        ))}
-      </div>
-    </section>
+    <nav class="mcp-layers" aria-label="Three-layer design workflow">
+      {layers.map(({ id, label, summary, step, count }) => (
+        <a class="layer-link" href="#inspector" data-layer-link={id}>
+          <span class="layer-step" aria-hidden="true">{step}</span>
+          <span class="layer-content"><strong>{label}</strong><span>{summary}</span><small>{count}</small></span>
+          <Icon name="arrow" size={14} />
+        </a>
+      ))}
+    </nav>
     <section id="inspector" class="mcp-section" aria-labelledby="inspector-heading">
       <div class="section-title"><div><h2 id="inspector-heading">Tool Inspector</h2><p>Run a tool and inspect its response.</p></div></div>
       <div class="mcp-panel">
         <AgentTabs id="inspector-groups" label="Tool categories" tabs={groups} />
         {groups.map((group, groupIndex) => (
           <div id={group.id} role="tabpanel" aria-labelledby={`${group.id}-tab`} hidden={groupIndex !== 0} data-tool-group>
-            <AgentTabs id={group.tablist} label={group.tabLabel} tabs={group.tools.map(({ name, label }) => ({ id: name, label }))} />
+            {group.tools.length > 1 && <AgentTabs id={group.tablist} label={group.tabLabel} tabs={group.tools.map(({ name, label }) => ({ id: name, label }))} />}
             {group.tools.map(({ name, description, inputSchema }, index) => (
-              <div class="tab-body" id={name} role="tabpanel" aria-labelledby={`${name}-tab`} hidden={index !== 0} data-tool={name}>
+              <div class="tab-body" id={name} role={group.tools.length > 1 ? "tabpanel" : undefined} aria-labelledby={group.tools.length > 1 ? `${name}-tab` : undefined} hidden={index !== 0} data-tool={name}>
                 <h3><code>{name}</code></h3>
                 <p>{description}</p>
                 <details class="schema"><summary>Input schema</summary><pre tabindex="0"><code>{pretty(inputSchema)}</code></pre></details>
@@ -155,16 +161,43 @@ const optionLabels: Record<string, string> = {
                     </>
                   )}
                 </form>
-                <div class="inspect-grid">
-                  <div><p class="code-label">Request</p><pre tabindex="0"><code data-request>{pretty(requestFor(name, examples[name]))}</code></pre></div>
-                  <div>
+                {name === 'clarify_design_brief' && <div class="brief-result" data-brief-result hidden></div>}
+                {name === 'clarify_design_brief' ? (
+                  <>
                     <p class="code-label" role="status">Sample response</p>
-                    <pre tabindex="0"><code data-response>Loading sample…</code></pre>
-                    <details class="schema"><summary>Raw JSON-RPC response</summary><pre tabindex="0"><code data-raw-response></code></pre></details>
+                    <details class="schema"><summary>Request and response</summary>
+                      <div class="inspect-grid">
+                        <div><p class="code-label">Request</p><pre tabindex="0"><code data-request>{pretty(requestFor(name, examples[name]))}</code></pre></div>
+                        <div><p class="code-label">Response</p><pre tabindex="0"><code data-response>Loading sample…</code></pre>
+                          <details class="schema"><summary>Raw JSON-RPC response</summary><pre tabindex="0"><code data-raw-response></code></pre></details>
+                        </div>
+                      </div>
+                    </details>
+                  </>
+                ) : (
+                  <div class="inspect-grid">
+                    <div><p class="code-label">Request</p><pre tabindex="0"><code data-request>{pretty(requestFor(name, examples[name]))}</code></pre></div>
+                    <div>
+                      <p class="code-label" role="status">Sample response</p>
+                      <pre tabindex="0"><code data-response>Loading sample…</code></pre>
+                      <details class="schema"><summary>Raw JSON-RPC response</summary><pre tabindex="0"><code data-raw-response></code></pre></details>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             ))}
+          </div>
+        ))}
+      </div>
+    </section>
+    <section id="connect" class="mcp-section" aria-labelledby="connect-heading">
+      <div class="section-title"><div><h2 id="connect-heading">Connect your editor</h2><p>Run the command or add the configuration to your editor’s MCP settings.</p></div></div>
+      <div class="mcp-panel">
+        <AgentTabs id="setup-tabs" label="MCP client setup" tabs={snippets} />
+        {snippets.map(({ id, file, code }, index) => (
+          <div class="tab-body" id={id} role="tabpanel" aria-labelledby={`${id}-tab`} hidden={index !== 0} tabindex="0">
+            <div class="code-head"><span class="mono">{file}</span><CopyButton text={code} label="Copy setup" compact /></div>
+            <pre tabindex="0"><code>{code}</code></pre>
           </div>
         ))}
       </div>
@@ -174,7 +207,9 @@ const optionLabels: Record<string, string> = {
         <div>
           <h2 id="native-heading">MCP resources &amp; slash prompts</h2>
           <p>Open a design spec directly in your MCP client.</p>
-          <div class="resource-example"><code>designmd://systems/linear</code><CopyButton text="designmd://systems/linear" label="Copy resource URI" compact /></div>
+          {['designmd://systems/linear.app', 'designmd://surfaces/browser-extension-ui', 'designmd://techniques/frosted-glass'].map((uri) => (
+            <div class="resource-example"><code>{uri}</code><CopyButton text={uri} label="Copy resource URI" compact /></div>
+          ))}
         </div>
         <ul class="prompt-list" aria-label="Available slash prompts">
           {promptList.map(({ name }) => <li><code>/{name}</code></li>)}
@@ -190,9 +225,32 @@ const optionLabels: Record<string, string> = {
   .mcp-hero h1 { margin: 12px 0 16px; line-height: 1.09; text-wrap: balance; }
   .mcp-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 16px 0 0; color: var(--meta); font-size: .85rem; }
   .mcp-facts li { white-space: nowrap; }
+  .mcp-page { --mcp-control-height: 44px; }
+  .mcp-page :global(a:focus-visible),
+  .mcp-page :global(button:focus-visible),
+  .mcp-page :global(input:focus-visible),
+  .mcp-page :global(select:focus-visible),
+  .mcp-page :global(textarea:focus-visible),
+  .mcp-page :global(summary:focus-visible),
+  .mcp-page :global(pre:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .mcp-page .terminal :global(:focus-visible) { outline-color: var(--dark-ink); }
+  .mcp-layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-block: 0 16px; }
+  .layer-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 10px; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); color: var(--ink); }
+  .layer-link:hover, .layer-link[aria-current=true] { border-color: var(--line-strong); background: var(--canvas-inset); }
+  .layer-step { color: var(--meta); font: .8rem/1.6 var(--mono); }
+  .layer-content { display: grid; gap: 3px; }
+  .layer-content strong { font-weight: 650; }
+  .layer-content span, .layer-content small { color: var(--meta); font-size: .82rem; }
+  .layer-content small { font-family: var(--mono); }
+  :global(.brief-result:not([hidden])) { display: grid; gap: 12px; padding: 14px; background: var(--canvas-inset); border: 1px solid var(--line); border-radius: var(--radius); }
+  :global(.brief-form) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  :global(.brief-answer) { display: grid; gap: 4px; min-width: 0; font-size: .9rem; font-weight: 500; }
+  :global(.brief-answer select) { inline-size: 100%; min-block-size: 44px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--canvas); color: var(--ink); font: inherit; }
+  :global(.brief-actions) { display: flex; gap: 8px; flex-wrap: wrap; grid-column: 1 / -1; }
+  :global(.brief-plan) { display: grid; gap: 4px; overflow-wrap: anywhere; }
   .hero-actions { margin-top: 18px; }
   .terminal { min-width: 0; background: var(--dark-surface); color: var(--dark-ink); border-radius: var(--radius-lg); border: 1px solid var(--line-strong); }
-  .terminal-head,.terminal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; font: 400 .74rem/1.5 var(--mono); color: #ccc; }
+  .terminal-head,.terminal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; font: 400 .82rem/1.5 var(--mono); color: #ccc; }
   .terminal-head { border-bottom: 1px solid #414141; }
   .terminal-foot { border-top: 1px solid #414141; }
   .terminal code { display: block; padding: 20px 16px; color: #fff; line-height: 1.65; font-size: .85rem; overflow-wrap: anywhere; }
@@ -204,7 +262,7 @@ const optionLabels: Record<string, string> = {
   #connect pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .code-head,.code-label { font-size: .8rem; color: var(--meta); }
   .schema { font-size: .84rem; }
-  .schema summary { width: fit-content; cursor: pointer; padding-block: 8px; }
+  .schema summary { width: fit-content; min-height: var(--mcp-control-height); cursor: pointer; padding-block: 12px; }
   .try-tool label { display: block; font-weight: 500; font-size: .82rem; margin-bottom: 4px; }
   .try-row { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
   .form-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); align-items: end; gap: 12px; max-width: 660px; }
@@ -223,13 +281,16 @@ const optionLabels: Record<string, string> = {
   .native-reference { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 16px 32px; padding: clamp(12px,2.4vw,22px); }
   .native-reference h2 { font-size: 1.25rem; }
   .native-reference p { margin-block: 4px 10px; }
-  .resource-example { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .resource-example { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 4px; }
   .resource-example code, .prompt-list code { overflow-wrap: anywhere; }
   .prompt-list { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; }
   .pro-bridge { margin-top: 30px; padding: 18px 0; border-top: 1px solid var(--line); }
   .pro-bridge h2 { font-size: 1.25rem; margin-bottom: 4px; }
   @media (max-width: 840px) { .mcp-hero { grid-template-columns: 1fr; } }
-  @media (max-width: 640px) { .inspect-grid, .native-reference { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) {
+    .inspect-grid, .native-reference, .mcp-layers, :global(.brief-form) { grid-template-columns: minmax(0, 1fr); }
+    .layer-content { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (prefers-reduced-motion: reduce) { .button:active:not(:disabled) { transform: none; } }
 </style>
 <script>

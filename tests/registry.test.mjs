@@ -58,7 +58,7 @@ test('ships the public MCP registry manifest', () => {
   expect(json('server.json')).toMatchObject({
     $schema: 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json',
     name: 'com.uidesignmd/uidesignmd',
-    version: '4.0.0',
+    version: '5.0.0',
     remotes: [{ type: 'streamable-http', url: 'https://uidesignmd.com/api/mcp' }],
   });
 });

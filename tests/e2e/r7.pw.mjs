@@ -88,7 +88,7 @@ for (const { name, viewport } of viewports) {
           if (label !== 'mcp') await page.screenshot({ path: screenshot('-install') });
 
           if (label === 'mcp') {
-            await expect(page.locator('.mcp-facts')).toContainText(/16.*86.*5/);
+            await expect(page.locator('.mcp-facts')).toContainText(/29.*109.*7/);
             await page.locator('#setup-codex-tab').click();
             await checkRender(page, viewport, 'after setup tab');
             await expect(page.locator('#setup-codex code')).toContainText('codex mcp add');
@@ -159,10 +159,10 @@ test('local Pages Function exposes the same read-only MCP inventory', async ({ r
   }
 
   const { tools } = await rpc('tools/list');
-  expect(tools).toHaveLength(16);
+  expect(tools).toHaveLength(29);
   expect(tools.every(({ annotations }) => annotations.readOnlyHint === true)).toBe(true);
-  expect((await rpc('resources/list')).resources).toHaveLength(86);
-  expect((await rpc('prompts/list')).prompts).toHaveLength(5);
+  expect((await rpc('resources/list')).resources).toHaveLength(109);
+  expect((await rpc('prompts/list')).prompts).toHaveLength(7);
   expect((await rpc('resources/read', { uri: 'designmd://systems/mintlify' })).contents[0].text).toContain('MIT License');
   for (const [name, args] of [
     ['export_theme_tokens', { slug: 'mintlify', format: 'css-vars' }],
