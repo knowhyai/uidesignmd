@@ -20,17 +20,22 @@ npm run test:e2e
 npm run test:e2e:r4b
 npm run test:e2e:r5
 npm run test:e2e:r6
+npm run test:e2e:mcp-v5
 ```
 
 The site builds to `dist/`. Static pages and datasets are served directly by Cloudflare Pages. Pages Functions handle only `/api/mcp` and `/api/waffo/*`. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory and `SCREENSHOT_SET=r2` to capture the eight R2 screenshots. Each verification script manages its own preview. The R4b suite exercises the Pages Function over local HTTP in both languages and themes. The R5 suite checks Theme Studio, homepage presets, and brand previews in both languages and themes. Set `SCREENSHOT_DIR` to save its six screenshots. The R6 suite starts Wrangler 3.114.17 and verifies the live Inspector against the Pages Function. Set `SCREENSHOT_DIR` to save its four screenshots.
 
 ## Agent endpoints and registry
 
-`/mcp/` documents the Streamable HTTP endpoint and includes a Tool Inspector. `npm run preview` serves the same response data from the generated files under `dist/api/`. For a local Pages runtime, run `npx wrangler@3.114.17 pages dev dist` after building.
+`/mcp/` and `/zh/mcp/` document the Streamable HTTP endpoint and include a Tool Inspector with editable examples for all 29 tools. Use `npm run preview` for the static Inspector or run `npm run test:e2e:mcp-v5` after building to verify live calls through local Wrangler 4.
 
-The v4 manifest at `/server.json` advertises 16 read-only tools, 86 resources, and five slash prompts. Open a reference with `designmd://systems/linear` or fetch matching CSS through `designmd://tokens/linear/tailwind-v4`. Call `export_theme_tokens` with a brand `slug` and optional `format` of `tailwind-v4`, `shadcn`, `css-vars`, or `all` (default).
+The v5 manifest at `/server.json` advertises 29 read-only tools, 109 resources, and 7 slash prompts. The composable workflow has three layers.
 
-The bilingual Inspector at `/mcp/` and `/zh/mcp/` has editable examples for all sixteen tools. `audit_ui_code` reports P0–P3 findings across more than 50 static rules. Use `steer_design_move` for targeted design changes, `stress_test_ui_checklist` for adversarial UI cases, `extract_design_tokens` for a CSS-derived DESIGN.md and drift report, and `get_motion_recipe` for reduced-motion-aware CSS, Tailwind, or Motion for React examples.
+1. Start with `clarify_design_brief`. Answer its questions, take the suggested defaults, or submit a specific brief for an immediate routing plan.
+2. Call the recommended surface tool with `nextCall.arguments`. Eleven specialists cover web, tablet, extension, desktop, slides, and social graphics. Each returns dimensions, layout rules, and an HTML/CSS starter.
+3. Use `get_design_technique` to browse 12 reusable crafts by category or retrieve one by slug. Add craft slugs to the surface tool's `techniques` array to apply their tokens and CSS.
+
+Use `designmd://surfaces/browser-extension-ui` and `designmd://techniques/frosted-glass` for the new references. Use `designmd://systems/linear` and `designmd://tokens/linear/tailwind-v4` for the existing design system and CSS resources. The 16 reference and engineering tools retain their existing arguments and response formats.
 
 `/theme-studio/` and `/zh/theme-studio/` preview the original reference palette plus light and dark adaptations. The downloadable Tailwind stylesheet includes `@theme inline`. The shadcn stylesheet supplies semantic variables for an existing shadcn/ui setup.
 

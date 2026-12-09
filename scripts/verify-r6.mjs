@@ -7,7 +7,7 @@ import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { chromium } from 'playwright';
-import { examples } from '../src/lib/mcp-tools.ts';
+import { examples, legacyTools } from '../src/lib/mcp-tools.ts';
 
 const host = '127.0.0.1';
 const screenshots = process.env.SCREENSHOT_DIR;
@@ -15,7 +15,7 @@ const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const executablePath = process.env.CHROME_EXE || (existsSync(chrome) ? chrome : undefined);
 const errors = [];
 const viewports = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
-const toolNames = Object.keys(examples);
+const toolNames = legacyTools.map(({ name }) => name);
 const engineering = {
   audit_ui_code: { framework: 'html', locale: 'rtl', strict: true, code: '<button class="animate-bounce outline-none">🚀</button>\n<img src="chart.svg" class="w-[620px]">' },
   check_color_contrast: { foreground: '#888888', background: '#FFFFFF', largeText: true },
@@ -51,7 +51,7 @@ async function readiness() {
     if (spawnError || preview.exitCode !== null) break;
     try {
       const response = await fetch(base + '/api/mcp', { signal: AbortSignal.timeout(500) });
-      if (response.ok && (await response.json()).version === '4.0.0') return;
+      if (response.ok && (await response.json()).version === '5.0.0') return;
     } catch {
       // Wrangler is compiling the Pages worker.
     }
@@ -169,10 +169,10 @@ try {
           track(page);
           await open(page, locale, '/', theme);
           await open(page, locale, '/mcp/', theme);
-          assert.equal(await page.locator('main [role=tab][aria-controls]:not(#inspector-groups *)').count(), 22);
-          assert.match(await page.locator('.mcp-facts').textContent(), /16.*86.*5/);
-          assert.equal(await page.locator('.prompt-list li').count(), 5);
-          assert.match(await page.locator('.resource-example code').textContent(), /designmd:\/\/systems\/linear/);
+          assert.equal(await page.locator('main [role=tab][aria-controls]:not(#inspector-groups *)').count(), 33);
+          assert.match(await page.locator('.mcp-facts').textContent(), /29.*109.*7/);
+          assert.equal(await page.locator('.prompt-list li').count(), 7);
+          assert.match(await page.locator('.resource-example code').first().textContent(), /designmd:\/\/systems\/linear/);
 
           if (theme === 'dark' && viewport.width === 1440) {
             await capture(page, locale ? 'zh-mcp-v4-dark-desktop' : 'mcp-v4-dark-desktop');
@@ -186,6 +186,7 @@ try {
             await open(page, locale, '/mcp/', theme);
           }
 
+          await page.locator('#reference-tools-tab').click();
           for (const [index, name] of toolNames.entries()) {
             if (index === 8) {
               const category = page.locator('#reference-tools-tab');
@@ -226,10 +227,10 @@ try {
   };
   const { resources } = await rpc('resources/list');
   assert.equal(resources.filter(({ uri }) => uri.startsWith('designmd://systems/')).length, 84);
-  assert.equal((await rpc('resources/templates/list')).resourceTemplates.length, 3);
+  assert.equal((await rpc('resources/templates/list')).resourceTemplates.length, 5);
   assert.match((await rpc('resources/read', { uri: 'designmd://systems/linear' })).contents[0].text, /Linear/);
   assert.match((await rpc('resources/read', { uri: 'designmd://tokens/claude/tailwind-v4' })).contents[0].text, /@theme inline/);
-  assert.equal((await rpc('prompts/list')).prompts.length, 5);
+  assert.equal((await rpc('prompts/list')).prompts.length, 7);
   assert.deepEqual(errors, []);
   console.log(`${pageChecks} viewport checks, ${queries} live Inspector calls, no console errors or failed same-origin requests`);
 } finally {

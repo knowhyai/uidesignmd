@@ -1,0 +1,150 @@
+[
+  {
+    "name": "search_design_systems",
+    "arguments": {
+      "query": "Vercel",
+      "limit": 1
+    },
+    "toolHash": "f5b9647bc6d7df3057830833a33e94175956670b09a5f3990d0270c4b2bee87e",
+    "resultHash": "b293560bfd517e7b0a5b627dc81960d9e958fdbcd026b9b2ed06dc6dcb4549ae"
+  },
+  {
+    "name": "get_design_md",
+    "arguments": {
+      "slug": "vercel"
+    },
+    "toolHash": "ee4a30c118147bdb1f9ffd8bffb0b39e2ced5313a539247551230aeeb9b008f7",
+    "resultHash": "c9f45b841aa56eeaa37e0a6035c8ed70182532d03421404ff628826d9f1744a7"
+  },
+  {
+    "name": "get_interaction_snippet",
+    "arguments": {
+      "lab": "motion",
+      "id": "press"
+    },
+    "toolHash": "c5ab8f379fe753a4af2ee008825156fb60b5ce2de8cb716e590bdce2f52c246f",
+    "resultHash": "f2d4341df4bf4374c0c19a5c598e6c5c05f434d3051ff57e7eeefed4ab0b537e"
+  },
+  {
+    "name": "search_ui_guides",
+    "arguments": {
+      "query": "masonry",
+      "limit": 1
+    },
+    "toolHash": "d4c59cec6b23cf6498371eade5ad0948d875bacb822bd6625b3720fb1b950e1b",
+    "resultHash": "b0207e51fca488a0fa3a566b259feb8659cd53980e530f884aa26f4a65cb18dd"
+  },
+  {
+    "name": "audit_anti_ai_slop",
+    "arguments": {
+      "focus": "hero"
+    },
+    "toolHash": "580b68d6d2e3ec980251c7546aa38b8848d54d00c013904cde670c206ae0e392",
+    "resultHash": "fc1bbffd0931d2ee1c36a0d7f192b132970cf38633a922874f80cdc2f67c99c1"
+  },
+  {
+    "name": "search_icons",
+    "arguments": {
+      "query": "arrow",
+      "set": "lucide",
+      "limit": 3
+    },
+    "toolHash": "084fea5574cf97a7275a48d206152f8ebbe71dbbf63fc7014e27519f2aac23ff",
+    "resultHash": "0dca5d26f54026c9f41704e08686265f42dfbbf2626138d47a8a33a8d91fd7ba"
+  },
+  {
+    "name": "compose_ui_blueprint",
+    "arguments": {
+      "goal": "Dark developer SaaS landing page with bento grid and border beam",
+      "designSystem": "linear"
+    },
+    "toolHash": "c429b1cd6049eca62b008c0216757762d299bcd3105f8ef442fa5595071a579a",
+    "resultHash": "237e057cded01c282e31d71d88837e59598d75a8890fcedc0e5ec92b9cd480d6"
+  },
+  {
+    "name": "export_theme_tokens",
+    "arguments": {
+      "slug": "linear",
+      "format": "tailwind-v4"
+    },
+    "toolHash": "d24b208c73f5b86eb7109d89a1c6fbff8cd64c7955443b5b0e4f5c575ddf9444",
+    "resultHash": "0f47b3049e908146ddd25197dccd15bb88959bf2938244a8452795b8720f14e6"
+  },
+  {
+    "name": "audit_ui_code",
+    "arguments": {
+      "code": "<button class=\"animate-bounce outline-none\">🚀 Supercharge your workflow</button>\n<img src=\"preview.png\" class=\"w-[640px]\">",
+      "framework": "auto"
+    },
+    "toolHash": "fbf2a0dfc14f10519c2d0c71b3d26119c020667c9d33cfaa075a1350111925dc",
+    "resultHash": "d621e8bc636a4bd4b9cdcfcd2d9f310f8d5339d65544be3b65a30b375124e68a"
+  },
+  {
+    "name": "check_color_contrast",
+    "arguments": {
+      "foreground": "#777777",
+      "background": "#FFFFFF"
+    },
+    "toolHash": "0de7d2fa4050e9391146d30406a7594c84c7c44b13d050a376764006f0c563a4",
+    "resultHash": "833c6acd98f37bc722001028ca41c970f39706ef96ac36418b41434320893dcd"
+  },
+  {
+    "name": "generate_section_layout",
+    "arguments": {
+      "section": "hero",
+      "designSystem": "Linear",
+      "stack": "tailwind-react",
+      "appearance": "original"
+    },
+    "toolHash": "c3f8beff420f494d3a0e493ad400fd81704faf946ae092f99608551210c71843",
+    "resultHash": "dcc40f5f6170a9864589cbe13120d95d821e597525a8433c1b461afe56c713c2"
+  },
+  {
+    "name": "generate_design_md",
+    "arguments": {
+      "brandName": "Release Studio",
+      "primaryColor": "#2563EB",
+      "mood": "minimal",
+      "surface": "light",
+      "fontStyle": "sans"
+    },
+    "toolHash": "5e4455a2ebcb72a95e366496a59702ca3124d65ccb1f9010579d263589bbd599",
+    "resultHash": "157ede4f566d52d634626e609df3e30bfb1adb26a81d73f111c9b1ec74bbcc7f"
+  },
+  {
+    "name": "steer_design_move",
+    "arguments": {
+      "move": "typeset",
+      "target": "pricing",
+      "stack": "react-tailwind"
+    },
+    "toolHash": "c01c9f16dfbaa2dd86c21d05190e0f60563d2e4a8ffd60e4c2938a1f429688e7",
+    "resultHash": "eeea212c9e54bf60746a05a20053dfbb3e7f9d41f974181d17f45ed0c3ce1e79"
+  },
+  {
+    "name": "stress_test_ui_checklist",
+    "arguments": {
+      "pageType": "checkout"
+    },
+    "toolHash": "05b94617865ab2f71e7aa0484a117edffcefb0afd6e8966d8227594b48dbfc9e",
+    "resultHash": "4dcaa7dfdf7b819dbed35d02b3837f574032f84daceb9890bcf24b9a2d1ec93c"
+  },
+  {
+    "name": "extract_design_tokens",
+    "arguments": {
+      "brandName": "Release Studio",
+      "css": ":root { --color-action: #12473c; --radius-control: 8px; --font-ui: Inter, sans-serif; }"
+    },
+    "toolHash": "5500742eaedfe6346d21de22665f02a6e63f1fb96abd0321fdba60438660a9f0",
+    "resultHash": "2af93faff9f6d8c107de602aeb0e13ec271f915962a817b52ff7e8ca9c9e8da8"
+  },
+  {
+    "name": "get_motion_recipe",
+    "arguments": {
+      "pattern": "popover-origin",
+      "stack": "css"
+    },
+    "toolHash": "21235226df4d3f584cec6895956687f460793c3ffb5bdab7b66047eb30fa5ef2",
+    "resultHash": "863889322157ae711804ff1ee3a2070e3b6e999b68dac7d6b9e982aee9157be7"
+  }
+]
