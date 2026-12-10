@@ -37,11 +37,11 @@ async function call(name, args, assets) {
   return JSON.parse(envelope.result.content[0].text);
 }
 
-test('negotiates v5 and calls all 29 published tools through the actual Pages handler', async () => {
+test('negotiates v5 and calls all 30 published tools through the actual Pages handler', async () => {
   const initialized = await rpc('initialize', { protocolVersion, capabilities: {}, clientInfo: { name: 'Local MCP integration', version: '1.0.0' } });
   expect(initialized.result.serverInfo).toEqual({ name: 'uidesignmd', version: '5.0.0' });
   const { result: { tools } } = await rpc('tools/list');
-  expect(tools).toHaveLength(29);
+  expect(tools).toHaveLength(30);
   expect(new Set(tools.map(({ name }) => name))).toEqual(new Set(Object.keys(examples)));
   for (const { name, annotations } of tools) {
     expect(annotations).toEqual({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });

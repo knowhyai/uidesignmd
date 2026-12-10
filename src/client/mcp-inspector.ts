@@ -127,7 +127,8 @@ async function run(panel: HTMLElement, sample: boolean, override?: unknown) {
   if (button.disabled) return;
   try {
     if (override !== undefined) args = override;
-    else if (sample) args = name === 'clarify_design_brief' ? { ...examples[name], locale: language() } : examples[name];
+    else if (sample) args = name === 'clarify_design_brief' || name === 'get_browser_gate_checklist'
+      ? { ...examples[name], locale: language() } : examples[name];
     else if (form.hasAttribute('data-structured')) {
       const values: Record<string, string | boolean> = {};
       for (const [key, value] of new FormData(form)) {
@@ -230,6 +231,9 @@ for (const group of document.querySelectorAll<HTMLElement>('[data-tool-group]'))
 }
 
 for (const panel of document.querySelectorAll<HTMLElement>('[data-tool]')) {
+  if (panel.dataset.tool === 'get_browser_gate_checklist') {
+    panel.querySelector<HTMLSelectElement>('select[name="locale"]')!.value = language();
+  }
   panel.querySelector<HTMLFormElement>('form.try-tool')!.addEventListener('submit', (event) => {
     event.preventDefault();
     void run(panel, false);

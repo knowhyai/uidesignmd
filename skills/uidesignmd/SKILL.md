@@ -86,6 +86,15 @@ Begin with findings tied to a screen, control, or line of code.
    Include theme, focus, selected, error, and disabled states as relevant to the flow.
 3. Treat tool findings as leads. Reproduce the visible issue and rank it by impact on the task.
 4. Apply the chosen refinement when edits are requested, then repeat the affected checks.
+5. Call **get_browser_gate_checklist** with an industry (software, tech, gaming, product,
+   service, or place) and locale (en or zh). Run the returned Playwright script against
+   the built preview at 1440, 1024, 768, and 390 px. Record physical tablet and phone checks
+   separately. Keep live WebGL contexts at four or fewer and use static media on touch,
+   narrow layouts, and reduced motion.
+
+The code audit also flags common placeholder contact details, redundant figure captions,
+competing hero headings or primary actions, and WebGL fallback clues. Measure runtime
+behavior in the browser before marking the gate complete.
 
 Use `critique` to explain where the hierarchy breaks down. Use `audit` to track verifiable issues.
 Use `polish` for details such as focus, pressed feedback, and alignment. Use `bolder` to make the

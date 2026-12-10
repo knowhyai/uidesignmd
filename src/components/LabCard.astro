@@ -12,42 +12,46 @@ interface Props {
   samples: { label: string; code: string }[];
   group?: string;
   tags?: string;
+  codeOnly?: boolean;
+  headingLevel?: 'h2' | 'h4';
 }
-const { id, title, description, samples, group, tags } = Astro.props;
+const { id, title, description, samples, group, tags, codeOnly = false, headingLevel: Heading = 'h2' } = Astro.props;
 const markup = `<div class="lab-demo">${await Astro.slots.render('default')}</div>`;
 const [styles, script, prompt] = samples;
 const js = script.label === 'TypeScript' ? stripTypeScriptTypes(script.code) : script.code;
 const standalone = standaloneDocument(title, markup, standaloneCSS(siteCSS) + '\n\n' + styles.code, js);
-const tabs = [styles, { label: script.label === 'TypeScript' ? 'JavaScript' : script.label, code: js }, prompt, { label: 'HTML', code: markup }];
+const tabs = [styles, { label: script.label === 'TypeScript' ? 'JavaScript' : script.label, code: js }, ...(prompt ? [prompt] : []), { label: 'HTML', code: markup }];
 ---
-<section class="lab-card panel" data-spotlight data-lab-group={group} data-lab-search-text={group && [id, title, description, tags].join(" ")} id={id} aria-labelledby={`${id}-heading`}>
-  <header><h2 id={`${id}-heading`}>{title}</h2><p>{description}</p></header>
+<section class:list={[codeOnly ? 'taste-card' : 'lab-card', 'panel']} data-spotlight data-lab-group={group} data-lab-search-text={group && [id, title, description, tags].join(" ")} id={id} aria-labelledby={`${id}-heading`}>
+  <header><Heading id={`${id}-heading`}>{title}</Heading><p>{description}</p></header>
   <div class="lab-demo"><slot /></div>
   <details class="lab-code">
-    <summary>Code &amp; AI prompt</summary>
+    <summary>{codeOnly ? 'HTML, CSS & JavaScript' : 'Code & AI prompt'}</summary>
     <div class="lab-tabs" role="tablist" aria-label={`${title} examples`}>
       {tabs.map(({ label }, index) => <button type="button" class="button compact" role="tab" id={`${id}-tab-${index}`} aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`${id}-panel-${index}`} tabindex={index === 0 ? 0 : -1}>{label}</button>)}
     </div>
     {tabs.map(({ label, code }, index) => (
       <div role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={index !== 0}>
         <div class="lab-code-actions"><CopyButton id={`${id}-code-${index}`} label={label === 'AI Prompt' ? 'Copy AI prompt' : `Copy ${label}`} compact /></div>
-        <pre tabindex="0" data-lab-prompt={index === 2 ? "" : undefined}><code id={`${id}-code-${index}`}>{code}</code></pre>
+        <pre tabindex="0" data-lab-prompt={label === 'AI Prompt' ? "" : undefined}><code id={`${id}-code-${index}`}>{code}</code></pre>
       </div>
     ))}
   </details>
   <div class="actions lab-quick">
     <pre id={`${id}-standalone`} hidden>{standalone}</pre>
     <CopyButton id={`${id}-standalone`} label="Copy code" compact />
-    <CopyButton id={`${id}-code-2`} label="Copy AI prompt" compact />
-    <CopyButton text={registryCommand(id)} label="Copy shadcn CLI" compact />
+    {!codeOnly && <CopyButton id={`${id}-code-2`} label="Copy AI prompt" compact />}
+    {!codeOnly && <CopyButton text={registryCommand(id)} label="Copy shadcn CLI" compact />}
   </div>
+  <slot name="notes" />
 </section>
 <style is:global>
   .lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; gap: 12px; }
-  .lab-card { padding: 14px; scroll-margin-top: 16px; }
-  .lab-card header { display: grid; gap: 4px; margin-bottom: 10px; }
-  .lab-card h2 { font-size: clamp(1.13rem,2.6vw,1.5rem); letter-spacing: -.035em; }
-  .lab-card header p { font-size: .86rem; }
+  :is(.lab-card, .taste-card) { padding: 14px; scroll-margin-top: 16px; }
+  :is(.lab-card, .taste-card) header { display: grid; gap: 4px; margin-bottom: 10px; }
+  :is(.lab-card h2, .taste-card h4) { font-size: clamp(1.13rem,2.6vw,1.5rem); letter-spacing: -.035em; }
+  .taste-card h4 { margin: 0; line-height: 1.2; }
+  :is(.lab-card, .taste-card) header p { font-size: .86rem; }
   .lab-demo { min-width: 0; border: 1px solid var(--line); background: radial-gradient(circle, color-mix(in srgb, var(--ink), transparent 83%) .65px, transparent 1px) center / 13px 13px, var(--canvas-inset); border-radius: var(--radius); }
   .lab-code { margin-top: 9px; }
   .lab-code summary { cursor: pointer; width: fit-content; padding: 4px 2px; font-size: .8rem; color: var(--body); }

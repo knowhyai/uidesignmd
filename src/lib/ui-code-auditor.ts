@@ -1,5 +1,6 @@
 import { markupTags } from './ui-markup.ts';
 import { auditCraft, auditCssBlocks, craftRules, type AuditOptions, type Category, type Priority } from './ui-audit-craft.ts';
+import { auditDelivery, deliveryRules } from './ui-audit-delivery.ts';
 
 export const auditFrameworks = ['auto', 'html', 'react-tailwind', 'css'] as const;
 export type AuditFramework = typeof auditFrameworks[number];
@@ -30,7 +31,8 @@ const categoriesByLegacyRule = {
   'unnamed-button': ['P0', 'a11y'], 'placeholder-copy': ['P2', 'anti-slop'],
   'stacking-order': ['P3', 'layout'], 'inline-styles': ['P3', 'layout'],
 } as const satisfies Record<keyof typeof legacyRules, readonly [Priority, Category]>;
-const rules = { ...legacyRules, ...craftRules };
+const engineeringRules = { ...craftRules, ...deliveryRules };
+const rules = { ...legacyRules, ...engineeringRules };
 export const auditRuleCount = Object.keys(rules).length;
 type LegacyRule = keyof typeof legacyRules;
 type RuleId = keyof typeof rules;
@@ -81,10 +83,10 @@ export function auditUiCode(code: string, framework: AuditFramework = 'auto', op
     if (seen.has(key)) return;
     seen.add(key);
     const isLegacy = Object.hasOwn(legacyRules, ruleId);
-    const [priority, category] = isLegacy ? categoriesByLegacyRule[ruleId as LegacyRule] : craftRules[ruleId as keyof typeof craftRules];
+    const [priority, category] = isLegacy ? categoriesByLegacyRule[ruleId as LegacyRule] : engineeringRules[ruleId as keyof typeof engineeringRules];
     const [severity, why, fix] = isLegacy ? legacyRules[ruleId as LegacyRule] : [
       priority === 'P0' || priority === 'P1' ? 'high' : priority === 'P2' ? 'medium' : 'low',
-      craftRules[ruleId as keyof typeof craftRules][2], craftRules[ruleId as keyof typeof craftRules][3],
+      engineeringRules[ruleId as keyof typeof engineeringRules][2], engineeringRules[ruleId as keyof typeof engineeringRules][3],
     ] as const;
     const column = index - starts[low];
     const start = Math.max(0, column - 35);
@@ -175,8 +177,8 @@ export function auditUiCode(code: string, framework: AuditFramework = 'auto', op
       if (property === 'z-index' && Number(value) >= 999) add('stacking-order', index);
     }
   }
-  const animation = /@(?:-webkit-)?keyframes\b|\b(?:animation|transition)\s*:\s*(?!none\b)[^\s;}]|(?<![\w-])(?:animate|transition)-(?!none\b)[\w\[]+/.exec(source);
-  if (animation && !/prefers-reduced-motion\s*:\s*reduce|motion-(?:safe|reduce):/.test(source)) add('reduced-motion', animation.index);
+  const animation = /@(?:-webkit-)?keyframes\b|\b(?:animation|transition)\s*:\s*(?!none\b)[^\s;}]|(?<![\w-])(?:animate|transition)-(?!none\b)[\w\[]+|\.\s*animate\s*\(/.exec(source);
+  if (animation && !/prefers-reduced-motion\s*:\s*(?:no-preference|reduce\b)|motion-(?:safe|reduce):/.test(source)) add('reduced-motion', animation.index);
   if (hasMarkup) {
     for (const body of source.matchAll(/>([^<>{}]+)</g)) {
       for (const phrase of body[1].matchAll(/\b(?:revolutionize|unlock the power|elevate your|seamless|supercharge|game-changing|AI-powered)\b/gi)) {
@@ -185,6 +187,7 @@ export function auditUiCode(code: string, framework: AuditFramework = 'auto', op
     }
   }
   auditCraft(source, hasMarkup, styleRules, options, add);
+  auditDelivery(source, hasMarkup, add);
   findings.sort((a, b) => a.line - b.line || a.ruleId.localeCompare(b.ruleId, 'en'));
   const countsBySeverity = { high: 0, medium: 0, low: 0 };
   for (const { severity } of findings) countsBySeverity[severity]++;
@@ -204,7 +207,9 @@ export function auditUiCode(code: string, framework: AuditFramework = 'auto', op
     'async-slot', 'small-touch-target', 'nested-card', 'repeated-icon-tile', 'metric-tabular', 'missing-dir-auto',
     'duplicate-id', 'positive-role-button', 'hidden-focusable', 'invalid-inputmode',
   ]);
-  const passedChecks = Object.keys(rules).filter((ruleId) => !failed.has(ruleId as RuleId) && (hasMarkup || !markupRules.has(ruleId))
+  // Delivery heuristics only report positive evidence. A snippet cannot prove
+  // that copy, focus or the runtime rendering budget passed on the full page.
+  const passedChecks = Object.keys(rules).filter((ruleId) => !Object.hasOwn(deliveryRules, ruleId) && !failed.has(ruleId as RuleId) && (hasMarkup || !markupRules.has(ruleId))
     && (options.locale === 'cjk' || !['tight-cjk-leading', 'cjk-oblique'].includes(ruleId))
     && (options.locale === 'rtl' || !['missing-dir-auto', 'physical-direction'].includes(ruleId))
     && (options.strict || ruleId !== 'disabled-pointer-only'));

@@ -35,7 +35,7 @@ async function data(name, args) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('MCP HTTP discovery and transport', () => {
-  test('GET returns endpoint, protocol, install command, and all 29 tools', async () => {
+  test('GET returns endpoint, protocol, install command, and all 30 tools', async () => {
     const response = await handle();
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('application/json');
@@ -44,7 +44,7 @@ describe('MCP HTTP discovery and transport', () => {
       name: 'uidesignmd', version: '5.0.0', protocolVersion, endpoint, transport: 'streamable-http',
       install: { claudeCode: `claude mcp add --transport http uidesignmd ${endpoint}` },
     });
-    expect(value.tools).toHaveLength(29);
+    expect(value.tools).toHaveLength(30);
   });
 
   test('OPTIONS advertises the browser transport headers', async () => {
@@ -105,6 +105,7 @@ describe('MCP HTTP discovery and transport', () => {
       'clarify_design_brief', 'design_saas_landing', 'design_tool_workbench', 'design_dashboard_console', 'design_editorial_docs',
       'design_directory_catalog', 'design_commerce_checkout', 'design_responsive_mobile_ipad', 'design_browser_extension_ui',
       'design_desktop_app_ui', 'design_slide_deck_ppt', 'design_social_graphic_card', 'get_design_technique',
+      'get_browser_gate_checklist',
     ]);
     expect(result.tools.every(({ inputSchema }) => inputSchema.type === 'object' && inputSchema.additionalProperties === false)).toBe(true);
     for (const { annotations } of result.tools) {

@@ -16,6 +16,7 @@ import { briefGoals, briefVibes, clarifyDesignBrief, devicePriorities } from './
 import { slideTypes, surfaceSpecs } from './mcp-surface-specs.ts';
 import { designSurface, surfaceLocales } from './mcp-surfaces.ts';
 import { getDesignTechnique, techniqueCategories, techniqueSlugs } from './mcp-techniques.ts';
+import { browserGateChecklist, gateIndustries, gateLocales } from './browser-gate.ts';
 
 export { ToolInputError } from './tool-input.ts';
 
@@ -102,9 +103,14 @@ export const techniqueTool = {
   description: 'Browse 12 reusable design techniques by category or get the selected craft’s tokens, CSS, and guardrails.',
   inputSchema: schema({ slug: choice(techniqueSlugs), category: choice(techniqueCategories) }),
 } as const;
+export const browserGateTool = {
+  name: 'get_browser_gate_checklist', label: 'Browser gate',
+  description: 'Get industry-specific browser checks for 1440, 1024, 768, and 390 px, with a WebGL budget and a runnable Playwright script.',
+  inputSchema: schema({ industry: choice(gateIndustries), locale: choice(gateLocales, 'en') }, ['industry']),
+} as const;
 
 export { surfaceTools };
-export const tools = [...legacyTools, discoveryTool, ...surfaceTools, techniqueTool];
+export const tools = [...legacyTools, discoveryTool, ...surfaceTools, techniqueTool, browserGateTool];
 type LegacyToolName = (typeof legacyTools)[number]['name'];
 type ToolName = (typeof tools)[number]['name'];
 export const toolList = tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
@@ -121,6 +127,7 @@ const surfaceExamples: Record<`design_${string}`, Record<string, unknown>> = Obj
 export const examples: Record<ToolName, Record<string, unknown>> = {
   clarify_design_brief: { rawBrief: 'Make a Chrome extension UI' },
   get_design_technique: { slug: 'frosted-glass' },
+  get_browser_gate_checklist: { industry: 'software' },
   ...surfaceExamples,
   search_design_systems: { query: 'Vercel', limit: 1 },
   get_design_md: { slug: 'vercel' },
@@ -408,6 +415,7 @@ export async function callTool(params: unknown, read: AssetReader) {
     if (surface) data = await designSurface(surface, args, read);
     else if (tool.name === discoveryTool.name) data = clarifyDesignBrief(args as Parameters<typeof clarifyDesignBrief>[0]);
     else if (tool.name === techniqueTool.name) data = getDesignTechnique(args.slug as string | undefined, args.category as string | undefined);
+    else if (tool.name === browserGateTool.name) data = browserGateChecklist(args.industry as typeof gateIndustries[number], args.locale as typeof gateLocales[number] | undefined);
     else data = await queryTool(tool.name as LegacyToolName, args, read);
     const pretty = JSON.stringify(data, null, 2);
     const text = tool.name === 'compose_ui_blueprint' && pretty.length > 7000 ? JSON.stringify(data) : pretty;

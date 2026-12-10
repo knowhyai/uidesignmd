@@ -1,0 +1,204 @@
+/* sample: base */
+.taste-stage {
+  --taste-paper: var(--canvas-inset);
+  --taste-line: color-mix(in srgb, var(--blue) 38%, var(--line));
+  --taste-accent: color-mix(in srgb, var(--blue) 45%, var(--ink));
+  display: grid;
+  grid-template-rows: 9.25rem auto;
+  min-width: 0;
+  overflow: clip;
+  border-radius: inherit;
+}
+.taste-window {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--taste-paper);
+}
+.taste-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .5rem .65rem;
+  min-height: 3.75rem;
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+  font: 500 .76rem var(--mono);
+}
+.taste-bar:has([hidden]):not(:has(> :not([hidden]))) { display: none; }
+.taste-bar.taste-motion-only { display: none; }
+@media (min-width: 781px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .taste-bar.taste-motion-only { display: flex; }
+}
+.taste-bar label { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+.taste-bar input { width: clamp(6rem, 24vw, 8.5rem); accent-color: var(--taste-accent); }
+.taste-bar button { min-height: 44px; }
+.taste-stage [hidden] { display: none !important; }
+.taste-chip {
+  z-index: 1;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding: .3rem .55rem;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 500 .78rem var(--mono);
+}
+/* end sample */
+
+/* sample: bayer-dither-surface */
+.taste-dither {
+  background:
+    radial-gradient(circle at center, var(--taste-line) .65px, transparent 1px) 0 0 / 4px 4px,
+    linear-gradient(110deg, var(--taste-paper), var(--line));
+}
+.taste-dither canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+/* end sample */
+
+/* sample: fluted-glass-refraction */
+.taste-glass {
+  --refraction: 7px;
+  --glass-image: radial-gradient(ellipse at 32% 20%, var(--taste-accent) 0 13%, transparent 40%),
+    radial-gradient(ellipse at 68% 78%, var(--taste-line) 0 18%, transparent 50%),
+    linear-gradient(115deg, var(--taste-paper) 22%, var(--taste-line) 53%, var(--taste-paper) 74%);
+  background: var(--glass-image);
+}
+.taste-ribs {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.taste-ribs span {
+  background-image: linear-gradient(90deg, #ffffff25, transparent 26% 70%, #151e2a28), var(--glass-image);
+  background-size: 100% 100%, 1200% 100%;
+  background-position: 0 0, calc(var(--rib) * 100% / 11 + var(--refraction)) 0;
+}
+.taste-ribs span:nth-child(2n) {
+  background-position: 0 0, calc(var(--rib) * 100% / 11 - var(--refraction)) 0;
+}
+/* end sample */
+
+/* sample: contour-terrain-lines */
+.taste-terrain svg {
+  position: absolute;
+  width: min(100%, 46rem);
+  height: 100%;
+  fill: none;
+  stroke: var(--taste-line);
+  stroke-width: 1.25;
+}
+.taste-terrain path { vector-effect: non-scaling-stroke; }
+.taste-terrain .taste-chip { align-self: end; margin-bottom: .65rem; }
+/* end sample */
+
+/* sample: dot-matrix-pulse-grid */
+.taste-matrix {
+  background: radial-gradient(circle, var(--taste-line) 1px, transparent 1.6px) center / 13px 13px, var(--taste-paper);
+}
+.taste-matrix-wave {
+  position: absolute;
+  width: 7rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--taste-accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.taste-stage[data-pulse] .taste-matrix {
+  background-color: color-mix(in srgb, var(--blue) 11%, var(--taste-paper));
+}
+/* end sample */
+
+/* sample: hero-line-entrance */
+.taste-hero {
+  align-content: center;
+  justify-items: start;
+  padding: .75rem clamp(1rem, 6%, 2.5rem);
+  background: linear-gradient(110deg, var(--taste-paper) 42%, var(--line));
+}
+.taste-hero strong {
+  color: var(--ink);
+  font-size: clamp(1.25rem, 3.5vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+.taste-hero strong span { display: block; }
+.taste-hero strong span + span { color: var(--taste-accent); }
+/* end sample */
+
+/* sample: iris-clip-reveal */
+.taste-iris-frame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(140deg, transparent 40%, var(--taste-line) 40% 54%, transparent 54%),
+    radial-gradient(circle at 65% 50%, var(--taste-line) 0 19%, transparent 20%),
+    linear-gradient(25deg, var(--taste-paper) 38%, var(--line) 39% 75%, var(--taste-paper) 76%);
+}
+/* end sample */
+
+/* sample: cursor-spotlight-surface */
+.taste-spotlight {
+  width: min(82%, 27rem);
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  margin-block: 1rem;
+  position: relative;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--canvas);
+}
+.taste-stage[data-outline] .taste-spotlight { border-color: var(--taste-accent); }
+@media (min-width: 781px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .taste-spotlight[data-tracking]::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: -1px;
+    padding: 2px;
+    border-radius: inherit;
+    background: radial-gradient(5rem circle at var(--light-x) var(--light-y), var(--taste-accent), transparent);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+}
+/* end sample */
+
+/* sample: word-scroll-highlight */
+.taste-statement {
+  display: grid;
+  align-content: center;
+  text-align: center;
+  max-width: 24ch;
+  min-height: 100%;
+  padding: .65rem;
+  color: var(--body);
+  font-size: clamp(1.05rem, 2.8vw, 1.55rem);
+  line-height: 1.35;
+}
+.taste-statement [data-lit] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--blue) 19%, var(--canvas));
+}
+.taste-reader:not([data-scroll-ready]) + .taste-motion-only { display: none; }
+@media (min-width: 781px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .taste-reader[data-scroll-ready] { display: block; overflow-y: auto; }
+  .taste-reader[data-scroll-ready]::after { content: ""; display: block; height: 12rem; }
+  .taste-reader[data-scroll-ready] .taste-statement { position: sticky; inset-block-start: 0; margin-inline: auto; }
+}
+/* end sample */
