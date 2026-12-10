@@ -3,7 +3,8 @@ import Site from '../layouts/Site.astro';
 import CopyButton from '../components/CopyButton.astro';
 import AgentTabs from '../components/AgentTabs.astro';
 import Icon from '../components/Icon.astro';
-import { claudeCommand, codexCommand, discoveryTool, endpoint, examples, legacyTools, protocolVersion, serverInfo, surfaceTools, techniqueTool, tools } from '../lib/mcp-tools';
+import { browserGateTool, claudeCommand, codexCommand, discoveryTool, endpoint, examples, legacyTools, protocolVersion, serverInfo, surfaceTools, techniqueTool, tools } from '../lib/mcp-tools';
+import { gateIndustries, gateLocales } from '../lib/browser-gate';
 
 import { referenceResourceCount } from '../lib/mcp-resources';
 import { promptList } from '../lib/mcp-prompts';
@@ -41,11 +42,15 @@ const groups = [
   { ...layers[1], tablist: 'surface-tabs', tabLabel: 'Surface tools', tools: surfaceTools },
   { ...layers[2], tablist: 'craft-tabs', tabLabel: 'Craft tools', tools: [techniqueTool] },
   { id: 'reference-tools', label: 'Browse references', tablist: 'tool-tabs', tabLabel: 'MCP tools', tools: legacyTools.slice(0, 8) },
-  { id: 'engineering-tools', label: 'Audit & generate', tablist: 'engineering-tabs', tabLabel: 'Engineering tools', tools: legacyTools.slice(8) },
+  { id: 'engineering-tools', label: 'Audit & generate', tablist: 'engineering-tabs', tabLabel: 'Engineering tools', tools: [...legacyTools.slice(8), browserGateTool] },
 ];
 type Field = { key: string; label: string; options?: readonly string[]; multiline?: boolean; required?: boolean; maxLength?: number; placeholder?: string };
 const fields: Partial<Record<keyof typeof examples, Field[]>> = {
   clarify_design_brief: [{ key: 'rawBrief', label: 'Design brief', multiline: true, required: true, maxLength: 600 }],
+  get_browser_gate_checklist: [
+    { key: 'industry', label: 'Industry', options: gateIndustries, required: true },
+    { key: 'locale', label: 'Output language', options: gateLocales },
+  ],
   audit_ui_code: [
     { key: 'framework', label: 'Framework', options: auditFrameworks },
     { key: 'locale', label: 'Audit locale', options: auditLocales },
@@ -73,7 +78,8 @@ const fields: Partial<Record<keyof typeof examples, Field[]>> = {
   ],
 };
 const optionLabels: Record<string, string> = {
-  en: 'English', cjk: 'CJK', rtl: 'Right to left',
+  en: 'English', zh: '中文', cjk: 'CJK', rtl: 'Right to left',
+  software: 'Software', tech: 'Technology', gaming: 'Gaming', product: 'Product', service: 'Service', place: 'Physical venue',
   auto: 'Auto detect', html: 'HTML', 'react-tailwind': 'React + Tailwind', css: 'CSS',
   hero: 'Hero', bento: 'Bento', pricing: 'Pricing', dashboard: 'Dashboard', auth: 'Sign-in', docs: 'Docs',
   'tailwind-react': 'React + Tailwind', 'html-css': 'HTML + CSS', original: 'Reference appearance',
@@ -189,6 +195,10 @@ const optionLabels: Record<string, string> = {
           </div>
         ))}
       </div>
+    </section>
+    <section id="browser-gate" class="mcp-section" aria-labelledby="browser-gate-heading">
+      <div class="section-title"><div><h2 id="browser-gate-heading">Four-viewport browser gate</h2><p>Check 1440, 1024, 768, and 390 px with an industry checklist and runnable Playwright script.</p></div></div>
+      <p>Run the static audit for copy, image captions, hero focus, reduced motion, and WebGL clues. Then measure the built preview and verify tablet and phone behavior on physical devices.</p>
     </section>
     <section id="connect" class="mcp-section" aria-labelledby="connect-heading">
       <div class="section-title"><div><h2 id="connect-heading">Connect your editor</h2><p>Run the command or add the configuration to your editor’s MCP settings.</p></div></div>

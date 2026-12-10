@@ -2,6 +2,8 @@
 import Site from '../layouts/Site.astro';
 import LabCard from '../components/LabCard.astro';
 import StudioSpecimens from '../components/StudioSpecimens.astro';
+import TasteLab from '../components/TasteLab.astro';
+import { tasteCopy } from '../data/taste-lab';
 import { baseMotion, labCounts, motionGroups, motionFilters } from '../data/labs';
 import { sampleSection, reducedMotionCSS } from '../lib/lab-samples';
 import css from '../styles/motion-lab.css?raw';
@@ -11,7 +13,7 @@ import '../styles/motion-lab.css';
 ---
 <Site title="Motion Lab" description="Try pointer effects, borders, type, and state transitions with copyable code.">
   <div class="wrap">
-    <header class="page-head"><p class="eyebrow">{labCounts.motion} interactive playgrounds</p><h1>Motion Lab</h1><p class="lede">Tune the demos in place, then copy the interaction into your own project.</p></header>
+    <header class="page-head"><p class="eyebrow">{labCounts.motion} interactive playgrounds</p><h1>Motion Lab</h1><p class="lede">Tune the demos in place, then copy the interaction into your own project.</p><a class="button compact taste-jump" href="#taste">{tasteCopy.heading[0]}</a></header>
     <div class="lab-filter" aria-label="Filter motion patterns">
       <div class="lab-pills">
         {Object.entries(motionFilters).map(([id, label]) => <button class="button compact" type="button" data-lab-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}>{label}</button>)}
@@ -65,6 +67,7 @@ import '../styles/motion-lab.css';
         </LabCard>
       ))}
     </div>
+    <TasteLab />
   </div>
 </Site>
 <script>
@@ -98,6 +101,7 @@ import '../styles/motion-lab.css';
 </script>
 
 <style>
+  .taste-jump { justify-self: start; min-height: 44px; }
   .lab-filter { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-bottom:16px; }
   .lab-pills { display:flex; flex-wrap:wrap; gap:6px; }
   .lab-pills button { border-radius:99px; }

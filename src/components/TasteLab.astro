@@ -1,0 +1,50 @@
+---
+import LabCard from './LabCard.astro';
+import TasteDemo from './TasteDemo.astro';
+import { tasteCopy as copy, tasteDemos } from '../data/taste-lab';
+import { sampleSection } from '../lib/lab-samples';
+import styles from '../styles/taste-lab.css?raw';
+import script from '../client/taste-lab.js?raw';
+import '../styles/taste-lab.css';
+
+const groups = [
+  { title: copy.primitives[0], demos: tasteDemos.slice(0, 4) },
+  { title: copy.moments[0], demos: tasteDemos.slice(4) },
+];
+---
+<section id="taste" class="taste-collection" aria-labelledby="taste-heading">
+  <header class="section-title"><div><h2 id="taste-heading">{copy.heading[0]}</h2><p>{copy.intro[0]}</p></div></header>
+  {groups.map(({ title, demos }) => (
+    <div class="taste-group">
+      <h3>{title}</h3>
+      <div class="lab-grid">
+        {demos.map(({ id, title, description, use, debug }) => (
+          <LabCard id={id} title={title[0]} description={description[0]} headingLevel="h4" codeOnly samples={[
+            { label: 'CSS', code: sampleSection(styles, 'base') + '\n\n' + sampleSection(styles, id) },
+            { label: 'JavaScript', code: sampleSection(script, 'base') + '\n\n' + sampleSection(script, id) },
+          ]}>
+            <TasteDemo id={id} />
+            <details class="taste-notes" slot="notes">
+              <summary>{copy.notes[0]}</summary>
+              <ul><li>{use[0]}</li><li>{debug[0]}</li></ul>
+            </details>
+          </LabCard>
+        ))}
+      </div>
+    </div>
+  ))}
+  <p class="taste-credit">{copy.credit[0]} <a class="text-link" href="/licenses/taste-skill.txt">{copy.license[0]}</a></p>
+</section>
+<script>
+  import '../client/taste-lab.js';
+</script>
+<style>
+  .taste-collection { margin-block: 36px; scroll-margin-top: 20px; }
+  .taste-group + .taste-group { margin-top: 22px; }
+  .taste-group h3 { margin-bottom: 9px; font-size: .96rem; }
+  .taste-notes { margin-top: 10px; color: var(--body); font-size: .82rem; }
+  .taste-notes summary { cursor: pointer; width: fit-content; padding-block: 6px; }
+  .taste-notes ul { margin-block: 4px; padding-inline-start: 1.2rem; }
+  .taste-notes li + li { margin-top: 4px; }
+  .taste-credit { margin-top: 12px; color: var(--body); font-size: .8rem; }
+</style>

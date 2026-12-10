@@ -1,0 +1,67 @@
+---
+import { tasteCopy as copy, tasteDemos } from '../data/taste-lab';
+type Props = { id: typeof tasteDemos[number]['id'] };
+const { id } = Astro.props;
+const contourPath = 'M 12 82 C 34 42 82 55 123 27 C 166 -2 214 17 237 38 C 261 58 289 59 306 79 C 328 110 275 132 239 127 C 198 123 157 147 114 132 C 72 117 -13 132 12 82 Z';
+---
+<div class="taste-stage" data-taste={id}>
+  {id === 'bayer-dither-surface' && <>
+    <div class="taste-window taste-dither">
+      <canvas width="224" height="64" aria-hidden="true"></canvas>
+      <span class="taste-chip">{copy.ramp[0]}</span>
+    </div>
+    <div class="taste-bar"><label hidden>{copy.density[0]}<input type="range" min="25" max="100" value="72" /></label></div>
+  </>}
+  {id === 'fluted-glass-refraction' && <>
+    <div class="taste-window taste-glass">
+      <div class="taste-ribs" aria-hidden="true">
+        {Array.from({ length: 12 }, (_, index) => <span style={`--rib:${index}`}></span>)}
+      </div>
+      <span class="taste-chip">{copy.prism[0]}</span>
+    </div>
+    <div class="taste-bar"><label hidden>{copy.refraction[0]}<input type="range" min="0" max="22" value="7" /></label></div>
+  </>}
+  {id === 'contour-terrain-lines' && <>
+    <div class="taste-window taste-terrain">
+      <svg viewBox="0 0 320 150" aria-hidden="true">
+        {Array.from({ length: 10 }, (_, index) => {
+          const scale = 1 - index * .086;
+          return <path d={contourPath} transform={`translate(160 75) scale(${scale}) translate(-160 -75)`} />;
+        })}
+      </svg>
+      <span class="taste-chip">{copy.orbit[0]}</span>
+    </div>
+    <div class="taste-bar taste-motion-only"><button class="button compact" type="button" hidden>{copy.drift[0]}</button></div>
+  </>}
+  {id === 'dot-matrix-pulse-grid' && <>
+    <div class="taste-window taste-matrix">
+      <div class="taste-matrix-wave" aria-hidden="true"></div>
+      <output class="taste-chip" hidden>{copy.packet[0]}</output>
+    </div>
+    <div class="taste-bar"><button class="button compact" type="button" hidden>{copy.pulse[0]}</button></div>
+  </>}
+  {id === 'hero-line-entrance' && <>
+    <div class="taste-window taste-hero">
+      <strong><span>{copy.firstLine[0]}</span>{' '}<span>{copy.secondLine[0]}</span></strong>
+    </div>
+    <div class="taste-bar taste-motion-only"><button class="button compact" type="button" hidden>{copy.replay[0]}</button></div>
+  </>}
+  {id === 'iris-clip-reveal' && <>
+    <div class="taste-window">
+      <div class="taste-iris-frame"><span class="taste-chip">{copy.iris[0]}</span></div>
+    </div>
+    <div class="taste-bar taste-motion-only"><button class="button compact" type="button" hidden>{copy.reveal[0]}</button></div>
+  </>}
+  {id === 'cursor-spotlight-surface' && <>
+    <div class="taste-window">
+      <div class="taste-spotlight"><strong>{copy.spotlight[0]}</strong></div>
+    </div>
+    <div class="taste-bar"><button class="button compact" type="button" aria-pressed="false" hidden>{copy.outline[0]}</button></div>
+  </>}
+  {id === 'word-scroll-highlight' && <>
+    <div class="taste-window taste-reader" role="region" aria-label={copy.statement[0]}>
+      <p class="taste-statement">{copy.passage[0]}</p>
+    </div>
+    <div class="taste-bar taste-motion-only"><span>{copy.scroll[0]}</span></div>
+  </>}
+</div>

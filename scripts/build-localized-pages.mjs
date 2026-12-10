@@ -12,6 +12,7 @@ import { advertisingPrivacy } from '../src/data/advertising-privacy.ts';
 import { engineeringHeadings, engineeringTopics } from '../src/data/guide-engineering-topics.ts';
 import { guideChecks } from '../src/data/guide-engineering-checks.ts';
 import { verificationCopy } from '../src/data/guide-engineering-verification.ts';
+import { tasteTranslations } from '../src/data/taste-lab.ts';
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const brands = readJson('src/data/design-md/index.json');
@@ -75,6 +76,7 @@ const original = new Map([
   ...Object.values(engineeringTopics).flat(),
   ...Object.values(guideChecks),
   ...verificationCopy,
+  ...tasteTranslations,
   ...skillTranslations.map(({ en, zh }) => [en, zh]),
   ...STARTER_PACKS.flatMap(({ name, desc }) => [[name.en, name.zh], [desc.en, desc.zh]]),
   ...SPEC_STACKS.map(({ name }) => [name.en, name.zh]),

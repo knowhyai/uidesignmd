@@ -68,7 +68,7 @@ const crafts = {
 
 test('keeps the original 16 tool definitions and sample responses byte-for-byte', async () => {
   const { result: { tools } } = await rpc('tools/list');
-  expect(tools).toHaveLength(29);
+  expect(tools).toHaveLength(30);
   for (const [index, fixture] of legacy.entries()) {
     expect(tools[index].name).toBe(fixture.name);
     expect(hash(tools[index]), fixture.name).toBe(fixture.toolHash);
@@ -77,7 +77,7 @@ test('keeps the original 16 tool definitions and sample responses byte-for-byte'
   }
 });
 
-test('all 29 schemas accept their examples and all new tools declare read-only annotations', async () => {
+test('all 30 schemas accept their examples and all new tools declare read-only annotations', async () => {
   const { result: { tools } } = await rpc('tools/list');
   const ajv = new Ajv({ strict: true });
   for (const { name, inputSchema, annotations } of tools) {

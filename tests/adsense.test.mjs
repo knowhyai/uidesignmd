@@ -32,7 +32,7 @@ test('The HTTP endpoint is noindex for discovery, RPC, and empty responses', asy
   const discovery = await mcp();
   expect(discovery.status).toBe(200);
   expect(discovery.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
-  for (const [name, size] of [['tools', 29], ['resources', 109], ['prompts', 7]]) {
+  for (const [name, size] of [['tools', 30], ['resources', 109], ['prompts', 7]]) {
     const response = await mcp(post(`${name}/list`, 1));
     expect(response.status).toBe(200);
     expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');

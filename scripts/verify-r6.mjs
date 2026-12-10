@@ -170,7 +170,7 @@ try {
           await open(page, locale, '/', theme);
           await open(page, locale, '/mcp/', theme);
           assert.equal(await page.locator('main [role=tab][aria-controls]:not(#inspector-groups *)').count(), 33);
-          assert.match(await page.locator('.mcp-facts').textContent(), /29.*109.*7/);
+          assert.match(await page.locator('.mcp-facts').textContent(), /30.*109.*7/);
           assert.equal(await page.locator('.prompt-list li').count(), 7);
           assert.match(await page.locator('.resource-example code').first().textContent(), /designmd:\/\/systems\/linear/);
 

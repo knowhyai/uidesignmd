@@ -31,7 +31,7 @@ for (const { route, zh, viewport, screenshot } of cases) {
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('html')).toHaveAttribute('lang', zh ? 'zh-CN' : 'en');
     await expect(page.locator('.mcp-layers a')).toHaveCount(3);
-    await expect(page.locator('.mcp-facts')).toContainText(/29.*109.*7/);
+    await expect(page.locator('.mcp-facts')).toContainText(/30.*109.*7/);
     await expect(page.locator('[data-brief-result] select')).toHaveCount(4);
     await sizing(page, viewport.width);
     if (screenshot) {
@@ -115,7 +115,7 @@ for (const [route, locale] of [['/mcp/', 'en'], ['/zh/mcp/', 'cjk']]) {
       const cssUrl = [...document.styleSheets].find(({ href }) => /\/_astro\/mcp\.[^/]+\.css$/.test(href ?? '')).href;
       return { cssUrl, chunks };
     });
-    expect(chunks).toHaveLength(35);
+    expect(chunks).toHaveLength(37);
     const cssResponse = await request.get(cssUrl);
     expect(cssResponse.ok()).toBe(true);
     const css = await cssResponse.text();

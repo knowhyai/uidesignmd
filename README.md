@@ -27,9 +27,9 @@ The site builds to `dist/`. Static pages and datasets are served directly by Clo
 
 ## Agent endpoints and registry
 
-`/mcp/` and `/zh/mcp/` document the Streamable HTTP endpoint and include a Tool Inspector with editable examples for all 29 tools. Use `npm run preview` for the static Inspector or run `npm run test:e2e:mcp-v5` after building to verify live calls through local Wrangler 4.
+`/mcp/` and `/zh/mcp/` document the Streamable HTTP endpoint and include a Tool Inspector with editable examples for all 30 tools. Use `npm run preview` for the static Inspector or run `npm run test:e2e:mcp-v5` after building to verify live calls through local Wrangler 4.
 
-The v5 manifest at `/server.json` advertises 29 read-only tools, 109 resources, and 7 slash prompts. The composable workflow has three layers.
+The v5 manifest at `/server.json` advertises 30 read-only tools, 109 resources, and 7 slash prompts. The composable workflow has three layers.
 
 1. Start with `clarify_design_brief`. Answer its questions, take the suggested defaults, or submit a specific brief for an immediate routing plan.
 2. Call the recommended surface tool with `nextCall.arguments`. Eleven specialists cover web, tablet, extension, desktop, slides, and social graphics. Each returns dimensions, layout rules, and an HTML/CSS starter.
@@ -40,6 +40,10 @@ Use `designmd://surfaces/browser-extension-ui` and `designmd://techniques/froste
 `/theme-studio/` and `/zh/theme-studio/` preview the original reference palette plus light and dark adaptations. The downloadable Tailwind stylesheet includes `@theme inline`. The shadcn stylesheet supplies semantic variables for an existing shadcn/ui setup.
 
 The shadcn registry index is `/r/index.json`. Install an individual example with `npx shadcn@latest add https://uidesignmd.com/r/press.json`. Each example includes the lab's HTML, CSS, and JavaScript in a sandboxed React iframe so the demo keeps its own styles and state.
+
+The [Taste collection](https://uidesignmd.com/motion-lab/#taste) provides eight original previews and standalone HTML copies. The concepts draw on [Leonxlnx/taste-skill v2.5.1](https://github.com/Leonxlnx/taste-skill/tree/v2.5.1) under the [MIT license](public/licenses/taste-skill.txt).
+
+Call `get_browser_gate_checklist` with an industry and optionally `locale: "zh"` for the four-width review plan and Playwright script. The edge returns the checklist without executing the script. Use `audit_ui_code` to flag common source patterns and measure the built page in a browser.
 
 ## Reference provenance
 
