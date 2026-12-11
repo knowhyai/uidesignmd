@@ -6,6 +6,7 @@ import { parseFragment } from 'parse5';
 import { onRequest } from '../functions/api/mcp.ts';
 import { examples, protocolVersion } from '../src/lib/mcp-tools.ts';
 import legacy from './fixtures/mcp-v4-compat.json';
+import pr8 from './fixtures/mcp-pr8-compat.json';
 
 const origin = 'https://uidesignmd.com';
 const assetFetch = vi.fn(async (request) => {
@@ -68,7 +69,7 @@ const crafts = {
 
 test('keeps the original 16 tool definitions and sample responses byte-for-byte', async () => {
   const { result: { tools } } = await rpc('tools/list');
-  expect(tools).toHaveLength(30);
+  expect(tools).toHaveLength(32);
   for (const [index, fixture] of legacy.entries()) {
     expect(tools[index].name).toBe(fixture.name);
     expect(hash(tools[index]), fixture.name).toBe(fixture.toolHash);
@@ -77,7 +78,18 @@ test('keeps the original 16 tool definitions and sample responses byte-for-byte'
   }
 });
 
-test('all 30 schemas accept their examples and all new tools declare read-only annotations', async () => {
+test('preserves all 30 PR #8 tool definitions and example responses byte-for-byte', async () => {
+  const { result: { tools } } = await rpc('tools/list');
+  expect(pr8).toHaveLength(30);
+  for (const [index, fixture] of pr8.entries()) {
+    expect(tools[index].name).toBe(fixture.name);
+    expect(hash(tools[index]), fixture.name).toBe(fixture.toolHash);
+    const { result } = await toolCall(fixture.name, fixture.arguments);
+    expect(hash(result), fixture.name).toBe(fixture.resultHash);
+  }
+});
+
+test('all 32 schemas accept their examples and declare read-only annotations', async () => {
   const { result: { tools } } = await rpc('tools/list');
   const ajv = new Ajv({ strict: true });
   for (const { name, inputSchema, annotations } of tools) {

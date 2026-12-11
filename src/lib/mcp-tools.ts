@@ -17,6 +17,8 @@ import { slideTypes, surfaceSpecs } from './mcp-surface-specs.ts';
 import { designSurface, surfaceLocales } from './mcp-surfaces.ts';
 import { getDesignTechnique, techniqueCategories, techniqueSlugs } from './mcp-techniques.ts';
 import { browserGateChecklist, gateIndustries, gateLocales } from './browser-gate.ts';
+import { designLocales, reviewFormats, reviewUxCopyAndA11y } from './ux-copy-review.ts';
+import { generateDesignHandoff, handoffTargets } from './design-handoff.ts';
 
 export { ToolInputError } from './tool-input.ts';
 
@@ -108,9 +110,20 @@ export const browserGateTool = {
   description: 'Get industry-specific browser checks for 1440, 1024, 768, and 390 px, with a WebGL budget and a runnable Playwright script.',
   inputSchema: schema({ industry: choice(gateIndustries), locale: choice(gateLocales, 'en') }, ['industry']),
 } as const;
+export const reviewTool = {
+  name: 'review_ux_copy_and_a11y', label: 'UX copy & accessibility',
+  description: 'Review UI copy, HTML or JSX for vague actions, missing state guidance, and detectable accessibility issues. Get prioritized fixes with English and Chinese examples.',
+  inputSchema: schema({ code: { type: 'string', minLength: 1, maxLength: 25000 }, format: choice(reviewFormats, 'auto'),
+    locale: choice(designLocales, 'en'), strict: { type: 'boolean', default: false } }, ['code']),
+} as const;
+export const handoffTool = {
+  name: 'generate_design_handoff_spec', label: 'Design handoff',
+  description: 'Specify component behavior, interaction states, breakpoints, and keyboard acceptance. Optionally reference MIT design tokens or generate an offline playground.',
+  inputSchema: schema({ target: choice(handoffTargets), brandSlug: identifier, locale: choice(designLocales, 'en') }, ['target']),
+} as const;
 
 export { surfaceTools };
-export const tools = [...legacyTools, discoveryTool, ...surfaceTools, techniqueTool, browserGateTool];
+export const tools = [...legacyTools, discoveryTool, ...surfaceTools, techniqueTool, browserGateTool, reviewTool, handoffTool];
 type LegacyToolName = (typeof legacyTools)[number]['name'];
 type ToolName = (typeof tools)[number]['name'];
 export const toolList = tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
@@ -128,6 +141,8 @@ export const examples: Record<ToolName, Record<string, unknown>> = {
   clarify_design_brief: { rawBrief: 'Make a Chrome extension UI' },
   get_design_technique: { slug: 'frosted-glass' },
   get_browser_gate_checklist: { industry: 'software' },
+  review_ux_copy_and_a11y: { code: '<form>\n  <input type="email" placeholder="Email">\n  <button>Submit</button>\n  <p role="alert">Something went wrong.</p>\n</form>' },
+  generate_design_handoff_spec: { target: 'interactive-playground', brandSlug: 'linear.app' },
   ...surfaceExamples,
   search_design_systems: { query: 'Vercel', limit: 1 },
   get_design_md: { slug: 'vercel' },
@@ -416,6 +431,11 @@ export async function callTool(params: unknown, read: AssetReader) {
     else if (tool.name === discoveryTool.name) data = clarifyDesignBrief(args as Parameters<typeof clarifyDesignBrief>[0]);
     else if (tool.name === techniqueTool.name) data = getDesignTechnique(args.slug as string | undefined, args.category as string | undefined);
     else if (tool.name === browserGateTool.name) data = browserGateChecklist(args.industry as typeof gateIndustries[number], args.locale as typeof gateLocales[number] | undefined);
+    else if (tool.name === reviewTool.name) data = reviewUxCopyAndA11y(args as Parameters<typeof reviewUxCopyAndA11y>[0]);
+    else if (tool.name === handoffTool.name) {
+      const system = args.brandSlug ? resolveSystem(await dataset<System>(read, 'design-systems.json'), args.brandSlug as string) : undefined;
+      data = generateDesignHandoff(args as Parameters<typeof generateDesignHandoff>[0], system);
+    }
     else data = await queryTool(tool.name as LegacyToolName, args, read);
     const pretty = JSON.stringify(data, null, 2);
     const text = tool.name === 'compose_ui_blueprint' && pretty.length > 7000 ? JSON.stringify(data) : pretty;

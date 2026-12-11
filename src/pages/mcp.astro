@@ -3,8 +3,10 @@ import Site from '../layouts/Site.astro';
 import CopyButton from '../components/CopyButton.astro';
 import AgentTabs from '../components/AgentTabs.astro';
 import Icon from '../components/Icon.astro';
-import { browserGateTool, claudeCommand, codexCommand, discoveryTool, endpoint, examples, legacyTools, protocolVersion, serverInfo, surfaceTools, techniqueTool, tools } from '../lib/mcp-tools';
+import { browserGateTool, claudeCommand, codexCommand, discoveryTool, endpoint, examples, handoffTool, legacyTools, protocolVersion, reviewTool, serverInfo, surfaceTools, techniqueTool, tools } from '../lib/mcp-tools';
 import { gateIndustries, gateLocales } from '../lib/browser-gate';
+import { designLocales, reviewFormats } from '../lib/ux-copy-review';
+import { handoffTargets } from '../lib/design-handoff';
 
 import { referenceResourceCount } from '../lib/mcp-resources';
 import { promptList } from '../lib/mcp-prompts';
@@ -15,7 +17,7 @@ import { fontStyles, moods, surfaces } from '../lib/custom-design-md';
 import { brands } from '../data/brands';
 
 const resourceCount = brands.length + referenceResourceCount;
-const description = `Clarify a design brief, plan 11 surfaces, and compose 12 design crafts with ${tools.length} read-only MCP tools.`;
+const description = `Plan, build, review, and hand off interfaces with ${tools.length} read-only MCP tools.`;
 const layers = [
   { id: 'discovery-tools', label: 'Socratic discovery', summary: 'Answer four questions or route a specific brief.', step: '01', count: '1 discovery tool' },
   { id: 'surface-tools', label: 'Vertical surfaces', summary: 'Get a wireframe and starter code for your surface.', step: '02', count: '11 surface tools' },
@@ -43,6 +45,7 @@ const groups = [
   { ...layers[2], tablist: 'craft-tabs', tabLabel: 'Craft tools', tools: [techniqueTool] },
   { id: 'reference-tools', label: 'Browse references', tablist: 'tool-tabs', tabLabel: 'MCP tools', tools: legacyTools.slice(0, 8) },
   { id: 'engineering-tools', label: 'Audit & generate', tablist: 'engineering-tabs', tabLabel: 'Engineering tools', tools: [...legacyTools.slice(8), browserGateTool] },
+  { id: 'delivery-tools', label: 'Review & handoff', tablist: 'delivery-tabs', tabLabel: 'Review and handoff tools', tools: [reviewTool, handoffTool] },
 ];
 type Field = { key: string; label: string; options?: readonly string[]; multiline?: boolean; required?: boolean; maxLength?: number; placeholder?: string };
 const fields: Partial<Record<keyof typeof examples, Field[]>> = {
@@ -50,6 +53,17 @@ const fields: Partial<Record<keyof typeof examples, Field[]>> = {
   get_browser_gate_checklist: [
     { key: 'industry', label: 'Industry', options: gateIndustries, required: true },
     { key: 'locale', label: 'Output language', options: gateLocales },
+  ],
+  review_ux_copy_and_a11y: [
+    { key: 'format', label: 'Snippet format', options: reviewFormats },
+    { key: 'locale', label: 'Output language', options: designLocales },
+    { key: 'strict', label: 'Check for explicit focus styles' },
+    { key: 'code', label: 'UI code or copy', multiline: true, required: true, maxLength: 25000 },
+  ],
+  generate_design_handoff_spec: [
+    { key: 'target', label: 'Component or page', options: handoffTargets, required: true },
+    { key: 'brandSlug', label: 'Reference brand slug (optional)', maxLength: 120 },
+    { key: 'locale', label: 'Output language', options: designLocales },
   ],
   audit_ui_code: [
     { key: 'framework', label: 'Framework', options: auditFrameworks },
@@ -85,6 +99,9 @@ const optionLabels: Record<string, string> = {
   'tailwind-react': 'React + Tailwind', 'html-css': 'HTML + CSS', original: 'Reference appearance',
   light: 'Light', dark: 'Dark', minimal: 'Minimal', editorial: 'Editorial', developer: 'Developer', warm: 'Warm',
   fintech: 'Fintech', sans: 'Sans-serif', serif: 'Serif', mono: 'Monospace',
+  jsx: 'JSX', text: 'Plain text',
+  modal: 'Modal dialog', form: 'Form', 'data-table': 'Data table', navigation: 'Navigation',
+  checkout: 'Checkout', 'card-grid': 'Card grid', 'interactive-playground': 'Interactive playground',
 };
 ---
 <Site title="Remote MCP" description={description}>
@@ -168,6 +185,11 @@ const optionLabels: Record<string, string> = {
                   )}
                 </form>
                 {name === 'clarify_design_brief' && <div class="brief-result" data-brief-result hidden></div>}
+                {name === handoffTool.name && <details class="schema handoff-preview" data-handoff-preview hidden>
+                  <summary>Open live playground</summary>
+                  <iframe title="Interactive card preview" width="640" height="480" sandbox="allow-scripts"></iframe>
+                  <button class="button" type="button" data-playground-download>Download standalone HTML</button>
+                </details>}
                 {name === 'clarify_design_brief' ? (
                   <>
                     <p class="code-label" role="status">Sample response</p>
@@ -200,6 +222,10 @@ const optionLabels: Record<string, string> = {
       <div class="section-title"><div><h2 id="browser-gate-heading">Four-viewport browser gate</h2><p>Check 1440, 1024, 768, and 390 px with an industry checklist and runnable Playwright script.</p></div></div>
       <p>Run the static audit for copy, image captions, hero focus, reduced motion, and WebGL clues. Then measure the built preview and verify tablet and phone behavior on physical devices.</p>
     </section>
+    <p class="mcp-attribution">
+      Thanks to Anthropic’s open-source design and playground workflows for informing the review and handoff tools.
+      <a class="text-link" href="/licenses/anthropic-design-workflows.txt">Apache 2.0 attribution</a>
+    </p>
     <section id="connect" class="mcp-section" aria-labelledby="connect-heading">
       <div class="section-title"><div><h2 id="connect-heading">Connect your editor</h2><p>Run the command or add the configuration to your editor’s MCP settings.</p></div></div>
       <div class="mcp-panel">
@@ -230,6 +256,8 @@ const optionLabels: Record<string, string> = {
   </div>
 </Site>
 <style>
+  .mcp-attribution { color: var(--meta); font-size: .875rem; }
+  .handoff-preview iframe { display: block; inline-size: 100%; block-size: 30rem; border: 1px solid var(--line); border-radius: var(--radius); margin-block: 12px; color-scheme: inherit; }
   .mcp-hero { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); align-items: center; gap: clamp(20px,4vw,64px); padding-block: clamp(28px,3.4vw,48px); }
   :global(html[lang="zh-CN"]) .mcp-hero h1 { font-size: clamp(1.65rem, 7.8vw, 2.75rem); }
   .mcp-hero h1 { margin: 12px 0 16px; line-height: 1.09; text-wrap: balance; }

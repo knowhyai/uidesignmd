@@ -8,7 +8,7 @@ const port = Number(process.env.UIDESIGNMD_TEST_PORT ?? 8798);
 const baseURL = `http://127.0.0.1:${port}`;
 const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const executablePath = process.env.CHROME_EXE || (existsSync(chrome) ? chrome : undefined);
-const wrangler = 'npm exec --yes --package=wrangler@3.114.17 -- wrangler';
+const wrangler = process.env.UIDESIGNMD_USE_INSTALLED_WRANGLER ? 'wrangler' : 'npm exec --yes --package=wrangler@3.114.17 -- wrangler';
 const database = 'uidesignmd-payments-live --local --persist-to .wrangler/waffo-e2e';
 
 export default defineConfig({

@@ -27,9 +27,9 @@ The site builds to `dist/`. Static pages and datasets are served directly by Clo
 
 ## Agent endpoints and registry
 
-`/mcp/` and `/zh/mcp/` document the Streamable HTTP endpoint and include a Tool Inspector with editable examples for all 30 tools. Use `npm run preview` for the static Inspector or run `npm run test:e2e:mcp-v5` after building to verify live calls through local Wrangler 4.
+`/mcp/` and `/zh/mcp/` document the Streamable HTTP endpoint and include a Tool Inspector with editable examples for all 32 tools. Use `npm run preview` for the static Inspector or run `npm run test:e2e:mcp-v5` after building to verify live calls through local Wrangler 4.
 
-The v5 manifest at `/server.json` advertises 30 read-only tools, 109 resources, and 7 slash prompts. The composable workflow has three layers.
+The v5 release exposes 32 read-only tools, 109 resources, and 7 slash prompts. The composable workflow has three core layers.
 
 1. Start with `clarify_design_brief`. Answer its questions, take the suggested defaults, or submit a specific brief for an immediate routing plan.
 2. Call the recommended surface tool with `nextCall.arguments`. Eleven specialists cover web, tablet, extension, desktop, slides, and social graphics. Each returns dimensions, layout rules, and an HTML/CSS starter.
@@ -44,6 +44,10 @@ The shadcn registry index is `/r/index.json`. Install an individual example with
 The [Taste collection](https://uidesignmd.com/motion-lab/#taste) provides eight original previews and standalone HTML copies. The concepts draw on [Leonxlnx/taste-skill v2.5.1](https://github.com/Leonxlnx/taste-skill/tree/v2.5.1) under the [MIT license](public/licenses/taste-skill.txt).
 
 Call `get_browser_gate_checklist` with an industry and optionally `locale: "zh"` for the four-width review plan and Playwright script. The edge returns the checklist without executing the script. Use `audit_ui_code` to flag common source patterns and measure the built page in a browser.
+
+In the Inspector’s Review & handoff section, try `review_ux_copy_and_a11y` for prioritized copy and accessibility fixes with bilingual examples. Use `generate_design_handoff_spec` for state, breakpoint and keyboard acceptance details. Its interactive playground includes live controls, prompt export and an offline HTML download.
+
+Thanks to Anthropic’s open-source design and playground workflows for informing these tools. UIDesignMD implements the checks, text and templates in its own code. [Apache 2.0 attribution](public/licenses/anthropic-design-workflows.txt).
 
 ## Reference provenance
 

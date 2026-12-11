@@ -70,6 +70,35 @@ const translated = extract ? {} : readJson('src/i18n/zh.json');
 const brandTranslations = extract ? {} : readJson('src/i18n/brands-zh.json');
 const brandKey = (slug) => slug.replaceAll('.', '_');
 const brandDescriptions = Object.fromEntries(brands.map(({ slug, description }) => [brandKey(slug), description]));
+const mcpTranslations = new Map([
+  ['Review & handoff', '评审与交接'],
+  ['Review and handoff tools', '界面评审与交接工具'],
+  ['UX copy & accessibility', '微文案与无障碍'],
+  ['Design handoff', '设计交接'],
+  ['Review UI copy, HTML or JSX for vague actions, missing state guidance, and detectable accessibility issues. Get prioritized fixes with English and Chinese examples.', '检查界面文案、HTML 或 JSX 中的模糊操作、状态提示缺失和可识别的无障碍问题，并获取按优先级排列的修复建议和中英示例。'],
+  ['Specify component behavior, interaction states, breakpoints, and keyboard acceptance. Optionally reference MIT design tokens or generate an offline playground.', '生成组件行为、交互状态、断点和键盘验收规范，也可引用 MIT 设计变量或生成离线交互实验。'],
+  ['Plan, build, review, and hand off interfaces with 32 read-only MCP tools.', '使用 32 个只读 MCP 工具规划、构建、评审和交接界面。'],
+  ['32 read-only MCP tools', '32 个只读 MCP 工具'],
+  ['Snippet format', '片段格式'],
+  ['Check for explicit focus styles', '检查是否声明焦点样式'],
+  ['UI code or copy', '界面代码或文案'],
+  ['Component or page', '组件或页面'],
+  ['Reference brand slug (optional)', '参考品牌标识（可选）'],
+  ['Plain text', '纯文本'],
+  ['JSX', 'JSX'],
+  ['Modal dialog', '模态弹窗'],
+  ['Form', '表单'],
+  ['Data table', '数据表格'],
+  ['Navigation', '导航'],
+  ['Checkout', '结算'],
+  ['Card grid', '卡片网格'],
+  ['Interactive playground', '交互实验'],
+  ['Open live playground', '打开实时预览'],
+  ['Interactive card preview', '交互卡片预览'],
+  ['Download standalone HTML', '下载独立 HTML'],
+  ['Thanks to Anthropic’s open-source design and playground workflows for informing the review and handoff tools.', '感谢 Anthropic 开源的设计与交互实验工作流为评审与交接工具提供参考。'],
+  ['Apache 2.0 attribution', 'Apache 2.0 开源致谢'],
+]);
 const original = new Map([
   ...Object.values(advertisingPrivacy),
   ...Object.values(engineeringHeadings),
@@ -111,9 +140,10 @@ function route(file) {
   return file === '404.html' ? '/404.html' : '/' + file.slice(0, -'index.html'.length);
 }
 
-function translate(value) {
+function translateText(value, page) {
   const text = value.trim();
   if (!/[a-z]{2}/i.test(text) || /^(?:https?:\/\/|mailto:|#[\da-f]{3,8}$)/i.test(text) || protectedNames.has(text) || /^[^ ]+@[^ ]+\.[^ ]+$|^~\//.test(text)) return value;
+  if (page === '/mcp/' && mcpTranslations.has(text)) return value.replace(text, () => mcpTranslations.get(text));
   if (original.has(text)) return value.replace(text, () => original.get(text) ?? text);
 
   const replacements = {};
@@ -174,6 +204,7 @@ function localHref(value) {
 }
 
 function visit(node, english) {
+  const translate = (value) => translateText(value, english);
   const tag = node.tagName;
   if (hasClass(node, 'language-switch')) {
     for (const item of node.attrs) {
@@ -272,7 +303,7 @@ function visit(node, english) {
   }
 }
 
-const runtime = Object.fromEntries(runtimeMessages.map((term) => [term, translate(term)]));
+const runtime = Object.fromEntries(runtimeMessages.map((term) => [term, translateText(term)]));
 
 for (const file of files) {
   const path = route(file);

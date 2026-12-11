@@ -7,6 +7,8 @@ const path = '/api/mcp';
 const readAsset = (resource: string) => fetch(resource);
 const sampleLoads = new WeakSet<HTMLElement>();
 let remote: Promise<boolean> | undefined;
+const deliveryTools = new Set(['review_ux_copy_and_a11y', 'generate_design_handoff_spec']);
+const reviewSampleZh = '<form>\n  <input type="email" placeholder="邮箱">\n  <button>提交</button>\n  <p role="alert">提交失败。</p>\n</form>';
 
 async function liveTransport() {
   try {
@@ -122,13 +124,15 @@ async function run(panel: HTMLElement, sample: boolean, override?: unknown) {
   const responseCode = panel.querySelector<HTMLElement>('[data-response]')!;
   const rawResponse = panel.querySelector<HTMLElement>('[data-raw-response]')!;
   const status = panel.querySelector<HTMLElement>('[role=status]')!;
+  const preview = panel.querySelector<HTMLDetailsElement>('[data-handoff-preview]');
   const envelope = { jsonrpc: '2.0', id: 1 };
   let args: unknown;
   if (button.disabled) return;
   try {
     if (override !== undefined) args = override;
-    else if (sample) args = name === 'clarify_design_brief' || name === 'get_browser_gate_checklist'
-      ? { ...examples[name], locale: language() } : examples[name];
+    else if (sample) args = name === 'clarify_design_brief' || name === 'get_browser_gate_checklist' || deliveryTools.has(name)
+      ? { ...examples[name], locale: language(), ...(name === 'review_ux_copy_and_a11y' && language() === 'zh' && { code: reviewSampleZh }) }
+      : examples[name];
     else if (form.hasAttribute('data-structured')) {
       const values: Record<string, string | boolean> = {};
       for (const [key, value] of new FormData(form)) {
@@ -154,6 +158,10 @@ async function run(panel: HTMLElement, sample: boolean, override?: unknown) {
   requestCode.textContent = JSON.stringify(request, null, 2);
   status.textContent = sample ? message('Loading sample…') : message('Running query…');
   button.disabled = true;
+  if (preview) {
+    preview.hidden = true;
+    preview.querySelector('iframe')!.removeAttribute('srcdoc');
+  }
   try {
     const live = !sample && await (remote ??= liveTransport());
     let response;
@@ -178,6 +186,22 @@ async function run(panel: HTMLElement, sample: boolean, override?: unknown) {
       responseCode.textContent = response.result.content[0].text;
       if (name === 'clarify_design_brief' && !response.result.isError) {
         showBrief(panel, JSON.parse(response.result.content[0].text), args as { rawBrief: string; locale?: string }, override !== undefined);
+      }
+      if (preview && !response.result.isError) {
+        const { playground } = JSON.parse(response.result.content[0].text);
+        if (typeof playground?.html === 'string') {
+          const frame = preview.querySelector('iframe')!;
+          frame.srcdoc = playground.html;
+          preview.querySelector<HTMLButtonElement>('[data-playground-download]')!.onclick = () => {
+            const url = URL.createObjectURL(new Blob([playground.html], { type: 'text/html;charset=utf-8' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'design-playground.html';
+            link.click();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          };
+          preview.hidden = false;
+        }
       }
     } else {
       responseCode.textContent = rawResponse.textContent;
@@ -231,8 +255,11 @@ for (const group of document.querySelectorAll<HTMLElement>('[data-tool-group]'))
 }
 
 for (const panel of document.querySelectorAll<HTMLElement>('[data-tool]')) {
-  if (panel.dataset.tool === 'get_browser_gate_checklist') {
+  if (panel.dataset.tool === 'get_browser_gate_checklist' || deliveryTools.has(panel.dataset.tool ?? '')) {
     panel.querySelector<HTMLSelectElement>('select[name="locale"]')!.value = language();
+  }
+  if (panel.dataset.tool === 'review_ux_copy_and_a11y' && language() === 'zh') {
+    panel.querySelector<HTMLTextAreaElement>('textarea[name="code"]')!.value = reviewSampleZh;
   }
   panel.querySelector<HTMLFormElement>('form.try-tool')!.addEventListener('submit', (event) => {
     event.preventDefault();
