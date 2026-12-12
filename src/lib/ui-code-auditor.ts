@@ -1,4 +1,4 @@
-import { markupTags } from './ui-markup.ts';
+import { parseMarkup } from './ui-markup.ts';
 import { auditCraft, auditCssBlocks, craftRules, type AuditOptions, type Category, type Priority } from './ui-audit-craft.ts';
 import { auditDelivery, deliveryRules } from './ui-audit-delivery.ts';
 
@@ -6,6 +6,7 @@ export const auditFrameworks = ['auto', 'html', 'react-tailwind', 'css'] as cons
 export type AuditFramework = typeof auditFrameworks[number];
 
 const legacyRules = {
+  'incomplete-markup': ['high', 'The markup ends before a tag is complete.', 'Provide complete tags, including closing quotes and required end tags.'],
   'generic-gradient': ['medium', 'Purple-to-blue or purple-to-pink gradients can overwhelm the content hierarchy.', 'Use a solid surface and reserve the brand color for the primary action.'],
   'blurred-glow': ['medium', 'Large decorative blurs compete with content and add paint work.', 'Remove the decorative glow or use a flat, low-contrast surface.'],
   'gradient-text': ['medium', 'Gradient lettering makes contrast vary within a word.', 'Use a solid, contrast-checked text color.'],
@@ -23,6 +24,7 @@ const legacyRules = {
 } as const;
 
 const categoriesByLegacyRule = {
+  'incomplete-markup': ['P0', 'a11y'],
   'generic-gradient': ['P2', 'anti-slop'], 'blurred-glow': ['P2', 'anti-slop'],
   'gradient-text': ['P2', 'anti-slop'], 'emoji-icon': ['P2', 'anti-slop'],
   'decorative-animation': ['P2', 'anti-slop'], 'micro-label': ['P3', 'typography'],
@@ -37,7 +39,7 @@ export const auditRuleCount = Object.keys(rules).length;
 type LegacyRule = keyof typeof legacyRules;
 type RuleId = keyof typeof rules;
 type Severity = 'high' | 'medium' | 'low';
-type Finding = { ruleId: RuleId; severity: Severity; line: number; snippet: string; why: string; fix: string; priority: Priority; category: Category; message: string };
+type Finding = { ruleId: RuleId; severity: Severity; startOffset: number; line: number; snippet: string; why: string; fix: string; priority: Priority; category: Category; message: string };
 const emoji = /\p{Extended_Pictographic}/u;
 const tailwindGradient = /(?:^|[\s:"'`])(?:from|via|to)-(?:purple|violet|fuchsia|pink|magenta)-\d+/g;
 const focusPaint = (css: string) => [...css.matchAll(/(?:^|;)\s*(?:outline(?:-color|-width|-style)?|box-shadow|border(?:-color)?)\s*:\s*([^;}]+)/gi)]
@@ -79,7 +81,7 @@ export function auditUiCode(code: string, framework: AuditFramework = 'auto', op
       if (starts[mid] <= index) low = mid;
       else high = mid;
     }
-    const key = `${ruleId}:${low}`;
+    const key = `${ruleId}:${index}`;
     if (seen.has(key)) return;
     seen.add(key);
     const isLegacy = Object.hasOwn(legacyRules, ruleId);
@@ -92,7 +94,7 @@ export function auditUiCode(code: string, framework: AuditFramework = 'auto', op
     const start = Math.max(0, column - 35);
     const excerpt = lines[low].slice(start, start + 150);
     const snippet = (start ? '…' : '') + excerpt.trim() + (lines[low].length > start + 150 ? '…' : '');
-    findings.push({ ruleId, severity, line: low + 1, snippet, why, fix, priority, category, message: why });
+    findings.push({ ruleId, severity, startOffset: index, line: low + 1, snippet, why, fix, priority, category, message: why });
   };
 
   const hasMarkup = framework !== 'css' && (framework !== 'auto' || /<[a-z]/i.test(source));
@@ -101,8 +103,10 @@ export function auditUiCode(code: string, framework: AuditFramework = 'auto', op
     declarations.map(({ property, value }) => property + ':' + value).join(';');
   const focusSelectors = styleRules.filter(({ selector, declarations }) => /:focus(?:-visible)?\b/.test(selector) && focusPaint(styleText(declarations)))
     .flatMap(({ selector }) => selector.split(',').filter((part) => /:focus(?:-visible)?\b/.test(part)).map((part) => part.trim()));
-  if (hasMarkup) {
-    const tags = [...markupTags(source)].filter(({ closing }) => !closing);
+  const parsed = hasMarkup ? parseMarkup(source) : undefined;
+  if (parsed) {
+    if (parsed.incomplete) add('incomplete-markup', parsed.offset);
+    const tags = parsed.tags.filter(({ closing }) => !closing);
     const textOf = (value: string) => value
       .replace(/<svg\b[\s\S]*?<\/svg\s*>|<([\w-]+)\b[^>]*aria-hidden\s*=\s*["']true["'][^>]*>[\s\S]*?<\/\1\s*>/gi, '')
       .replace(/<[^>]*>/g, '').trim();
@@ -209,13 +213,13 @@ export function auditUiCode(code: string, framework: AuditFramework = 'auto', op
   ]);
   // Delivery heuristics only report positive evidence. A snippet cannot prove
   // that copy, focus or the runtime rendering budget passed on the full page.
-  const passedChecks = Object.keys(rules).filter((ruleId) => !Object.hasOwn(deliveryRules, ruleId) && !failed.has(ruleId as RuleId) && (hasMarkup || !markupRules.has(ruleId))
+  const passedChecks = parsed?.incomplete ? [] : Object.keys(rules).filter((ruleId) => ruleId !== 'incomplete-markup' && !Object.hasOwn(deliveryRules, ruleId) && !failed.has(ruleId as RuleId) && (hasMarkup || !markupRules.has(ruleId))
     && (options.locale === 'cjk' || !['tight-cjk-leading', 'cjk-oblique'].includes(ruleId))
     && (options.locale === 'rtl' || !['missing-dir-auto', 'physical-direction'].includes(ruleId))
     && (options.strict || ruleId !== 'disabled-pointer-only'));
   const fixes = [...new Set(findings.map(({ fix }) => fix))];
   return {
-    score, grade, summary, categories, issues: findings, passedChecks,
+    ...(parsed?.incomplete && { incomplete: true }), score, grade, summary, categories, issues: findings, passedChecks,
     summaryText: findings.length ? fixes.length + ' rules triggered by ' + findings.length + ' findings.' : 'No matching issues in this snippet.',
     countsBySeverity,
     findings: findings.slice(0, 40),

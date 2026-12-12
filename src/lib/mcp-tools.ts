@@ -17,6 +17,8 @@ import { slideTypes, surfaceSpecs } from './mcp-surface-specs.ts';
 import { designSurface, surfaceLocales } from './mcp-surfaces.ts';
 import { getDesignTechnique, techniqueCategories, techniqueSlugs } from './mcp-techniques.ts';
 import { browserGateChecklist, gateIndustries, gateLocales } from './browser-gate.ts';
+import { designLocales, reviewFormats, reviewUxCopyAndA11y } from './ux-copy-review.ts';
+import { generateDesignHandoff, handoffTargets } from './design-handoff.ts';
 
 export { ToolInputError } from './tool-input.ts';
 
@@ -62,7 +64,7 @@ export const legacyTools = [
   { name: 'search_icons', label: 'SVG icons', description: 'Find licensed inline SVG icons by name in six self-hosted collections.', inputSchema: schema({ query: identifier, set: { type: 'string', enum: iconSets }, limit: resultLimit(20) }, ['query']) },
   { name: 'compose_ui_blueprint', label: 'UI blueprint', description: 'Compose a concise UI build brief with design tokens, interaction code, guide rules, and audit checks.', inputSchema: schema({ designSystem: identifier, goal: { type: 'string', minLength: 1, maxLength: 400 }, interactions: keywords, guides: keywords, stack: { type: 'string', enum: ['vanilla', 'tailwind', 'react-tailwind'] }, locale: choice(blueprintLocales, 'en'), antiTemplate: { type: 'boolean', default: true } }, ['goal']) },
   { name: 'export_theme_tokens', label: 'Theme tokens', description: 'Export contrast-safe Tailwind v4, shadcn/ui, or CSS variables for a design system.', inputSchema: schema({ slug: identifier, format: { type: 'string', enum: themeFormats } }, ['slug']) },
-  { name: 'audit_ui_code', label: 'Audit code', description: 'Audit HTML, JSX, or CSS with 50+ deterministic P0–P3 rules covering accessibility, layout stability, motion, typography, and visual craft.', inputSchema: schema({ code: { type: 'string', minLength: 1, maxLength: 25000 }, framework: { type: 'string', enum: auditFrameworks }, strict: { type: 'boolean', default: false }, locale: choice(auditLocales, 'en') }, ['code']) },
+  { name: 'audit_ui_code', label: 'Audit code', description: 'Audit HTML, JSX, or CSS with 50+ deterministic P0–P3 rules covering accessibility, layout stability, motion, typography, and visual craft.', inputSchema: schema({ code: { type: 'string', minLength: 1, maxLength: 25000 }, framework: { type: 'string', enum: auditFrameworks }, strict: { type: 'boolean', default: false }, locale: choice([...auditLocales, 'zh'], 'en') }, ['code']) },
   { name: 'check_color_contrast', label: 'Check contrast', description: 'Test a color pair or CSS tokens and get WCAG contrast fixes.', inputSchema: schema({ foreground: text, background: text, css: { type: 'string', maxLength: 10000 }, largeText: { type: 'boolean' } }) },
   { name: 'generate_section_layout', label: 'Generate section', description: 'Generate a responsive section from a reference system’s tokens.', inputSchema: schema({ section: { type: 'string', enum: sections }, designSystem: identifier, stack: { type: 'string', enum: sectionStacks }, appearance: { type: 'string', enum: appearances } }, ['section']) },
   { name: 'generate_design_md', label: 'Create DESIGN.md', description: 'Create a brand spec and matching Tailwind v4 and shadcn/ui tokens.', inputSchema: schema({ brandName: { type: 'string', minLength: 1, maxLength: 80 }, primaryColor: { type: 'string', minLength: 4, maxLength: 7 }, mood: { type: 'string', enum: moods }, surface: { type: 'string', enum: surfaces }, fontStyle: { type: 'string', enum: fontStyles } }, ['brandName', 'primaryColor']) },
@@ -108,9 +110,20 @@ export const browserGateTool = {
   description: 'Get industry-specific browser checks for 1440, 1024, 768, and 390 px, with a WebGL budget and a runnable Playwright script.',
   inputSchema: schema({ industry: choice(gateIndustries), locale: choice(gateLocales, 'en') }, ['industry']),
 } as const;
+export const reviewTool = {
+  name: 'review_ux_copy_and_a11y', label: 'UX copy & accessibility',
+  description: 'Review UI copy, HTML or JSX for vague actions, missing state guidance, and detectable accessibility issues. Get prioritized fixes with English and Chinese examples.',
+  inputSchema: schema({ code: { type: 'string', minLength: 1, maxLength: 25000 }, format: choice(reviewFormats, 'auto'),
+    locale: choice(designLocales, 'en'), strict: { type: 'boolean', default: false } }, ['code']),
+} as const;
+export const handoffTool = {
+  name: 'generate_design_handoff_spec', label: 'Design handoff',
+  description: 'Specify component behavior, interaction states, breakpoints, and keyboard acceptance. Optionally reference MIT design tokens or generate an offline playground.',
+  inputSchema: schema({ target: choice(handoffTargets), brandSlug: identifier, locale: choice(designLocales, 'en') }, ['target']),
+} as const;
 
 export { surfaceTools };
-export const tools = [...legacyTools, discoveryTool, ...surfaceTools, techniqueTool, browserGateTool];
+export const tools = [...legacyTools, discoveryTool, ...surfaceTools, techniqueTool, browserGateTool, reviewTool, handoffTool];
 type LegacyToolName = (typeof legacyTools)[number]['name'];
 type ToolName = (typeof tools)[number]['name'];
 export const toolList = tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }));
@@ -128,6 +141,8 @@ export const examples: Record<ToolName, Record<string, unknown>> = {
   clarify_design_brief: { rawBrief: 'Make a Chrome extension UI' },
   get_design_technique: { slug: 'frosted-glass' },
   get_browser_gate_checklist: { industry: 'software' },
+  review_ux_copy_and_a11y: { code: '<form>\n  <input type="email" placeholder="Email">\n  <button>Submit</button>\n  <p role="alert">Something went wrong.</p>\n</form>' },
+  generate_design_handoff_spec: { target: 'interactive-playground', brandSlug: 'linear.app' },
   ...surfaceExamples,
   search_design_systems: { query: 'Vercel', limit: 1 },
   get_design_md: { slug: 'vercel' },
@@ -172,7 +187,7 @@ function validProperty(property: Property, value: unknown): boolean {
     case 'object': return isRecord(value) && Object.entries(value).every(([key, item]) =>
       Object.hasOwn(property.properties, key) && validProperty(property.properties[key], item));
     case 'string': return typeof value === 'string' && value.trim().length >= (property.minLength ?? 0)
-      && value.length <= (property.maxLength ?? Infinity) && (!property.enum || property.enum.includes(value))
+      && Array.from(value).length <= (property.maxLength ?? Infinity) && (!property.enum || property.enum.includes(value))
       && (!property.pattern || new RegExp(property.pattern).test(value));
   }
 }
@@ -359,7 +374,7 @@ async function queryTool(name: LegacyToolName, args: ReturnType<typeof validateA
       return exportTheme(system, args.format as ThemeFormat | undefined);
     }
     case 'audit_ui_code':
-      return auditUiCode(args.code as string, args.framework as AuditFramework | undefined, { strict: args.strict as boolean, locale: args.locale as AuditOptions['locale'] });
+      return auditUiCode(args.code as string, args.framework as AuditFramework | undefined, { strict: args.strict as boolean, locale: args.locale === 'zh' ? 'cjk' : args.locale as AuditOptions['locale'] });
     case 'steer_design_move':
       return steerDesignMove(args as Parameters<typeof steerDesignMove>[0]);
     case 'stress_test_ui_checklist':
@@ -409,6 +424,9 @@ export async function callTool(params: unknown, read: AssetReader) {
   const tool = tools.find(({ name }) => name === params.name);
   if (!tool) throw new ToolInputError(`Unknown tool: ${params.name}`);
   const args = validateArguments(tool.name, params.arguments);
+  if (tool.name === discoveryTool.name && args.useDefaults && isRecord(args.answers) && Object.keys(args.answers).length) {
+    throw new ToolInputError('Choose either answers or useDefaults.');
+  }
   try {
     const surface = surfaceSpecs.find(({ tool: name }) => name === tool.name);
     let data;
@@ -416,6 +434,11 @@ export async function callTool(params: unknown, read: AssetReader) {
     else if (tool.name === discoveryTool.name) data = clarifyDesignBrief(args as Parameters<typeof clarifyDesignBrief>[0]);
     else if (tool.name === techniqueTool.name) data = getDesignTechnique(args.slug as string | undefined, args.category as string | undefined);
     else if (tool.name === browserGateTool.name) data = browserGateChecklist(args.industry as typeof gateIndustries[number], args.locale as typeof gateLocales[number] | undefined);
+    else if (tool.name === reviewTool.name) data = reviewUxCopyAndA11y(args as Parameters<typeof reviewUxCopyAndA11y>[0]);
+    else if (tool.name === handoffTool.name) {
+      const system = args.brandSlug ? resolveSystem(await dataset<System>(read, 'design-systems.json'), args.brandSlug as string) : undefined;
+      data = generateDesignHandoff(args as Parameters<typeof generateDesignHandoff>[0], system);
+    }
     else data = await queryTool(tool.name as LegacyToolName, args, read);
     const pretty = JSON.stringify(data, null, 2);
     const text = tool.name === 'compose_ui_blueprint' && pretty.length > 7000 ? JSON.stringify(data) : pretty;

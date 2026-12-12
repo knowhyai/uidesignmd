@@ -31,7 +31,7 @@ for (const { route, zh, viewport, screenshot } of cases) {
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('html')).toHaveAttribute('lang', zh ? 'zh-CN' : 'en');
     await expect(page.locator('.mcp-layers a')).toHaveCount(3);
-    await expect(page.locator('.mcp-facts')).toContainText(/30.*109.*7/);
+    await expect(page.locator('.mcp-facts')).toContainText(/32.*109.*7/);
     await expect(page.locator('[data-brief-result] select')).toHaveCount(4);
     await sizing(page, viewport.width);
     if (screenshot) {
@@ -115,7 +115,7 @@ for (const [route, locale] of [['/mcp/', 'en'], ['/zh/mcp/', 'cjk']]) {
       const cssUrl = [...document.styleSheets].find(({ href }) => /\/_astro\/mcp\.[^/]+\.css$/.test(href ?? '')).href;
       return { cssUrl, chunks };
     });
-    expect(chunks).toHaveLength(37);
+    expect(chunks).toHaveLength(40);
     const cssResponse = await request.get(cssUrl);
     expect(cssResponse.ok()).toBe(true);
     const css = await cssResponse.text();
@@ -186,3 +186,60 @@ test('returned layout starters run in Chrome at the specified surface sizes', as
   await expect(page.locator('#source')).toHaveAttribute('aria-invalid', 'true');
   expect(errors).toEqual([]);
 });
+
+for (const { route, zh, viewport } of cases) {
+  test(`edited brief and Taste search ${route} ${viewport.width}`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.setViewportSize(viewport);
+    await page.goto(route);
+    const discovery = page.locator('#clarify_design_brief');
+    await expect(discovery.locator('select')).toHaveCount(4);
+    if (zh) {
+      const samples = await page.locator('[data-tool^="design_"] textarea').evaluateAll(nodes => nodes.map(node => JSON.parse(node.value)));
+      expect(samples).toHaveLength(11);
+      for (const sample of samples) {
+        expect(sample.locale).toBe('zh');
+        expect(sample.goal).toMatch(/\p{Script=Han}/u);
+      }
+    }
+    const goal = '设计一个手机端支付页面';
+    await discovery.locator('[name=rawBrief]').fill(goal);
+    await expect(discovery.locator('select')).toHaveCount(0);
+    await discovery.getByRole('button', { name: zh ? '使用默认选项' : 'Use defaults' }).click();
+    await discovery.getByRole('button', { name: zh ? '打开界面工具' : 'Open surface tool' }).click();
+    const next = JSON.parse(await discovery.locator('[data-response]').textContent()).nextCall;
+    expect(next.arguments.goal).toBe(goal);
+    const panel = page.locator('#design_commerce_checkout');
+    await expect(panel).toBeVisible();
+    expect(JSON.parse(await panel.locator('textarea').inputValue())).toEqual(next.arguments);
+    expect(JSON.parse(await panel.locator('[data-request]').textContent()).params).toEqual(next);
+    await expect(panel.locator('[data-response]')).toContainText(goal);
+    expect(JSON.parse(await panel.locator('[data-response]').textContent()).goal).toBe(goal);
+    await sizing(page, viewport.width);
+    const prefix = zh ? '/zh' : '';
+    await page.goto(prefix + '/motion-lab/');
+    const search = page.locator('[data-lab-search]');
+    const visible = page.locator('[data-lab-group]:visible');
+    await expect(visible).toHaveCount(26);
+    for (const term of ['Bayer Dither Surface', '拜耳有序抖动底纹']) {
+      await search.fill(term);
+      await expect(visible).toHaveCount(1);
+      await expect(visible).toHaveAttribute('id', 'bayer-dither-surface');
+      await expect(page.locator('[data-lab-empty]')).toBeHidden();
+    }
+    await sizing(page, viewport.width);
+    await page.screenshot({ path: resolve(screenshotDir, `taste-${zh ? 'zh' : 'en'}-${viewport.width}.png`), animations: 'disabled' });
+    await search.fill('unknown-pattern-987');
+    await expect(page.locator('[data-lab-empty]')).toBeVisible();
+    await search.clear();
+    await page.locator('[data-lab-filter=taste]').click();
+    await expect(visible).toHaveCount(8);
+    await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+    await page.goto(prefix + '/guides/');
+    for (const demo of ['particles', 'starfield', 'confetti']) {
+      await expect(page.locator('[data-demo="' + demo + '"]')).toContainText(zh ? '画布动画' : 'Canvas animation unavailable');
+    }
+    expect(errors).toEqual([]);
+  });
+}

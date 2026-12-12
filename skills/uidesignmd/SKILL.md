@@ -96,6 +96,10 @@ The code audit also flags common placeholder contact details, redundant figure c
 competing hero headings or primary actions, and WebGL fallback clues. Measure runtime
 behavior in the browser before marking the gate complete.
 
+- Use `review_ux_copy_and_a11y` with `code`, optional `format` (auto, html, jsx, or text) and `locale` (en or zh) for line-level microcopy and accessibility findings. Use `strict: true` to also review explicit focus styling. Keep the broader engineering audit for layout, motion and runtime clues.
+- Use `generate_design_handoff_spec` with `target` (modal, form, data-table, navigation, checkout, card-grid, or interactive-playground), optional `brandSlug` and `locale`. Verify the eight interaction states, breakpoint behavior and keyboard acceptance. For the playground, save the returned HTML and verify that changing controls updates both the specimen and exported prompt.
+- 微文案与无障碍联合评审支持中英示例。研发交接规范支持选用 MIT 参考设计变量，交互实验可离线预览和导出 Prompt。感谢 Anthropic 的开源设计与交互实验工作流。[Apache 2.0 attribution](https://uidesignmd.com/licenses/anthropic-design-workflows.txt)
+
 Use `critique` to explain where the hierarchy breaks down. Use `audit` to track verifiable issues.
 Use `polish` for details such as focus, pressed feedback, and alignment. Use `bolder` to make the
 primary decision easier to see. Use `quieter` to reduce competing emphasis. Treat `anti-slop`

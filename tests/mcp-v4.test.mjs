@@ -37,11 +37,11 @@ async function call(name, args, assets) {
   return JSON.parse(envelope.result.content[0].text);
 }
 
-test('negotiates v5 and calls all 30 published tools through the actual Pages handler', async () => {
+test('negotiates v5 and calls all 32 published tools through the actual Pages handler', async () => {
   const initialized = await rpc('initialize', { protocolVersion, capabilities: {}, clientInfo: { name: 'Local MCP integration', version: '1.0.0' } });
   expect(initialized.result.serverInfo).toEqual({ name: 'uidesignmd', version: '5.0.0' });
   const { result: { tools } } = await rpc('tools/list');
-  expect(tools).toHaveLength(30);
+  expect(tools).toHaveLength(32);
   expect(new Set(tools.map(({ name }) => name))).toEqual(new Set(Object.keys(examples)));
   for (const { name, annotations } of tools) {
     expect(annotations).toEqual({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
@@ -66,7 +66,7 @@ test.each([
   ['extract_design_tokens', { css: ':root {}', referenceTokens: null }],
   ['get_motion_recipe', { pattern: 'drawer-slide', stack: 'javascript' }],
   ['audit_ui_code', { code: '<button>Save</button>', strict: 'true' }],
-  ['audit_ui_code', { code: 'p{}', locale: 'zh' }],
+  ['audit_ui_code', { code: 'p{}', locale: 'unknown' }],
   ['compose_ui_blueprint', { goal: 'Docs', antiTemplate: 'false' }],
 ])('rejects invalid %s arguments through JSON-RPC', async (name, args) => {
   const envelope = await rpc('tools/call', { name, arguments: args });

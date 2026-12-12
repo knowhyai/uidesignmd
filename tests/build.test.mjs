@@ -100,7 +100,7 @@ test('Chinese static pages include localized copy and preserve English specifica
   assert.ok(figma.includes('data-copy-url="/design-md/figma/DESIGN.md"'));
 });
 
-test('Localized brand specifications and MCP example input retain the English source', () => {
+test('Localized brand specifications retain the source and only surface examples use Chinese goals', () => {
   function elements(node, predicate) {
     return [node, ...(node.childNodes ?? []).flatMap((child) => elements(child, predicate))].filter(predicate);
   }
@@ -114,7 +114,17 @@ test('Localized brand specifications and MCP example input retain the English so
     const sample = node.childNodes[0]?.value ?? '';
     return [id, id?.endsWith('-args') ? JSON.parse(sample) : sample];
   });
-  assert.deepEqual(inputs('/zh/mcp/'), inputs('/mcp/'));
+  const zh = inputs('/zh/mcp/');
+  const surface = ([id]) => /^design_.*-args$/.test(id);
+  assert.deepEqual(zh.filter(item => !surface(item)), inputs('/mcp/').filter(item => !surface(item)));
+  assert.equal(zh.filter(surface).length, 11);
+  const requests = elements(parse(readRoute('/zh/mcp/')), node => node.attrs?.some(attr => attr.name === 'data-request'))
+    .map(node => JSON.parse(node.childNodes[0].value).params);
+  for (const [id, sample] of zh.filter(surface)) {
+    assert.equal(sample.locale, 'zh');
+    assert.match(sample.goal, /\p{Script=Han}/u);
+    assert.deepEqual(requests.find(request => request.name + '-args' === id).arguments, sample);
+  }
 });
 
 test('Pricing is discoverable and states availability and purchase terms in both locales', () => {

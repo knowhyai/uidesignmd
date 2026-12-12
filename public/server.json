@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.uidesignmd/uidesignmd",
   "title": "UIDesignMD",
-  "description": "30 read-only tools for design discovery, 11 surfaces, 12 crafts, and browser acceptance.",
+  "description": "32 read-only tools for design discovery, surfaces, crafts, UX review, and handoff.",
   "version": "5.0.0",
   "websiteUrl": "https://uidesignmd.com",
   "remotes": [

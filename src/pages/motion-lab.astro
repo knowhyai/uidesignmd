@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro';
 import LabCard from '../components/LabCard.astro';
 import StudioSpecimens from '../components/StudioSpecimens.astro';
 import TasteLab from '../components/TasteLab.astro';
-import { tasteCopy } from '../data/taste-lab';
+import { tasteCopy, tasteDemos } from '../data/taste-lab';
 import { baseMotion, labCounts, motionGroups, motionFilters } from '../data/labs';
 import { sampleSection, reducedMotionCSS } from '../lib/lab-samples';
 import css from '../styles/motion-lab.css?raw';
@@ -13,10 +13,10 @@ import '../styles/motion-lab.css';
 ---
 <Site title="Motion Lab" description="Try pointer effects, borders, type, and state transitions with copyable code.">
   <div class="wrap">
-    <header class="page-head"><p class="eyebrow">{labCounts.motion} interactive playgrounds</p><h1>Motion Lab</h1><p class="lede">Tune the demos in place, then copy the interaction into your own project.</p><a class="button compact taste-jump" href="#taste">{tasteCopy.heading[0]}</a></header>
+    <header class="page-head"><p class="eyebrow">{labCounts.motion} interactive playgrounds + {tasteDemos.length} Taste demos</p><h1>Motion Lab</h1><p class="lede">Tune the demos in place, then copy the interaction into your own project.</p><a class="button compact taste-jump" href="#taste">{tasteCopy.heading[0]}</a></header>
     <div class="lab-filter" aria-label="Filter motion patterns">
       <div class="lab-pills">
-        {Object.entries(motionFilters).map(([id, label]) => <button class="button compact" type="button" data-lab-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}>{label}</button>)}
+        {Object.entries({ ...motionFilters, taste: 'Taste' }).map(([id, label]) => <button class="button compact" type="button" data-lab-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}>{label}</button>)}
       </div>
       <label class="lab-search"><span class="sr-only">Search motion patterns</span><input type="search" placeholder="Search motion patterns" data-lab-search /></label>
     </div>
@@ -88,6 +88,10 @@ import '../styles/motion-lab.css';
       card.hidden = !(group === 'all' || card.dataset.labGroup === group) || !matches;
       if (!card.hidden) shown++;
     }
+    for (const section of document.querySelectorAll<HTMLElement>('.taste-group, #taste')) {
+      section.hidden = !section.querySelector('.taste-card:not([hidden])');
+    }
+    document.querySelector<HTMLElement>('.taste-jump')!.hidden = document.getElementById('taste')!.hidden;
     empty.hidden = shown !== 0;
   }
   for (const filter of filters) {

@@ -8,6 +8,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const executablePath = process.env.CHROME_EXE || (existsSync(chrome) ? chrome : undefined);
 const root = fileURLToPath(new URL('../../', import.meta.url));
+const wrangler = process.env.UIDESIGNMD_USE_INSTALLED_WRANGLER ? 'wrangler' : 'npm exec --yes --package=wrangler@3.114.17 -- wrangler';
 
 export default defineConfig({
   testMatch: 'r7.pw.mjs',
@@ -19,7 +20,7 @@ export default defineConfig({
   use: { baseURL, launchOptions: { executablePath } },
   webServer: {
     cwd: root,
-    command: `npm exec --yes --package=wrangler@3.114.17 -- wrangler pages dev dist --ip 127.0.0.1 --port ${port} --compatibility-date 2025-03-26`,
+    command: `${wrangler} pages dev dist --ip 127.0.0.1 --port ${port} --compatibility-date 2025-03-26`,
     url: baseURL + '/api/mcp',
     env: { CI: '1', WRANGLER_SEND_METRICS: 'false' },
     reuseExistingServer: false,

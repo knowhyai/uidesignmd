@@ -1,0 +1,262 @@
+[
+  {
+    "name": "search_design_systems",
+    "arguments": {
+      "query": "Vercel",
+      "limit": 1
+    },
+    "toolHash": "f5b9647bc6d7df3057830833a33e94175956670b09a5f3990d0270c4b2bee87e",
+    "resultHash": "b293560bfd517e7b0a5b627dc81960d9e958fdbcd026b9b2ed06dc6dcb4549ae"
+  },
+  {
+    "name": "get_design_md",
+    "arguments": {
+      "slug": "vercel"
+    },
+    "toolHash": "ee4a30c118147bdb1f9ffd8bffb0b39e2ced5313a539247551230aeeb9b008f7",
+    "resultHash": "c9f45b841aa56eeaa37e0a6035c8ed70182532d03421404ff628826d9f1744a7"
+  },
+  {
+    "name": "get_interaction_snippet",
+    "arguments": {
+      "lab": "motion",
+      "id": "press"
+    },
+    "toolHash": "c5ab8f379fe753a4af2ee008825156fb60b5ce2de8cb716e590bdce2f52c246f",
+    "resultHash": "f2d4341df4bf4374c0c19a5c598e6c5c05f434d3051ff57e7eeefed4ab0b537e"
+  },
+  {
+    "name": "search_ui_guides",
+    "arguments": {
+      "query": "masonry",
+      "limit": 1
+    },
+    "toolHash": "d4c59cec6b23cf6498371eade5ad0948d875bacb822bd6625b3720fb1b950e1b",
+    "resultHash": "b0207e51fca488a0fa3a566b259feb8659cd53980e530f884aa26f4a65cb18dd"
+  },
+  {
+    "name": "audit_anti_ai_slop",
+    "arguments": {
+      "focus": "hero"
+    },
+    "toolHash": "580b68d6d2e3ec980251c7546aa38b8848d54d00c013904cde670c206ae0e392",
+    "resultHash": "fc1bbffd0931d2ee1c36a0d7f192b132970cf38633a922874f80cdc2f67c99c1"
+  },
+  {
+    "name": "search_icons",
+    "arguments": {
+      "query": "arrow",
+      "set": "lucide",
+      "limit": 3
+    },
+    "toolHash": "084fea5574cf97a7275a48d206152f8ebbe71dbbf63fc7014e27519f2aac23ff",
+    "resultHash": "0dca5d26f54026c9f41704e08686265f42dfbbf2626138d47a8a33a8d91fd7ba"
+  },
+  {
+    "name": "compose_ui_blueprint",
+    "arguments": {
+      "goal": "Dark developer SaaS landing page with bento grid and border beam",
+      "designSystem": "linear"
+    },
+    "toolHash": "c429b1cd6049eca62b008c0216757762d299bcd3105f8ef442fa5595071a579a",
+    "resultHash": "237e057cded01c282e31d71d88837e59598d75a8890fcedc0e5ec92b9cd480d6"
+  },
+  {
+    "name": "export_theme_tokens",
+    "arguments": {
+      "slug": "linear",
+      "format": "tailwind-v4"
+    },
+    "toolHash": "d24b208c73f5b86eb7109d89a1c6fbff8cd64c7955443b5b0e4f5c575ddf9444",
+    "resultHash": "0f47b3049e908146ddd25197dccd15bb88959bf2938244a8452795b8720f14e6"
+  },
+  {
+    "name": "audit_ui_code",
+    "arguments": {
+      "code": "<button class=\"animate-bounce outline-none\">Run report</button>\n<img src=\"preview.png\" class=\"w-[640px]\">",
+      "framework": "auto"
+    },
+    "toolHash": "fbf2a0dfc14f10519c2d0c71b3d26119c020667c9d33cfaa075a1350111925dc",
+    "resultHash": "e8a76d71fc24649056d063ccffccc21c72de406dec23912c4cb51d1a56dade4b"
+  },
+  {
+    "name": "check_color_contrast",
+    "arguments": {
+      "foreground": "#777777",
+      "background": "#FFFFFF"
+    },
+    "toolHash": "0de7d2fa4050e9391146d30406a7594c84c7c44b13d050a376764006f0c563a4",
+    "resultHash": "833c6acd98f37bc722001028ca41c970f39706ef96ac36418b41434320893dcd"
+  },
+  {
+    "name": "generate_section_layout",
+    "arguments": {
+      "section": "hero",
+      "designSystem": "Linear",
+      "stack": "tailwind-react",
+      "appearance": "original"
+    },
+    "toolHash": "c3f8beff420f494d3a0e493ad400fd81704faf946ae092f99608551210c71843",
+    "resultHash": "dcc40f5f6170a9864589cbe13120d95d821e597525a8433c1b461afe56c713c2"
+  },
+  {
+    "name": "generate_design_md",
+    "arguments": {
+      "brandName": "Release Studio",
+      "primaryColor": "#2563EB",
+      "mood": "minimal",
+      "surface": "light",
+      "fontStyle": "sans"
+    },
+    "toolHash": "5e4455a2ebcb72a95e366496a59702ca3124d65ccb1f9010579d263589bbd599",
+    "resultHash": "157ede4f566d52d634626e609df3e30bfb1adb26a81d73f111c9b1ec74bbcc7f"
+  },
+  {
+    "name": "steer_design_move",
+    "arguments": {
+      "move": "typeset",
+      "target": "pricing",
+      "stack": "react-tailwind"
+    },
+    "toolHash": "c01c9f16dfbaa2dd86c21d05190e0f60563d2e4a8ffd60e4c2938a1f429688e7",
+    "resultHash": "eeea212c9e54bf60746a05a20053dfbb3e7f9d41f974181d17f45ed0c3ce1e79"
+  },
+  {
+    "name": "stress_test_ui_checklist",
+    "arguments": {
+      "pageType": "checkout"
+    },
+    "toolHash": "05b94617865ab2f71e7aa0484a117edffcefb0afd6e8966d8227594b48dbfc9e",
+    "resultHash": "4dcaa7dfdf7b819dbed35d02b3837f574032f84daceb9890bcf24b9a2d1ec93c"
+  },
+  {
+    "name": "extract_design_tokens",
+    "arguments": {
+      "brandName": "Release Studio",
+      "css": ":root { --color-action: #12473c; --radius-control: 8px; --font-ui: Inter, sans-serif; }"
+    },
+    "toolHash": "5500742eaedfe6346d21de22665f02a6e63f1fb96abd0321fdba60438660a9f0",
+    "resultHash": "2af93faff9f6d8c107de602aeb0e13ec271f915962a817b52ff7e8ca9c9e8da8"
+  },
+  {
+    "name": "get_motion_recipe",
+    "arguments": {
+      "pattern": "popover-origin",
+      "stack": "css"
+    },
+    "toolHash": "21235226df4d3f584cec6895956687f460793c3ffb5bdab7b66047eb30fa5ef2",
+    "resultHash": "863889322157ae711804ff1ee3a2070e3b6e999b68dac7d6b9e982aee9157be7"
+  },
+  {
+    "name": "clarify_design_brief",
+    "arguments": {
+      "rawBrief": "Make a Chrome extension UI"
+    },
+    "toolHash": "873a865cbfbcaa004ff87dad9254e825c359c0cd0a679266c0eedc3e3df32fd4",
+    "resultHash": "63651b33da40ac1e87ed18dcef22d4061fba136549decf14fbe6cf7390c4c5ed"
+  },
+  {
+    "name": "design_saas_landing",
+    "arguments": {
+      "goal": "Help product engineers explore a real issue triage demo"
+    },
+    "toolHash": "13e5c251ddf9d23e2057cb62dbd6967177c163c15d4869d5e6abb7f0b04a922a",
+    "resultHash": "7630c7091b307702f9716ff947f11fcf4ae32aeab5591f84dec1a7579c3ca7bb"
+  },
+  {
+    "name": "design_tool_workbench",
+    "arguments": {
+      "goal": "Format JSON from a preloaded example"
+    },
+    "toolHash": "45863c8c79a45a0270d9755da295bdb1b27bc2b722a2ac785cd686c1bc2ddfd3",
+    "resultHash": "383c288c3e431216cf9b980dab03a3cf159436c7d387043f3e8d1d9b997454b2"
+  },
+  {
+    "name": "design_dashboard_console",
+    "arguments": {
+      "goal": "Review incidents and filter the incident queue"
+    },
+    "toolHash": "7e7ff1dffd965f2e5153cd27513867b9f959d752c7b5a676b04091db679b2e2a",
+    "resultHash": "eb2d994b12a10830258e3c089a1478f51a590f9c39b672b02f8ac0570f09366b"
+  },
+  {
+    "name": "design_editorial_docs",
+    "arguments": {
+      "goal": "Explain how to install a command-line application"
+    },
+    "toolHash": "5f80b7aae0ce618908fd06efe9ad7e345612f79887062a85f18c650bd5b5554e",
+    "resultHash": "2b59b90af96e661ffe9a474afaf6725f4d26f6f66ed51f8ac8aeaf1001848cbe"
+  },
+  {
+    "name": "design_directory_catalog",
+    "arguments": {
+      "goal": "Browse a collection of UI components by category"
+    },
+    "toolHash": "eb053f5c6cea345371c356e5f169f00e9bc4da00b6589f4c845e042ef8936227",
+    "resultHash": "64c264f68158a3f447f6173118a6fb60a486770dc7bcf507692e46c19b5962c8"
+  },
+  {
+    "name": "design_commerce_checkout",
+    "arguments": {
+      "goal": "Help buyers understand the total and refund terms before purchasing a download"
+    },
+    "toolHash": "adcb72f1fd243a2edd3c63ad0f9319d5fa940d270ed129a19f0a85776a1e83dd",
+    "resultHash": "1dca5a233c34a71767bdaadcd643292186e484629b80d05f319560ae777f17c4"
+  },
+  {
+    "name": "design_responsive_mobile_ipad",
+    "arguments": {
+      "goal": "Make an item list and detail view usable with one hand on phones and in iPad split view"
+    },
+    "toolHash": "6b7a1cd2c4a4c1dc97fb17ef1d69d7456df86b8f7aec4bb972cd39c6f5f0775d",
+    "resultHash": "fec4640c5d0dda6de7d9d5efcc8d278ff26452d4523d29d1f52a0233921565c3"
+  },
+  {
+    "name": "design_browser_extension_ui",
+    "arguments": {
+      "goal": "Capture the current tab title and copy it"
+    },
+    "toolHash": "b00832ace80d146b55c7db421cacc2c35273e8b7e7525ea8d32baa79a82e5bf6",
+    "resultHash": "f6f703df7986dcf18f761edbff420b0b7bce8ee53baac6b453fb08e3ceb74977"
+  },
+  {
+    "name": "design_desktop_app_ui",
+    "arguments": {
+      "goal": "Edit documents in a three-pane macOS desktop workspace"
+    },
+    "toolHash": "279a38976f3314833e12b28e31d1252f5b81c0c00fab6e70d6cb6c5a761765d0",
+    "resultHash": "afc6ab917b8931ac350b6fa0e20ffff6e8ee2565161685aaf91cc8c842750718"
+  },
+  {
+    "name": "design_slide_deck_ppt",
+    "arguments": {
+      "goal": "Present one recommendation and its supporting evidence per slide"
+    },
+    "toolHash": "046279e7953d09f11bd6bbb2824dcb63d8c196b1c05791e14cc7bd92588a2181",
+    "resultHash": "12901e3a8a388065bbf91235da12b0660c92d2d660331f326ab2abb5a2fa4ff1"
+  },
+  {
+    "name": "design_social_graphic_card",
+    "arguments": {
+      "goal": "Create a share graphic with one headline and one sourced insight"
+    },
+    "toolHash": "012aa8d1fa4899b9c444b0cae867e591d6f28e2981ec13aefa67682c1ffec172",
+    "resultHash": "78da209c326ce350a0aba278dd729539cb72d0f3116f972301129da8afe45936"
+  },
+  {
+    "name": "get_design_technique",
+    "arguments": {
+      "slug": "frosted-glass"
+    },
+    "toolHash": "b3f6e014bc0c7cb9ca6688df989b5ba92b4a65f706e9a77820f820c55bd51e02",
+    "resultHash": "ae311b9dd035bf8e2098366e504ecfeaa5081e286b7df93c69e6816e6b2a7322"
+  },
+  {
+    "name": "get_browser_gate_checklist",
+    "arguments": {
+      "industry": "software"
+    },
+    "toolHash": "d6c5f6fb8c90681867a8c80fbe32eb86b4f899ecc52387c7662ca74a750613de",
+    "resultHash": "c99c0b27b231686dd41b5ae041489e16b710d29efc167e62fc4618477a651bfc"
+  }
+]

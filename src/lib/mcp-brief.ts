@@ -50,8 +50,8 @@ const surfacePatterns: [string, RegExp][] = [
   ['desktop-app-ui', /\b(?:electron|tauri|macos|desktop (?:app|application)|native desktop)\b|桌面应用|デスクトップアプリ|تطبيق سطح المكتب/iu],
   ['slide-deck-ppt', /\b(?:pptx?|powerpoint|slide deck|presentation deck|slides?)\b|幻灯片|プレゼン資料|شرائح العرض/iu],
   ['social-graphic-card', /\b(?:xiaohongshu|wechat (?:cover|official)|instagram (?:card|post|portrait|square)|social (?:graphic|card)|og (?:image|card)|share (?:card|graphic)|infographic)\b|小红书|公众号封面|社交图卡|インフォグラフィック|إنفوغرافيك/iu],
-  ['commerce-checkout', /\b(?:checkout|pricing (?:page|tiers)|shopping cart|purchase flow)\b|结账|付款页|定价页|購入手続き|الدفع/iu],
-  ['dashboard-console', /\b(?:dashboard|kpis?|admin console|data console)\b|仪表盘|数据后台|ダッシュボード|لوحة البيانات/iu],
+  ['commerce-checkout', /\b(?:checkout|pricing (?:page|tiers)|shopping cart|purchase flow)\b|支付页|收银台|结账|付款页|定价页|購入手続き|الدفع/iu],
+  ['dashboard-console', /\b(?:dashboard|kpis?|admin console|data console)\b|仪表盘|数据看板|后台面板|数据后台|ダッシュボード|لوحة البيانات/iu],
   ['editorial-docs', /\b(?:blog|documentation|docs|editorial (?:site|page)|reading (?:page|experience)|tutorial site)\b|文档站|博客|ドキュメント|مدونة/iu],
   ['directory-catalog', /\b(?:directory|catalo(?:g|gue)|marketplace|resource library)\b|资源目录|商品目录|カタログ|دليل الموارد/iu],
   ['tool-workbench', /\b(?:workbench|json (?:format|editor)|formatter|converter|interactive tool|tool interface)\b|工作台|转换工具|変換ツール|أداة تفاعلية/iu],
@@ -112,8 +112,16 @@ function inferOptions(surface: string, brief: string, device: Answers['devicePri
 
 export function clarifyDesignBrief({ rawBrief, answers, locale = 'en', useDefaults = false }: Brief) {
   const brief = normalize(rawBrief);
-  const explicitSurface = surfacePatterns.find(([, pattern]) => pattern.test(brief))?.[0];
-  const inferredGoal = goalPatterns.find(([, pattern]) => pattern.test(brief))?.[0];
+  // In "a landing page for a dashboard", only the first clause names the output.
+  const [deliverable] = brief.split(/\s+for\s+/iu);
+  const candidates = surfacePatterns.filter(([, pattern]) => pattern.test(brief));
+  const concrete = candidates.filter(([id]) => id !== 'responsive-mobile-ipad');
+  const matches = concrete.filter(([, pattern]) => pattern.test(deliverable));
+  const surfaces = matches.length ? matches : concrete.length ? concrete : candidates;
+  const explicitSurface = surfaces[0]?.[0];
+  const domainGoal = goalPatterns.find(([, pattern]) => pattern.test(brief))?.[0];
+  const inferredGoal = explicitSurface === 'dashboard-console' || explicitSurface === 'commerce-checkout'
+    ? defaultGoalBySurface[explicitSurface] : domainGoal;
   const primaryGoal = answers?.primaryGoal ?? inferredGoal ?? defaultGoalBySurface[answers?.surface ?? explicitSurface ?? 'saas-landing'];
   const surface = answers?.surface ?? explicitSurface ?? defaultSurfaceByGoal[primaryGoal];
   const vibe = answers?.vibe ?? (/\b(?:dark|dark mode)\b|深色|暗黑/iu.test(brief) ? 'dark'
@@ -127,7 +135,10 @@ export function clarifyDesignBrief({ rawBrief, answers, locale = 'en', useDefaul
   const resolved = { surface, vibe, primaryGoal, devicePriority };
   const defaultsRequested = useDefaults || /^(?:use (?:the )?defaults|使用默认(?:值|选项)?|用默认(?:值)?|既定値を使う|استخدم الإعدادات الافتراضية)[.!。]?$/iu.test(brief);
   const explicitMode = /\b(?:popup|side[ -]?panel|content[ -]?overlay|two[ -]?pane|three[ -]?pane|portrait|landscape)\b|16\s*:\s*9|4\s*:\s*3|侧边栏|弹窗|横屏|竖屏/iu.test(brief);
-  if (!answers && !defaultsRequested && !(explicitSurface && (inferredGoal || explicitMode))) {
+  const unanswered = !answers || !Object.keys(answers).length;
+  const ambiguous = !answers?.surface && surfaces.length > 1;
+  const specific = explicitSurface && (inferredGoal || explicitMode);
+  if (!defaultsRequested && (ambiguous || (unanswered && !specific))) {
     const index = surfaceLocales.indexOf(locale);
     const options = {
       surface: surfaceSpecs.map((spec) => ({ value: spec.id, label: locale === 'zh' ? spec.zh : spec.label })),
@@ -135,7 +146,7 @@ export function clarifyDesignBrief({ rawBrief, answers, locale = 'en', useDefaul
       primaryGoal: briefGoals.map((value, i) => ({ value, label: goalLabels[i][index] })),
       devicePriority: devicePriorities.map((value, i) => ({ value, label: deviceLabels[i][index] })),
     };
-    const questions = (Object.keys(prompts) as (keyof typeof prompts)[]).map((key) => ({
+    const questions = (Object.keys(prompts) as (keyof typeof prompts)[]).filter((key) => surfaces.length <= 1 || key === 'surface').map((key) => ({
       key, question: prompts[key][index], options: options[key], recommendedDefault: resolved[key],
     }));
     const followUp = { rawBrief: rawBrief.trim(), locale };

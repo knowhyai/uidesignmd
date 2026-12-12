@@ -19,7 +19,7 @@ const groups = [
       <h3>{title}</h3>
       <div class="lab-grid">
         {demos.map(({ id, title, description, use, debug }) => (
-          <LabCard id={id} title={title[0]} description={description[0]} headingLevel="h4" codeOnly samples={[
+          <LabCard group="taste" tags={['Taste', title[1], description[1]].join(' ')} id={id} title={title[0]} description={description[0]} headingLevel="h4" codeOnly samples={[
             { label: 'CSS', code: sampleSection(styles, 'base') + '\n\n' + sampleSection(styles, id) },
             { label: 'JavaScript', code: sampleSection(script, 'base') + '\n\n' + sampleSection(script, id) },
           ]}>

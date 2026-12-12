@@ -13,7 +13,7 @@ const scroll = { label: 'Scroll Lab', href: '/scroll-lab/' };
 const vfx = { label: 'VFX Controls', href: '/vfx-controls/' };
 const antiSlop = { label: 'Anti-Slop', href: '/anti-slop/' };
 const skills = { label: 'Agent Skills', href: '/skills/' };
-const mcp = { label: 'MCP Server v4.0', href: '/mcp/' };
+const mcp = { label: 'MCP Server', href: '/mcp/' };
 const resources = { label: 'Resources', href: '/resources/' };
 const themeStudio = { label: 'Theme Studio', href: '/theme-studio/' };
 

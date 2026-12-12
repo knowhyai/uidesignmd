@@ -3,16 +3,16 @@
 > 84 MIT-licensed design system references, 42 interactive UI demos, and 156 UI/UX design guides.
 
 - [DESIGN.md Library](https://uidesignmd.com/design-md/): Visual palettes, specimens, raw Markdown, and implementation prompts.
-- [Motion Lab](https://uidesignmd.com/motion-lab/): Six motion and micro-interaction demos.
-- [Scroll Lab](https://uidesignmd.com/scroll-lab/): Eight interactive scrollytelling patterns.
-- [VFX Controls](https://uidesignmd.com/vfx-controls/): Six tactile animation demos.
+- [Motion Lab](https://uidesignmd.com/motion-lab/): 18 motion demos + 8 Taste code-only demos.
+- [Scroll Lab](https://uidesignmd.com/scroll-lab/): 14 interactive scrollytelling patterns.
+- [VFX Controls](https://uidesignmd.com/vfx-controls/): 10 tactile animation demos.
 - [UI/UX Guides](https://uidesignmd.com/guides/): 156 pattern references, demos, and coding prompts.
 - [Theme Studio](https://uidesignmd.com/theme-studio/): Compare 84 systems on a sample workspace and export CSS tokens.
-- [Remote MCP](https://uidesignmd.com/mcp/): Set up a Streamable HTTP client and try the eight read-only tools.
+- [Remote MCP](https://uidesignmd.com/mcp/): Set up a Streamable HTTP client and try v5.0.0 with 32 read-only tools.
 - [MCP API discovery](https://uidesignmd.com/api/mcp): JSON discovery and JSON-RPC 2.0 endpoint.
 - [Anti-Slop Lab](https://uidesignmd.com/anti-slop/): Eight interactive before-and-after specimens with audit rules.
 - [Agent UI Skills](https://uidesignmd.com/skills/): Curated skills, install commands, and source repositories.
-- [shadcn Registry](https://uidesignmd.com/r/index.json): Twenty installable interaction specimens.
+- [shadcn Registry](https://uidesignmd.com/r/index.json): 42 installable interaction snippets.
 - [Pricing](https://uidesignmd.com/pricing/): Free catalog and $12 one-time Pro preview. [Simplified Chinese](https://uidesignmd.com/zh/pricing/).
 - [Pro Engineering Pack](https://uidesignmd.com/pro/): Pricing and availability.
 - [About](https://uidesignmd.com/about/): Attribution and method.

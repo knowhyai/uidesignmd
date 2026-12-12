@@ -1,4 +1,5 @@
 {
+  "2cf1883867d65f00": "Taste",
   "5f0a7953dd00977b": "AI Slop",
   "4e179e57e6adfcdb": "All eight specimens show {variant}.",
   "65f58d5faa5bec69": "Arguments must be valid JSON.",
@@ -1016,7 +1017,7 @@
   "a8f37aa77f12e3f4": "Find licensed inline SVG icons by name in six self-hosted collections.",
   "b050e7f006d928f2": "Compose a concise UI build brief with design tokens, interaction code, guide rules, and audit checks.",
   "0f5db51544a80d08": "Try pointer effects, borders, type, and state transitions with copyable code.",
-  "3417814c2a50cb10": "18 interactive playgrounds",
+  "0f2676fb7f36f4a5": "18 interactive playgrounds + 8 Taste demos",
   "c39f74090f45ce1a": "Tune the demos in place, then copy the interaction into your own project.",
   "698e52c64bacd07e": "Filter motion patterns",
   "6a4fa1ac93cb76b8": "All patterns",
@@ -1402,7 +1403,7 @@
   "14a5de0557596844": "156 Guides",
   "350e9c705e196d2c": "22,461 Icons",
   "cc42ea8d00960efb": "AI Tools",
-  "6f5847581401295d": "MCP Server v4.0",
+  "960e444e99771619": "MCP Server",
   "0f8496340825c5bf": "Agent Skills",
   "99af6606ff9d6cd5": "Menu",
   "6ccd5c7856042d36": "Close menu",
@@ -1481,5 +1482,6 @@
   "ff3dcdbdc52ccfb9": "Physical venue",
   "85b3a89a940a9cf2": "Four-viewport browser gate",
   "ea6fc8a8d10a456b": "Check 1440, 1024, 768, and 390 px with an industry checklist and runnable Playwright script.",
-  "139137417833b859": "Run the static audit for copy, image captions, hero focus, reduced motion, and WebGL clues. Then measure the built preview and verify tablet and phone behavior on physical devices."
+  "139137417833b859": "Run the static audit for copy, image captions, hero focus, reduced motion, and WebGL clues. Then measure the built preview and verify tablet and phone behavior on physical devices.",
+  "6f92ea4703ea87ee": "32 MCP tools"
 }
