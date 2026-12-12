@@ -203,7 +203,33 @@ function localHref(value) {
   return routes.has(path) ? '/zh' + value : value;
 }
 
+const surfaceGoalsZh = {
+  design_saas_landing: '让产品工程师试用问题分诊演示',
+  design_tool_workbench: '格式化预载的 JSON 示例',
+  design_dashboard_console: '查看并筛选事件队列',
+  design_editorial_docs: '说明如何安装命令行应用',
+  design_directory_catalog: '按分类浏览界面组件',
+  design_commerce_checkout: '让买家在购买下载包前了解总价和退款条款',
+  design_responsive_mobile_ipad: '支持在手机上单手查看列表与详情，并适配 iPad 分屏',
+  design_browser_extension_ui: '获取并复制当前标签页标题',
+  design_desktop_app_ui: '在 macOS 三栏工作区编辑文档',
+  design_slide_deck_ppt: '每页展示一条建议及其依据',
+  design_social_graphic_card: '用一个标题和一条有来源的观点制作分享图卡',
+};
+
+function localizeSurface(node, args) {
+  if (node.tagName === 'textarea') node.childNodes[0].value = JSON.stringify(args, null, 2);
+  if (attr(node, 'data-request') !== undefined) {
+    const request = JSON.parse(node.childNodes[0].value);
+    request.params.arguments = args;
+    node.childNodes[0].value = JSON.stringify(request, null, 2);
+  }
+  for (const child of node.childNodes ?? []) localizeSurface(child, args);
+}
+
 function visit(node, english) {
+  const goal = surfaceGoalsZh[attr(node, 'data-tool')];
+  if (goal) localizeSurface(node, { goal, locale: 'zh' });
   const translate = (value) => translateText(value, english);
   const tag = node.tagName;
   if (hasClass(node, 'language-switch')) {

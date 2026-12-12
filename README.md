@@ -23,7 +23,7 @@ npm run test:e2e:r6
 npm run test:e2e:mcp-v5
 ```
 
-The site builds to `dist/`. Static pages and datasets are served directly by Cloudflare Pages. Pages Functions handle only `/api/mcp` and `/api/waffo/*`. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory and `SCREENSHOT_SET=r2` to capture the eight R2 screenshots. Each verification script manages its own preview. The R4b suite exercises the Pages Function over local HTTP in both languages and themes. The R5 suite checks Theme Studio, homepage presets, and brand previews in both languages and themes. Set `SCREENSHOT_DIR` to save its six screenshots. The R6 suite starts Wrangler 3.114.17 and verifies the live Inspector against the Pages Function. Set `SCREENSHOT_DIR` to save its four screenshots.
+The site builds to `dist/`. Static pages and datasets are served directly by Cloudflare Pages. Pages Functions handle only `/api/mcp` and `/api/waffo/*`. Playwright uses installed Chrome on macOS when available. Set `CHROME_EXE` for a custom binary or install the bundled Chromium with `npx playwright install chromium`. Set `SCREENSHOT_DIR` to override the screenshot output directory and `SCREENSHOT_SET=r2` to capture the eight R2 screenshots. Each verification script manages its own preview. The R4b suite exercises the Pages Function over local HTTP in both languages and themes. The R5 suite checks Theme Studio, homepage presets, and brand previews in both languages and themes. Set `SCREENSHOT_DIR` to save its six screenshots. The R6 suite starts Wrangler 4.172.1 and verifies the live Inspector against the Pages Function. Set `SCREENSHOT_DIR` to save its four screenshots.
 
 ## Agent endpoints and registry
 
@@ -68,9 +68,9 @@ Register `https://uidesignmd.com/api/waffo/webhook` in the Waffo production stor
 Local smoke testing uses a local D1 emulator and synthetic fixtures.
 
 ```sh
-npx --yes --package=wrangler@3.114.17 wrangler d1 migrations apply uidesignmd-payments-live --local
-npx --yes --package=wrangler@3.114.17 wrangler pages functions build --compatibility-date=2026-11-04 --compatibility-flags=nodejs_compat --outdir .wrangler/functions
-npm run test:e2e:waffo
+npx --yes --package=wrangler@4.172.1 wrangler d1 migrations apply uidesignmd-payments-live --local
+npx --yes --package=wrangler@4.172.1 wrangler pages functions build --compatibility-date=2026-11-04 --compatibility-flags=nodejs_compat --outdir .wrangler/functions
+npm run test:e2e:waffo  # Wrangler 4.172.1, local D1 and an offline RSA-verifying mock merchant
 ```
 
 The site serves `ads.txt` and makes no advertising or analytics requests.

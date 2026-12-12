@@ -31,7 +31,7 @@ await new Promise((done) => probe.close(done));
 const base = `http://${host}:${port}`;
 const wrangler = process.env.WRANGLER_BIN;
 const previewArgs = ['pages', 'dev', 'dist', '--ip', host, '--port', String(port), '--compatibility-date', '2025-03-26'];
-const preview = spawn(wrangler || 'npm', wrangler ? previewArgs : ['exec', '--yes', '--package=wrangler@3.114.17', '--', 'wrangler', ...previewArgs], {
+const preview = spawn(wrangler || 'npm', wrangler ? previewArgs : ['exec', '--yes', '--package=wrangler@4.172.1', '--', 'wrangler', ...previewArgs], {
   detached: true, stdio: ['ignore', 'pipe', 'pipe'],
   env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' },
 });

@@ -66,7 +66,7 @@ test.each([
   ['extract_design_tokens', { css: ':root {}', referenceTokens: null }],
   ['get_motion_recipe', { pattern: 'drawer-slide', stack: 'javascript' }],
   ['audit_ui_code', { code: '<button>Save</button>', strict: 'true' }],
-  ['audit_ui_code', { code: 'p{}', locale: 'zh' }],
+  ['audit_ui_code', { code: 'p{}', locale: 'unknown' }],
   ['compose_ui_blueprint', { goal: 'Docs', antiTemplate: 'false' }],
 ])('rejects invalid %s arguments through JSON-RPC', async (name, args) => {
   const envelope = await rpc('tools/call', { name, arguments: args });

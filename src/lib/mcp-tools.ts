@@ -64,7 +64,7 @@ export const legacyTools = [
   { name: 'search_icons', label: 'SVG icons', description: 'Find licensed inline SVG icons by name in six self-hosted collections.', inputSchema: schema({ query: identifier, set: { type: 'string', enum: iconSets }, limit: resultLimit(20) }, ['query']) },
   { name: 'compose_ui_blueprint', label: 'UI blueprint', description: 'Compose a concise UI build brief with design tokens, interaction code, guide rules, and audit checks.', inputSchema: schema({ designSystem: identifier, goal: { type: 'string', minLength: 1, maxLength: 400 }, interactions: keywords, guides: keywords, stack: { type: 'string', enum: ['vanilla', 'tailwind', 'react-tailwind'] }, locale: choice(blueprintLocales, 'en'), antiTemplate: { type: 'boolean', default: true } }, ['goal']) },
   { name: 'export_theme_tokens', label: 'Theme tokens', description: 'Export contrast-safe Tailwind v4, shadcn/ui, or CSS variables for a design system.', inputSchema: schema({ slug: identifier, format: { type: 'string', enum: themeFormats } }, ['slug']) },
-  { name: 'audit_ui_code', label: 'Audit code', description: 'Audit HTML, JSX, or CSS with 50+ deterministic P0–P3 rules covering accessibility, layout stability, motion, typography, and visual craft.', inputSchema: schema({ code: { type: 'string', minLength: 1, maxLength: 25000 }, framework: { type: 'string', enum: auditFrameworks }, strict: { type: 'boolean', default: false }, locale: choice(auditLocales, 'en') }, ['code']) },
+  { name: 'audit_ui_code', label: 'Audit code', description: 'Audit HTML, JSX, or CSS with 50+ deterministic P0–P3 rules covering accessibility, layout stability, motion, typography, and visual craft.', inputSchema: schema({ code: { type: 'string', minLength: 1, maxLength: 25000 }, framework: { type: 'string', enum: auditFrameworks }, strict: { type: 'boolean', default: false }, locale: choice([...auditLocales, 'zh'], 'en') }, ['code']) },
   { name: 'check_color_contrast', label: 'Check contrast', description: 'Test a color pair or CSS tokens and get WCAG contrast fixes.', inputSchema: schema({ foreground: text, background: text, css: { type: 'string', maxLength: 10000 }, largeText: { type: 'boolean' } }) },
   { name: 'generate_section_layout', label: 'Generate section', description: 'Generate a responsive section from a reference system’s tokens.', inputSchema: schema({ section: { type: 'string', enum: sections }, designSystem: identifier, stack: { type: 'string', enum: sectionStacks }, appearance: { type: 'string', enum: appearances } }, ['section']) },
   { name: 'generate_design_md', label: 'Create DESIGN.md', description: 'Create a brand spec and matching Tailwind v4 and shadcn/ui tokens.', inputSchema: schema({ brandName: { type: 'string', minLength: 1, maxLength: 80 }, primaryColor: { type: 'string', minLength: 4, maxLength: 7 }, mood: { type: 'string', enum: moods }, surface: { type: 'string', enum: surfaces }, fontStyle: { type: 'string', enum: fontStyles } }, ['brandName', 'primaryColor']) },
@@ -187,7 +187,7 @@ function validProperty(property: Property, value: unknown): boolean {
     case 'object': return isRecord(value) && Object.entries(value).every(([key, item]) =>
       Object.hasOwn(property.properties, key) && validProperty(property.properties[key], item));
     case 'string': return typeof value === 'string' && value.trim().length >= (property.minLength ?? 0)
-      && value.length <= (property.maxLength ?? Infinity) && (!property.enum || property.enum.includes(value))
+      && Array.from(value).length <= (property.maxLength ?? Infinity) && (!property.enum || property.enum.includes(value))
       && (!property.pattern || new RegExp(property.pattern).test(value));
   }
 }
@@ -374,7 +374,7 @@ async function queryTool(name: LegacyToolName, args: ReturnType<typeof validateA
       return exportTheme(system, args.format as ThemeFormat | undefined);
     }
     case 'audit_ui_code':
-      return auditUiCode(args.code as string, args.framework as AuditFramework | undefined, { strict: args.strict as boolean, locale: args.locale as AuditOptions['locale'] });
+      return auditUiCode(args.code as string, args.framework as AuditFramework | undefined, { strict: args.strict as boolean, locale: args.locale === 'zh' ? 'cjk' : args.locale as AuditOptions['locale'] });
     case 'steer_design_move':
       return steerDesignMove(args as Parameters<typeof steerDesignMove>[0]);
     case 'stress_test_ui_checklist':
@@ -424,6 +424,9 @@ export async function callTool(params: unknown, read: AssetReader) {
   const tool = tools.find(({ name }) => name === params.name);
   if (!tool) throw new ToolInputError(`Unknown tool: ${params.name}`);
   const args = validateArguments(tool.name, params.arguments);
+  if (tool.name === discoveryTool.name && args.useDefaults && isRecord(args.answers) && Object.keys(args.answers).length) {
+    throw new ToolInputError('Choose either answers or useDefaults.');
+  }
   try {
     const surface = surfaceSpecs.find(({ tool: name }) => name === tool.name);
     let data;

@@ -4,7 +4,7 @@ import Ajv from 'ajv';
 import { expect, test, vi } from 'vitest';
 import { parseFragment } from 'parse5';
 import { onRequest } from '../functions/api/mcp.ts';
-import { examples, protocolVersion } from '../src/lib/mcp-tools.ts';
+import { examples, protocolVersion, serverInfo } from '../src/lib/mcp-tools.ts';
 import legacy from './fixtures/mcp-v4-compat.json';
 import pr8 from './fixtures/mcp-pr8-compat.json';
 
@@ -67,24 +67,23 @@ const crafts = {
   'zero-cls-states': ['states', /min-block-size/, /aria-busy/],
 };
 
-test('keeps the original 16 tool definitions and sample responses byte-for-byte', async () => {
+test.each([['v4', legacy], ['PR #8', pr8]])('preserves %s contracts apart from additive audit fields', async (_, fixtures) => {
   const { result: { tools } } = await rpc('tools/list');
   expect(tools).toHaveLength(32);
-  for (const [index, fixture] of legacy.entries()) {
-    expect(tools[index].name).toBe(fixture.name);
-    expect(hash(tools[index]), fixture.name).toBe(fixture.toolHash);
+  for (const [index, fixture] of fixtures.entries()) {
+    const tool = tools[index];
+    expect(tool.name).toBe(fixture.name);
     const { result } = await toolCall(fixture.name, fixture.arguments);
-    expect(hash(result), fixture.name).toBe(fixture.resultHash);
-  }
-});
-
-test('preserves all 30 PR #8 tool definitions and example responses byte-for-byte', async () => {
-  const { result: { tools } } = await rpc('tools/list');
-  expect(pr8).toHaveLength(30);
-  for (const [index, fixture] of pr8.entries()) {
-    expect(tools[index].name).toBe(fixture.name);
-    expect(hash(tools[index]), fixture.name).toBe(fixture.toolHash);
-    const { result } = await toolCall(fixture.name, fixture.arguments);
+    if (tool.name === 'audit_ui_code') {
+      expect(tool.inputSchema.properties.locale.enum.pop()).toBe('zh');
+      const audit = JSON.parse(result.content[0].text);
+      for (const finding of [...audit.issues, ...audit.findings]) {
+        expect(finding.startOffset).toBeTypeOf('number');
+        delete finding.startOffset;
+      }
+      result.content[0].text = JSON.stringify(audit, null, 2);
+    }
+    expect(hash(tool), fixture.name).toBe(fixture.toolHash);
     expect(hash(result), fixture.name).toBe(fixture.resultHash);
   }
 });
@@ -249,5 +248,80 @@ test('invalid discovery, surface, craft, and resource arguments return protocol 
   expect((await toolCall('design_saas_landing', { goal: 'Build', designSystem: 'unknown' })).result.isError).toBe(true);
   for (const uri of ['designmd://techniques/unknown', 'designmd://surfaces/../browser-extension-ui']) {
     expect((await rpc('resources/read', { uri }, {})).error).toMatchObject({ code: -32002 });
+  }
+});
+
+test.each([
+  ['做一个手机端支付页面', 'commerce-checkout', 'buy'],
+  ['设计收银台', 'commerce-checkout', 'buy'],
+  ['结账页', 'commerce-checkout', 'buy'],
+  ['定价页', 'commerce-checkout', 'buy'],
+  ['设计一个支付分析仪表盘', 'dashboard-console', 'understand-data'],
+  ['支付数据看板', 'dashboard-console', 'understand-data'],
+  ['后台面板', 'dashboard-console', 'understand-data'],
+  ['Make a landing page for a dashboard to sign up', 'saas-landing', 'convert'],
+])('routes deliverable independently of domain and device %s', async (rawBrief, surface, primaryGoal) => {
+  const plan = await brief({ rawBrief });
+  expect(plan.resolved).toMatchObject({ surface, primaryGoal });
+  expect(plan.nextCall.name).toBe(surfaces[surface][0]);
+  if (rawBrief.includes('手机')) expect(plan.resolved.devicePriority).toBe('phone-first');
+});
+
+test('empty answers, conflicting instructions and Unicode limits', async () => {
+  expect((await brief({ rawBrief: '好看点', answers: {} })).questions).toHaveLength(4);
+  expect((await brief({ rawBrief: 'dashboard and landing page' })).questions.map(q => q.key)).toEqual(['surface']);
+  for (const args of [{ rawBrief: '好看点', answers: { primaryGoal: 'teach' }, useDefaults: true }, { rawBrief: '😀'.repeat(601) }]) {
+    expect((await toolCall('clarify_design_brief', args)).error.code).toBe(-32602);
+  }
+  expect((await brief({ rawBrief: '😀'.repeat(600) })).stage).toBe('questions');
+});
+
+test('both reviewers flag incomplete tags and preserve repeated same-line findings', async () => {
+  for (const name of ['audit_ui_code', 'review_ux_copy_and_a11y']) {
+    for (const code of ['<input placeholder="Email"', '<button><svg', '<div title="x>', '<button>Save']) {
+      const report = await result(name, { code });
+      expect(report.incomplete).toBe(true);
+      expect(report.findings.some(item => item.ruleId === 'incomplete-markup')).toBe(true);
+      if (name === 'audit_ui_code') {
+        expect(report.grade).not.toBe('A');
+        expect(report.score).toBeLessThan(100);
+        expect(report.passedChecks).toEqual([]);
+      }
+    }
+    for (const code of ['<button onClick={() => x > 1}>Save</button>', '<input aria-label="Email" />', 'Save address']) {
+      expect((await result(name, { code })).incomplete).toBeFalsy();
+    }
+    const findings = (await result(name, { code: '<input><input>' })).findings;
+    expect(findings.filter(i => i.ruleId === 'unlabeled-field').map(i => i.startOffset)).toEqual([0, 7]);
+  }
+  for (const labels of [['Click here', 'Submit'], ['提交', '点击这里']]) {
+    const code = labels.map(label => '<button>' + label + '</button>').join('');
+    const report = await result('review_ux_copy_and_a11y', { code });
+    expect(report.findings.filter(i => i.ruleId === 'vague-cta').map(i => i.evidence)).toEqual(labels);
+  }
+  const code = '<p class="leading-tight">打开</p>';
+  expect(await result('audit_ui_code', { code, locale: 'zh' })).toEqual(await result('audit_ui_code', { code, locale: 'cjk' }));
+});
+
+test('discovery, bilingual navigation and generated lab counts match tools/list', async () => {
+  const read = file => readFile(new URL('../dist/' + file, import.meta.url), 'utf8');
+  const { result: { tools } } = await rpc('tools/list');
+  const server = JSON.parse(await read('server.json'));
+  const llms = await read('llms.txt');
+  expect(server.version).toBe(serverInfo.version);
+  expect(server.description).toContain(tools.length + ' read-only tools');
+  expect(llms).toContain('v' + server.version + ' with ' + tools.length + ' read-only tools');
+  const labs = JSON.parse(await read('api/labs.json'));
+  for (const [lab, label] of [['motion', 'motion demos'], ['scroll', 'interactive scrollytelling'], ['vfx', 'tactile animation']]) {
+    expect(llms).toContain(labs.filter(item => item.lab === lab).length + ' ' + label);
+  }
+  expect(llms).toContain(labs.length + ' installable interaction snippets');
+  for (const prefix of ['', 'zh/']) {
+    const html = await read(prefix + 'motion-lab/index.html');
+    expect(html).toContain(prefix ? 'MCP 服务器</a>' : 'MCP Server</a>');
+    expect(html).not.toContain('v4.0');
+    const taste = html.match(/data-lab-group="taste"/g);
+    expect(taste).toHaveLength(8);
+    expect(llms).toContain(taste.length + ' Taste code-only demos');
   }
 });

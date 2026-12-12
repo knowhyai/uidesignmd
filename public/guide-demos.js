@@ -412,10 +412,15 @@ if (action === "pop-cancel" || action === "pop-ok") {
     });
   });
 
+  function canvasFallback(stage) {
+    stage.textContent = document.documentElement.lang.startsWith('zh') ? '当前浏览器无法显示画布动画。' : 'Canvas animation unavailable in this browser.';
+  }
+
   // particles
   document.querySelectorAll('[data-demo="particles"]').forEach(function (stage) {
     var cv = stage.querySelector("canvas");
     var ctx = cv.getContext("2d");
+    if (!ctx) return canvasFallback(stage);
     function size() { cv.width = stage.clientWidth; cv.height = stage.clientHeight; }
     var parts = [];
     var frame = 0;
@@ -465,6 +470,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
   document.querySelectorAll('[data-demo="starfield"]').forEach(function (stage) {
     var cv = stage.querySelector("canvas");
     var ctx = cv.getContext("2d");
+    if (!ctx) return canvasFallback(stage);
     function size() { cv.width = stage.clientWidth; cv.height = stage.clientHeight; }
     var frame = 0;
     var stars = [];
@@ -529,6 +535,7 @@ if (action === "pop-cancel" || action === "pop-ok") {
   document.querySelectorAll('[data-demo="confetti"]').forEach(function (stage) {
     var cv = stage.querySelector("canvas");
     var ctx = cv.getContext("2d");
+    if (!ctx) return canvasFallback(stage);
     function size() { cv.width = stage.clientWidth; cv.height = stage.clientHeight; }
     var parts = [];
     var frame = 0, introTimer;

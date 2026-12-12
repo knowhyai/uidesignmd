@@ -1,3 +1,4 @@
+import { sign } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { unzipSync } from 'fflate';
@@ -155,7 +156,8 @@ test('Wrangler routes signed endpoints through Functions and revoked orders rema
   const headers = { Origin: baseURL };
   const post = (path, data, additionalHeaders = {}) => request.post('/api/waffo/' + path, { data, headers: { ...headers, ...additionalHeaders } });
   expect((await post('checkout', {}, { Origin: 'https://foreign.example' })).status()).toBe(403);
-  expect((await post('checkout', {})).status()).toBe(503);
+
+  expect((await post('checkout', {}, { 'X-Mock-Missing-Product': '1' })).status()).toBe(503);
   expect((await post('webhook', {}, { 'x-waffo-signature': 't=' + Date.now() + ',v1=bad' })).status()).toBe(401);
   expect((await post('download', { orderId: 'ORD_LocalRevoked', email: buyerEmail })).status()).toBe(403);
   expect((await post('download', { orderId: 'ORD_LocalPaid', email: 'wrong@example.test' })).status()).toBe(403);
@@ -172,4 +174,28 @@ test('Wrangler routes signed endpoints through Functions and revoked orders rema
   }
   for (const language of ['', '/zh']) expect((await request.get(language + '/skills/')).ok()).toBe(true);
   expect((await request.get('/ads.txt')).ok()).toBe(true);
+});
+
+test('offline merchant verifies SDK RSA checkout, fulfills via webhook and serves the ZIP', async ({ request, baseURL }) => {
+  const headers = { Origin: baseURL, 'Content-Type': 'application/json' };
+  const checkout = await request.post('/api/waffo/checkout', { headers, data: { locale: 'zh' } });
+  expect(checkout.status()).toBe(200);
+  const { orderRef, checkoutUrl } = await checkout.json();
+  expect(checkoutUrl).toBe(providerUrl);
+  expect(orderRef).toMatch(/^UID_[a-f0-9]{32}$/);
+  const now = Date.now();
+  const data = JSON.stringify({
+    id: 'EVT_' + orderRef, eventType: 'order.completed', timestamp: new Date(now).toISOString(),
+    mode: 'prod', storeId: 'STO_Local',
+    data: { orderId: 'ORD_' + orderRef.slice(4), buyerEmail, orderStatus: 'completed', paymentStatus: 'succeeded' },
+  });
+  const key = await readFile('.wrangler/waffo-e2e/test.pem');
+  const signature = sign('RSA-SHA256', Buffer.from(now + '.' + data), key).toString('base64');
+  const webhook = await request.post('/api/waffo/webhook', {
+    headers: { ...headers, 'x-waffo-signature': 't=' + now + ',v1=' + signature }, data,
+  });
+  expect(webhook.status()).toBe(200);
+  const zip = await request.post('/api/waffo/download', { headers, data: { orderId: orderRef, email: buyerEmail } });
+  expect(zip.status()).toBe(200);
+  expect(Object.keys(unzipSync(await zip.body())).filter((file) => file.endsWith('/DESIGN.md'))).toHaveLength(84);
 });

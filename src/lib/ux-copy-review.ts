@@ -22,6 +22,8 @@ const copyRules = {
 // The shared auditor owns these detections and priorities. This tool adds copy
 // findings and localized examples without changing the engineering audit.
 const accessibility = {
+  'incomplete-markup': [['The markup is incomplete.', '标签片段不完整。'],
+    ['Provide complete tags and close attribute quotes.', '请补齐标签并闭合属性引号。'], ['<button>Save</button>', '<button>保存</button>']],
   'unnamed-button': [['This button has no detectable accessible name.', '按钮缺少可识别的无障碍名称。'],
     ['Name the action with visible text or an accessible label.', '用可见文字或无障碍标签说明动作。'], ['aria-label="Close settings"', 'aria-label="关闭设置"']],
   'unlabeled-field': [['This field has no detectable accessible label.', '表单字段缺少可识别的无障碍标签。'],
@@ -122,21 +124,22 @@ export function reviewUxCopyAndA11y({ code, format = 'auto', locale = 'en', stri
   const source = code.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, mask);
   const markup = format === 'html' || format === 'jsx' || format === 'auto' && /<[a-z]/i.test(source);
   const content = markup ? source.replace(/<(?:script|style|pre|code|template|textarea)\b[^>]*>[\s\S]*?<\/(?:script|style|pre|code|template|textarea)\s*>/gi, mask) : source;
-  type Finding = { ruleId: string; category: 'copy' | 'a11y'; priority: Priority; line: number; evidence: string; message: string; fix: string; examples: { en: string; zh: string } };
+  type Finding = { ruleId: string; category: 'copy' | 'a11y'; priority: Priority; startOffset: number; line: number; evidence: string; message: string; fix: string; examples: { en: string; zh: string } };
   const findings: Finding[] = [];
   const seen = new Set<string>();
-  const add = (ruleId: string, category: Finding['category'], priority: Priority, line: number, evidence: string, [message, fix, example]: readonly [Pair, Pair, Pair]) => {
-    const key = `${ruleId}:${line}`;
+  const add = (ruleId: string, category: Finding['category'], priority: Priority, startOffset: number, evidence: string, [message, fix, example]: readonly [Pair, Pair, Pair]) => {
+    const key = `${ruleId}:${startOffset}`;
     if (seen.has(key)) return;
     seen.add(key);
-    findings.push({ ruleId, category, priority, line, evidence, message: t(message, locale), fix: t(fix, locale), examples: { en: example[0], zh: example[1] } });
+    const line = source.slice(0, startOffset).split(/\r\n|\r|\n/).length;
+    findings.push({ ruleId, category, priority, startOffset, line, evidence, message: t(message, locale), fix: t(fix, locale), examples: { en: example[0], zh: example[1] } });
   };
   if (markup) {
     const issues = auditUiCode(code, format === 'auto' ? 'auto' : format === 'jsx' ? 'react-tailwind' : 'html', { strict }).issues;
-    for (const { ruleId, priority, line, snippet } of issues) {
+    for (const { ruleId, priority, startOffset, snippet } of issues) {
       if (!Object.hasOwn(accessibility, ruleId)) continue;
-      if (ruleId === 'focus-visible' && issues.some((issue) => issue.ruleId === 'focus-suppressed' && issue.line === line)) continue;
-      add(ruleId, 'a11y', priority, line, snippet, accessibility[ruleId as keyof typeof accessibility]);
+      if (ruleId === 'focus-visible' && issues.some((issue) => issue.ruleId === 'focus-suppressed' && issue.startOffset === startOffset)) continue;
+      add(ruleId, 'a11y', priority, startOffset, snippet, accessibility[ruleId as keyof typeof accessibility]);
     }
   }
   for (const item of copyEvidence(content, markup ? format : 'text')) {
@@ -144,7 +147,7 @@ export function reviewUxCopyAndA11y({ code, format = 'auto', locale = 'en', stri
     const { text, action, state } = item;
     const mark = (rule: keyof typeof copyRules) => {
       const [priority, ...copy] = copyRules[rule];
-      add(rule, 'copy', priority, source.slice(0, item.index).split(/\r\n|\r|\n/).length, text.slice(0, 150), copy);
+      add(rule, 'copy', priority, item.index, text.slice(0, 150), copy);
     };
     if ((action || !markup) && cta.test(text)) mark('vague-cta');
     if (state === 'error' || !state && error.test(text)) {
@@ -159,6 +162,7 @@ export function reviewUxCopyAndA11y({ code, format = 'auto', locale = 'en', stri
   const counts = { P0: 0, P1: 0, P2: 0, P3: 0 };
   for (const { priority } of findings) counts[priority]++;
   return {
+    ...(findings.some(({ ruleId }) => ruleId === 'incomplete-markup') && { incomplete: true }),
     locale, format: markup ? format === 'auto' ? 'markup' : format : 'text',
     summary: { ...counts, total: findings.length },
     findings: findings.slice(0, 50),

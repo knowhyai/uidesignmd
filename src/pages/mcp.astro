@@ -49,7 +49,7 @@ const groups = [
 ];
 type Field = { key: string; label: string; options?: readonly string[]; multiline?: boolean; required?: boolean; maxLength?: number; placeholder?: string };
 const fields: Partial<Record<keyof typeof examples, Field[]>> = {
-  clarify_design_brief: [{ key: 'rawBrief', label: 'Design brief', multiline: true, required: true, maxLength: 600 }],
+  clarify_design_brief: [{ key: 'rawBrief', label: 'Design brief', multiline: true, required: true }],
   get_browser_gate_checklist: [
     { key: 'industry', label: 'Industry', options: gateIndustries, required: true },
     { key: 'locale', label: 'Output language', options: gateLocales },
